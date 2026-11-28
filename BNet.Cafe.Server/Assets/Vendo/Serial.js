@@ -167,11 +167,13 @@ function shouldLock(filteredClientData, selectedIndex, clientData, changerDispen
 
     if (filteredClientData && filteredClientData.length > 0 && selectedIndex >= 0 && selectedIndex < filteredClientData.length) {
         const selectedClient = filteredClientData[selectedIndex];
+        if (!selectedClient) return true;
         if (selectedClient.isCoinChanger && CHANGER_IGNORES_PC_LOCK) return false;
         const status = getClientStatus(selectedClient);
         if (status === "Offline" || status === "Administrator" || status === "Paused") {
             return true;
         }
+        return false;
     }
 
     const hasValidPc = clientData.some(c => {

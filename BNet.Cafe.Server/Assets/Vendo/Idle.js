@@ -85,9 +85,12 @@ function showPressAnyKey() {
     const psp = document.getElementById('pspContainer');
     if (psp) psp.style.display = 'none';
 
+    if (typeof sendSerialCommand === 'function') {
+        sendSerialCommand('L');
+    }
+
     speakText("System is locked now");
 
-    // Kiosk is now locked: close the Insert Coin modal on the client PC.
     if (typeof closeInsertCoinModalOnClient === 'function') closeInsertCoinModalOnClient();
 }
 

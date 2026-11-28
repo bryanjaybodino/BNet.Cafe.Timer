@@ -163,8 +163,8 @@ textarea {
     flex-direction: column;
     justify-content: space-between;
     align-items: center;
-    width: clamp(150px, 38vw, 280px);
-    height: clamp(220px, 75svh, 400px);
+    width: clamp(180px, 45vw, 350px);
+    height: clamp(270px, 90svh, 500px);
     padding: clamp(10px, 2vh, 28px) clamp(10px, 2vw, 20px);
     border: 3px solid rgb(var(--accent) / var(--border-a));
     border-radius: clamp(16px, 3.5vw, 28px);
@@ -498,6 +498,18 @@ textarea {
     padding: 4px;
     overflow: hidden;
     pointer-events: none;
+}
+
+
+
+.attract-grid {
+    height: calc(100% - 100px);
+    max-height: calc(100% - 100px);
+}
+
+.attract-banner {
+    position: absolute;
+    bottom: 20px;
 }
 
 @media (max-width: 700px) {

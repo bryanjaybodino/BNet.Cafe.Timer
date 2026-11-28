@@ -134,7 +134,9 @@ document.getElementById('pressAnyKeyScreen').addEventListener('pointerdown', (e)
         serialTask(async () => {
             if (await openSerial(true)) {
                 hidePressAnyKey(() => updateCarouselPosition(0), () => resetIdleTimer(isModalOpen, changerDispensing, updateCarouselPosition));
-                await serialWriter.write(new TextEncoder().encode('U'));
+                if (typeof syncArduinoState === 'function') {
+                    syncArduinoState(filteredClientData, selectedIndex, clientData, changerDispensing, isModalOpen);
+                }
             }
         });
     }
@@ -167,12 +169,15 @@ document.addEventListener('keydown', (e) => {
             serialTask(async () => {
                 if (await openSerial(true)) {
                     hidePressAnyKey(() => updateCarouselPosition(0), () => resetIdleTimer(isModalOpen, changerDispensing, updateCarouselPosition));
-                    await serialWriter.write(new TextEncoder().encode('U'));
+                    if (typeof syncArduinoState === 'function') {
+                        syncArduinoState(filteredClientData, selectedIndex, clientData, changerDispensing, isModalOpen);
+                    }
                 }
             });
             return;
         }
         e.preventDefault();
+        if (typeof sendSerialCommand === 'function') sendSerialCommand('L');
         return;
     }
 

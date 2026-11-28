@@ -6,6 +6,23 @@ setlocal EnableDelayedExpansion
 :: ============================================================
 set "URL=http://localhost:2000/BNet.Cafe.Server/BNetVendoMachine.aspx"
 
+
+:: ---- COM port over plain HTTP ----
+:: Browsers treat http://127.0.0.1 as a SECURE origin, so COM port (Web Serial) works there.
+:: 1 = forward 127.0.0.1:LOCAL_PORT -> the server in URL above, and open the kiosk on 127.0.0.1
+:: 0 = open URL directly (only the secure-origin flag is used)
+:: The IP, port and path are read from URL automatically - change them ONLY in URL.
+set "USE_PORTPROXY=1"
+
+:: Local port used on this PC for the forward (leave blank = same port as the server in URL).
+:: Only set this if that port is already used on this PC.
+set "LOCAL_PORT="
+
+:: WebSocket port used by the web app (RemoteMessaging.js connects to <same host>:2050).
+:: Because the page is opened on 127.0.0.1, the WebSocket also goes to 127.0.0.1:2050,
+:: so this port is forwarded to the server too. Leave blank to skip.
+set "WS_PORT=2050"
+
 :: Optional explicit folder for BNetBrowser.exe (leave blank to auto-detect)
 set "BROWSER_DIR="
 
@@ -82,6 +99,38 @@ if not errorlevel 1 (
 echo [%DATE% %TIME%] TASK_DONE started in "%SCRIPT_DIR%" > "%LOG_FILE%"
 
 :: ============================================================
+:: Port forward 127.0.0.1:LOCAL_PORT (+ WS_PORT) -> REMOTE_HOST
+:: ============================================================
+set "REMOTE_URL=%URL%"
+set "_U=%URL:http://=%"
+for /f "tokens=1* delims=/" %%A in ("!_U!") do (
+    set "_HP=%%A"
+    set "URL_PATH=/%%B"
+)
+set "REMOTE_PORT=80"
+for /f "tokens=1,2 delims=:" %%A in ("!_HP!") do (
+    set "REMOTE_HOST=%%A"
+    if not "%%B"=="" set "REMOTE_PORT=%%B"
+)
+if not defined LOCAL_PORT set "LOCAL_PORT=!REMOTE_PORT!"
+set "SECURE_ORIGINS=http://!REMOTE_HOST!:!REMOTE_PORT!,http://127.0.0.1:!LOCAL_PORT!,http://localhost:!LOCAL_PORT!"
+echo Parsed host=!REMOTE_HOST! port=!REMOTE_PORT! path=!URL_PATH! >> "%LOG_FILE%"
+
+if "%USE_PORTPROXY%"=="1" (
+    sc config iphlpsvc start= auto >nul 2>&1
+    net start iphlpsvc >nul 2>&1
+    netsh interface portproxy delete v4tov4 listenaddress=127.0.0.1 listenport=!LOCAL_PORT! >nul 2>&1
+    netsh interface portproxy add v4tov4 listenaddress=127.0.0.1 listenport=!LOCAL_PORT! connectaddress=!REMOTE_HOST! connectport=!REMOTE_PORT! >> "%LOG_FILE%" 2>&1
+    if defined WS_PORT (
+        netsh interface portproxy delete v4tov4 listenaddress=127.0.0.1 listenport=!WS_PORT! >nul 2>&1
+        netsh interface portproxy add v4tov4 listenaddress=127.0.0.1 listenport=!WS_PORT! connectaddress=!REMOTE_HOST! connectport=!WS_PORT! >> "%LOG_FILE%" 2>&1
+    )
+    netsh interface portproxy show v4tov4 >> "%LOG_FILE%" 2>&1
+    set "URL=http://127.0.0.1:!LOCAL_PORT!!URL_PATH!"
+)
+echo Target URL: !URL! >> "%LOG_FILE%"
+
+:: ============================================================
 :: Close existing browsers
 :: ============================================================
 echo Closing existing browser background tasks... >> "%LOG_FILE%"
@@ -100,6 +149,10 @@ if "%CLOSE_APPS%"=="1" (
     powershell -NoProfile -ExecutionPolicy Bypass -Command "$keep = $env:PROTECT_APPS -split ','; Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $keep -notcontains $_.ProcessName -and $_.Id -ne $PID } | Stop-Process -Force -ErrorAction SilentlyContinue" >nul 2>&1
     taskkill /F /IM ApplicationFrameHost.exe >nul 2>&1
 )
+
+:: Stale WebView2 processes keep their OLD startup flags, so end them
+:: (BNetBrowser is not running at this point - checked above)
+taskkill /F /IM msedgewebview2.exe /T >nul 2>&1
 
 timeout /t 1 /nobreak >nul
 
@@ -156,6 +209,10 @@ if "%USE_LOADER%"=="1" if exist "%SCRIPT_DIR%\kiosk-loader.html" (
 :: Start helper + browser
 :: ============================================================
 :RUN
+:: Make the web page a "secure context" so navigator.serial (COM port) works on http://
+set "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--unsafely-treat-insecure-origin-as-secure=!SECURE_ORIGINS!"
+echo WebView2 args: !WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS! >> "%LOG_FILE%"
+
 if exist "%SCRIPT_DIR%\kiosk-mode.ps1" (
     echo Starting kiosk-mode.ps1 helper... >> "%LOG_FILE%"
     start "" /min powershell -NoProfile -ExecutionPolicy Bypass -File "%SCRIPT_DIR%\kiosk-mode.ps1"
