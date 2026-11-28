@@ -97,11 +97,11 @@ d614f3cbd2c23e543dc3281d87c4aaf16318cb61	Assets/Shop/Script.js
 af67fcd6463863c4d443d1ef1079e21aa2c119a1	Assets/Shop/Style.css
 4e2dd7dbeb27c042074bf5cee0cd58628bd60ec7	Assets/Vendo/Carousel.js
 40edcbff958e3d2490a0ff40013bb826f1bd577b	Assets/Vendo/Clients.js
-63a2970aecfc710ca10507b31c9287c86d565f9a	Assets/Vendo/Idle.js
-bdfd7e3680b3b8bafbeaf31dcd9b7bc2e743b169	Assets/Vendo/Main.js
+7a5842dfde81f033dae5d4056c773e15907869ae	Assets/Vendo/Idle.js
+e5bc8efb13e690fdb9ae6a9d57734997e01dadbb	Assets/Vendo/Main.js
 004e92396235462358381cdc2787042db3d21a10	Assets/Vendo/Modals.js
-f3e71e112a111504a50c964dcb9ad891e89ee3c2	Assets/Vendo/Serial.js
-92af40f86bea18da544bd3d4bb9cfb25c1e2f601	Assets/Vendo/Style.css
+8c4ffd262a948e6555b802cf5f5776e29a661d19	Assets/Vendo/Serial.js
+a04c1f122c400f972921c8bd4a60f015cddecf52	Assets/Vendo/Style.css
 733a3ded9e85bfe821f728a21f723974ba6610f2	Assets/Vendo/TabGuard.js
 8efd2040e3615ef13c7ec66110256bdee3f78e62	Assets/Vendo/Utils.js
 7a4d96f20d4148d7120156eece51f9eb1b0db0e9	Assets/Vendo/Wallpapers.js
@@ -295,7 +295,7 @@ f9763bb7144405692bac6ca2e907c071a3b4899d	Kiosk/BNetBrowser.exe
 6b2300a2eba77e976e6b5b5177af7c98a7fb743a	Kiosk/Microsoft.Web.WebView2.WinForms.dll
 76e0a8381f801a8c1bf132ce55dc94df7f12154f	Kiosk/Microsoft.Web.WebView2.Wpf.dll
 9af4faf82b124ebd84430b355b7a6a7d93b723de	Kiosk/kiosk-loader.html
-68c0fdb05b5683edbe25b04d0e0dcf8ca83b3a48	Kiosk/kiosk-mode.bat
+5687558f6895a5c2f61dcf451d64b4d72305f9bc	Kiosk/kiosk-mode.bat
 bb01db93c79211b702269ae9a252949d492afe97	Kiosk/kiosk-mode.ps1
 4ef00f3008abd4a9b4563609e3ec2ae44fb68a23	Kiosk/runtimes/win-arm64/native/WebView2Loader.dll
 28f7ab0e8a34d62944063add68685addd4beff2d	Kiosk/runtimes/win-x64/native/WebView2Loader.dll
@@ -341,8 +341,8 @@ dfeaa8fc1c6f6010c8e2140581d007e9e68eae29	Website/assets/font-awesome.min.css
 455996d2fa80a8c11e6f7f47b9c91796946894cb	Website/index.html
 039acba0f41cd26dc44c378d8b1de62112b5dd12	XamppGuide.aspx
 1663ce648f0e7c37fe681795de1fa6865d618bb1	auto-set-ip.bat
-0c74f5cde5f322045bc83a3b9eb4ec6f5444458e	bin/BNet.Cafe.Server.dll
-eda65dbaeedf463f65a74663d3ad1328a1b3882a	bin/BNet.Cafe.Server.pdb
+a233ccc6a81555c0e4582cf210e241185c652e57	bin/BNet.Cafe.Server.dll
+e5dc0313640516d5d31d13b85172273b414f236d	bin/BNet.Cafe.Server.pdb
 4fdbb6aeb2f027198bc9e0bc1dbaad26226a761a	bin/BNet.Cafe.Websocket.exe
 bf6b486e28a75019c389f4be7ffd98d311640896	bin/BNet.Cafe.Websocket.exe.config
 865b555703d2f27700e49b5f5a9a908f10429982	bin/BNet.Cafe.Websocket.pdb
