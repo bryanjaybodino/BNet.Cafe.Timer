@@ -153,6 +153,12 @@
                             </ItemTemplate>
                         </asp:TemplateField>
 
+                        <asp:TemplateField HeaderText="Free Time" ItemStyle-Width="150px">
+                            <ItemTemplate>
+                                <asp:Label ID="Label_DBFormattedFreeTime" runat="server" Text='<%# Eval("DBFormattedFreeTime") %>'></asp:Label>
+                            </ItemTemplate>
+                        </asp:TemplateField>
+
                         <asp:TemplateField HeaderText="Amount Paid" ItemStyle-Width="150px">
                             <ItemTemplate>
                                 <span class="bnet-badge-status yellow">

@@ -33,8 +33,16 @@
             </div>
         </div>
 
-        <div class="bnet-modal-footer">
-            <button type="button" class="btn btn-primary" id="btnDoneReceipt" onclick="closePOSReceiptModal()" style="width: 100%; justify-content: center;" disabled>
+        <div class="bnet-modal-footer" style="display: flex; gap: 10px;">
+            <asp:HiddenField ID="HiddenField_CashPaid" runat="server" ClientIDMode="Static" />
+            <asp:LinkButton ID="LinkButton_PrintReceipt" runat="server"
+                CssClass="btn btn-secondary"
+                OnClientClick="return preparePOSReceiptPrint();"
+                OnClick="LinkButton_PrintReceipt_Click"
+                Style="flex: 1; justify-content: center;">
+                <i class="fa-solid fa-print"></i> Print Receipt
+            </asp:LinkButton>
+            <button type="button" class="btn btn-primary" id="btnDoneReceipt" onclick="closePOSReceiptModal()" style="flex: 1; justify-content: center;" disabled>
                 Done
             </button>
         </div>
@@ -45,6 +53,14 @@
     let posReceiptModalInstance = null;
     let currentReceiptTotal = 0;
 
+    function formatReceiptAmount(amount) {
+        const numericAmount = parseFloat(amount) || 0;
+        return Number(numericAmount.toFixed(2)).toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+    }
+
     function getPOSReceiptModal() {
         if (!posReceiptModalInstance) {
             posReceiptModalInstance = new BNetModal('#posReceiptModal');
@@ -53,15 +69,20 @@
     }
 
     function openPOSReceiptModal(total) {
-        currentReceiptTotal = parseFloat(total) || 0;
+        currentReceiptTotal = Number((parseFloat(total) || 0).toFixed(2));
 
         // Reset inputs and displays
-        document.getElementById('receiptTotalAmount').innerText = currentReceiptTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        document.getElementById('receiptTotalAmount').innerText = formatReceiptAmount(currentReceiptTotal);
         const cashInput = document.getElementById('inputCustomerCash');
-        cashInput.value = '';
+        cashInput.value = currentReceiptTotal <= 0 ? '0.00' : '';
+        const hiddenCash = document.getElementById('HiddenField_CashPaid');
+        if (hiddenCash) hiddenCash.value = '0.00';
         document.getElementById('receiptChangeDisplay').innerText = '₱0.00';
         document.getElementById('cashWarning').style.display = 'none';
-        document.getElementById('btnDoneReceipt').disabled = true;
+        document.getElementById('btnDoneReceipt').disabled = currentReceiptTotal > 0;
+        if (currentReceiptTotal <= 0) {
+            calculatePOSReceiptChange();
+        }
 
         // Open Modal using BNetModal instance
         getPOSReceiptModal().open();
@@ -90,24 +111,65 @@
         }
     }
 
+    function preparePOSReceiptPrint() {
+        const cashInput = document.getElementById('inputCustomerCash');
+        const warning = document.getElementById('cashWarning');
+        const rawValue = cashInput ? cashInput.value.trim() : '';
+        const cashPaid = rawValue !== '' ? Number((parseFloat(rawValue) || 0).toFixed(2)) : 0;
+
+        if (currentReceiptTotal > 0 && (rawValue === '' || isNaN(cashPaid) || cashPaid < currentReceiptTotal)) {
+            if (warning) {
+                warning.innerText = rawValue === ''
+                    ? 'Please enter customer cash before printing the receipt.'
+                    : 'Customer cash is less than the total amount due.';
+                warning.style.display = 'block';
+            }
+            if (cashInput) cashInput.focus();
+            return false;
+        }
+
+        if (isNaN(cashPaid) || cashPaid < currentReceiptTotal) {
+            if (warning) {
+                warning.innerText = 'Customer cash is less than the total amount due.';
+                warning.style.display = 'block';
+            }
+            if (cashInput) cashInput.focus();
+            return false;
+        }
+
+        if (warning) {
+            warning.innerText = 'Customer cash is less than the total amount due.';
+            warning.style.display = 'none';
+        }
+
+        const hiddenCash = document.getElementById('HiddenField_CashPaid');
+        if (hiddenCash) {
+            hiddenCash.value = cashPaid.toFixed(2);
+        }
+        return true;
+    }
+
     function calculatePOSReceiptChange() {
         const cashInput = document.getElementById('inputCustomerCash');
-        const cashPaid = parseFloat(cashInput.value) || 0;
-        const change = cashPaid - currentReceiptTotal;
+        const rawValue = cashInput ? cashInput.value.trim() : '';
+        const cashPaid = rawValue !== '' ? Number((parseFloat(rawValue) || 0).toFixed(2)) : (currentReceiptTotal <= 0 ? 0 : NaN);
+        const change = Number((cashPaid - currentReceiptTotal).toFixed(2));
 
         const changeDisplay = document.getElementById('receiptChangeDisplay');
         const warning = document.getElementById('cashWarning');
         const doneBtn = document.getElementById('btnDoneReceipt');
 
-        if (cashPaid >= currentReceiptTotal && currentReceiptTotal > 0) {
-            changeDisplay.innerText = '₱' + change.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        if (!isNaN(cashPaid) && cashPaid >= currentReceiptTotal && currentReceiptTotal >= 0) {
+            changeDisplay.innerText = '₱' + formatReceiptAmount(change);
             changeDisplay.style.color = '#16a34a';
+            warning.innerText = 'Customer cash is less than the total amount due.';
             warning.style.display = 'none';
             doneBtn.disabled = false;
         } else {
             changeDisplay.innerText = '₱0.00';
             changeDisplay.style.color = '#ef4444';
-            warning.style.display = (cashPaid > 0 && cashPaid < currentReceiptTotal) ? 'block' : 'none';
+            warning.innerText = 'Customer cash is less than the total amount due.';
+            warning.style.display = (!isNaN(cashPaid) && cashPaid > 0 && cashPaid < currentReceiptTotal) ? 'block' : 'none';
             doneBtn.disabled = true;
         }
     }

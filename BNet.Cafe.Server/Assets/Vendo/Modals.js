@@ -226,14 +226,19 @@ function handleNumberInput(amount, currentPcName) {
         return;
     }
 
+    const parsedAmount = parseInt(amount, 10) || 0;
+    if (parsedAmount <= 0) return;
+
+    const targetPcName = resolveTargetComputerName(currentPcName);
+
     playCoinSound();
-    totalAmount += parseInt(amount, 10) || 0;
+    totalAmount += parsedAmount;
     modalNumberDisplay.innerText = totalAmount;
-    showNumberModal(currentPcName);
+    showNumberModal(targetPcName);
     resetModalCloseTimer();
 
     // Show the running amount on the client PC's Insert Coin window.
-    if (typeof reportInsertedAmount === 'function') reportInsertedAmount(currentPcName, totalAmount);
+    if (typeof reportInsertedAmount === 'function') reportInsertedAmount(targetPcName, totalAmount);
 }
 
 function handleEnterInput(syncArduinoStateCb) {
