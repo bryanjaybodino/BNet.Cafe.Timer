@@ -345,11 +345,11 @@ dfeaa8fc1c6f6010c8e2140581d007e9e68eae29	Website/assets/font-awesome.min.css
 455996d2fa80a8c11e6f7f47b9c91796946894cb	Website/index.html
 039acba0f41cd26dc44c378d8b1de62112b5dd12	XamppGuide.aspx
 1663ce648f0e7c37fe681795de1fa6865d618bb1	auto-set-ip.bat
-1a8595cf504746511c71fd05b9b2f4e8b333f216	bin/BNet.Cafe.Server.dll
-ce34f82e8c2a81f8fbc312dd69f17d75fdb5301f	bin/BNet.Cafe.Server.pdb
-2168fd22b4eb724bf632050a615df8412cb59687	bin/BNet.Cafe.Websocket.exe
+304fbe03665cb369f0f7abfb08927136d2889723	bin/BNet.Cafe.Server.dll
+790eda303620f5e43fdead2be2ce5b8c266f1ac1	bin/BNet.Cafe.Server.pdb
+dfb476a2d3332ed5dcf20fb23a2caeb5742475e8	bin/BNet.Cafe.Websocket.exe
 bf6b486e28a75019c389f4be7ffd98d311640896	bin/BNet.Cafe.Websocket.exe.config
-d42b91747beeebf00c643e64eed58fa56473e0a2	bin/BNet.Cafe.Websocket.pdb
+9e302941e66200b4f9a411de362e80ae9a2a8f2e	bin/BNet.Cafe.Websocket.pdb
 0fd4bf6141810a8c3dd2fc76e2be94fdd572e82e	bin/BNet.FTPServer.dll
 1b1f204165327bd0fbd04378350e87e793645b59	bin/Microsoft.Extensions.Logging.Abstractions.dll
 1a83a3f86b50ec0195c44d2091b63b1b6511036e	bin/Microsoft.ReportViewer.Common.dll
