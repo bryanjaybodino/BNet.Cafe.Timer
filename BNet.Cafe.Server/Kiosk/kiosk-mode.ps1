@@ -1,8 +1,3 @@
-# Single instance: only one helper may run at a time
-$createdNew = $false
-$script:helperMutex = New-Object System.Threading.Mutex($true, 'Global\BNetKioskHelper', [ref]$createdNew)
-if (-not $createdNew) { exit }
-
 # ============================================================================
 # Kiosk helper
 #  - closes any browser that is not the kiosk instance
@@ -50,33 +45,6 @@ public class WinApi {
 
     [DllImport("kernel32.dll")]
     public static extern uint GetCurrentThreadId();
-}
-
-// Watches Alt+Tab on its own thread every 15 ms, so a quick press is never missed
-// while the main loop is busy scanning processes.
-public static class AltTabWatcher {
-    private static long last = 0;
-    private static System.Threading.Thread t;
-
-    public static void Start() {
-        if (t != null) return;
-        t = new System.Threading.Thread(Loop);
-        t.IsBackground = true;
-        t.Start();
-    }
-
-    private static void Loop() {
-        while (true) {
-            if ((WinApi.GetAsyncKeyState(0x12) & 0x8000) != 0 &&
-                (WinApi.GetAsyncKeyState(0x09) & 0x8000) != 0)
-                System.Threading.Interlocked.Exchange(ref last, DateTime.UtcNow.Ticks);
-            System.Threading.Thread.Sleep(15);
-        }
-    }
-
-    public static DateTime LastPress {
-        get { return new DateTime(System.Threading.Interlocked.Read(ref last), DateTimeKind.Utc); }
-    }
 }
 "@
 
@@ -128,31 +96,18 @@ $browserNames = @('chrome', 'msedge', 'brave', 'vivaldi', 'firefox', 'opera', 'i
 # Kiosk is identified by its profile folder, or by BNetBrowser.exe itself
 $kioskPattern = 'BNet\w*Kiosk|BNetBrowser'
 
-$seen          = $false
-$tick          = 0
-$cachedHandles = @()     # kiosk window handles from the last full scan
-
-[AltTabWatcher]::Start()
+$seen       = $false
+$pauseUntil = [datetime]::MinValue
+$tick       = 0
 
 while ($true) {
-    # Alt+Tab is detected by the background thread (never missed). Pause window:
-    $pauseUntil = [AltTabWatcher]::LastPress.AddSeconds($PauseSeconds)
-    $paused     = [datetime]::UtcNow -lt $pauseUntil
+    # Check the keyboard every 100 ms so a quick Alt+Tab is never missed
+    if (Test-AltTab) { $pauseUntil = (Get-Date).AddSeconds($PauseSeconds) }
 
     $tick++
-    if ($tick % 5 -ne 0) {
-        # Fast path: drop TOPMOST right away so the window you Alt+Tab to is visible
-        if ($paused) {
-            foreach ($h in $cachedHandles) {
-                $ex = [WinApi]::GetWindowLong($h, $GWL_EXSTYLE)
-                if (($ex -band $WS_EX_TOPMOST) -ne 0) {
-                    [WinApi]::SetWindowPos($h, $HWND_NOTOPMOST, 0, 0, 0, 0, $flags) | Out-Null
-                }
-            }
-        }
-        Start-Sleep -Milliseconds 100
-        continue
-    }
+    if ($tick % 5 -ne 0) { Start-Sleep -Milliseconds 100; continue }
+
+    $paused = (Get-Date) -lt $pauseUntil
 
     $allProcs = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue)
 
@@ -187,9 +142,6 @@ while ($true) {
     # 1. Close any browser that is not the kiosk
     if ($kiosk.Count -gt 0) {
         foreach ($p in $other) {
-            # child processes of the kiosk browser (e.g. Firefox content processes do not
-            # carry the profile path in their command line) must be left alone
-            if ($kioskTree.Contains([uint32]$p.ProcessId)) { continue }
             Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue
         }
     }
@@ -200,8 +152,6 @@ while ($true) {
         $proc = Get-Process -Id $k.ProcessId -ErrorAction SilentlyContinue
         if ($proc -and $proc.MainWindowHandle -ne 0) { $kioskWindows += $proc }
     }
-
-    $cachedHandles = @($kioskWindows | ForEach-Object { $_.MainWindowHandle })
 
     if ($kioskWindows.Count -gt 0) {
         $seen = $true
