@@ -13,35 +13,42 @@
                 <p>Manage system behaviors, timers, and client feature switches.</p>
             </div>
 
+            <!-- Global Comshop Name Bar Above Tabs -->
+            <div class="comshop-banner">
+                <div class="comshop-banner-info">
+                    <div class="comshop-banner-icon">
+                        <i class="fa-solid fa-store"></i>
+                    </div>
+                    <div>
+                        <label for="<%= TextBox_ComshopName.ClientID %>" class="comshop-banner-title">Comshop Name</label>
+                        <span class="comshop-banner-desc">Displayed across client terminals, timers, and shop headers.</span>
+                    </div>
+                </div>
+                <div class="comshop-banner-input-wrap">
+                    <asp:TextBox ID="TextBox_ComshopName" runat="server" CssClass="form-control comshop-banner-input" placeholder="Enter Comshop Name" MaxLength="100"></asp:TextBox>
+                </div>
+            </div>
+
             <!-- Tab Navigation Headers -->
             <div class="config-tabs">
                 <button type="button" class="config-tab-btn active" onclick="switchConfigTab(event, 'tab-timer')">
                     <i class="fa-solid fa-stopwatch"></i>Timer Config
-               
                 </button>
                 <button type="button" class="config-tab-btn" onclick="switchConfigTab(event, 'tab-gamemenu')">
                     <i class="fa-solid fa-gamepad"></i>Game Menu
-               
                 </button>
                 <button type="button" class="config-tab-btn" onclick="switchConfigTab(event, 'tab-schedule')">
                     <i class="fa-solid fa-clock"></i>Schedule Settings
-               
                 </button>
                 <button type="button" class="config-tab-btn" onclick="switchConfigTab(event, 'tab-kiosk')">
                     <i class="fa-solid fa-cash-register"></i>Kiosk
-               
+                </button>
+                <button type="button" class="config-tab-btn" onclick="switchConfigTab(event, 'tab-bypass')">
+                    <i class="fa-solid fa-user-shield"></i>Login Bypass
                 </button>
             </div>
 
             <div class="card">
-
-                <div class="form-group" style="margin-bottom: 20px;">
-                    <label for="<%= TextBox_ComshopName.ClientID %>">Comshop Name</label>
-                    <asp:TextBox ID="TextBox_ComshopName" runat="server" CssClass="form-control" placeholder="Enter Comshop Name" MaxLength="100"></asp:TextBox>
-                </div>
-
-
-
 
                 <!-- ==========================================
                    TAB 1: BNET TIMER CONFIG SECTION
@@ -301,6 +308,28 @@
                                 <span class="slider round"></span>
                             </label>
                         </label>
+                    </div>
+                </div>
+
+                <!-- ==========================================
+                   TAB 5: LOGIN BYPASS SECTION
+                   ========================================== -->
+                <div id="tab-bypass" class="config-tab-pane">
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="font-size: 16px; font-weight: 600; color: var(--text-light); display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-user-shield" style="color: var(--primary);"></i>Login Bypass
+                        </h3>
+                        <p style="font-size: 12px; color: var(--text-light-secondary);">Configure username and password used to bypass client login (defaults to BNetAdmin / @12345).</p>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="<%= TextBox_LoginBypassUsername.ClientID %>">Login Bypass Username</label>
+                        <asp:TextBox ID="TextBox_LoginBypassUsername" runat="server" CssClass="form-control" placeholder="BNetAdmin" MaxLength="100"></asp:TextBox>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="<%= TextBox_LoginBypassPassword.ClientID %>">Login Bypass Password</label>
+                        <asp:TextBox ID="TextBox_LoginBypassPassword" runat="server" CssClass="form-control" placeholder="@12345" MaxLength="100"></asp:TextBox>
                     </div>
                 </div>
                 <!-- ========================================== -->

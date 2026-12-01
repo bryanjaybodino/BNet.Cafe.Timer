@@ -8,6 +8,8 @@ SET
     DBDesktopSlideShow = '{DBDesktopSlideShow}',
     DBResetShutdownCountdown = '{DBResetShutdownCountdown}',
     DBTimerSizeMode = '{DBTimerSizeMode}',
+    DBLoginBypassUsername = '{DBLoginBypassUsername}',
+    DBLoginBypassPassword = '{DBLoginBypassPassword}',
     DBComshopName = '{DBComshopName}',
     DBEnableScheduler = '{DBEnableScheduler}',
     DBOpeningTime = '{DBOpeningTime}',

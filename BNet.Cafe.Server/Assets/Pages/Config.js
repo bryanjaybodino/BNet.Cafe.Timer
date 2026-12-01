@@ -88,6 +88,39 @@ function ValidateConfig() {
 }
 
 /**
+ * Toggles visibility of the Login Bypass password field
+ */
+function toggleBypassPasswordVisibility(btn) {
+    var pwdInput = document.querySelector('[id$="TextBox_LoginBypassPassword"]');
+    if (!pwdInput) return;
+
+    var isHidden = pwdInput.getAttribute('type') === 'password';
+    pwdInput.setAttribute('type', isHidden ? 'text' : 'password');
+
+    if (btn) {
+        var icon = btn.querySelector('i');
+        if (icon) {
+            icon.className = isHidden ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+        }
+    }
+}
+
+/**
+ * Resets Login Bypass username and password inputs to their default values
+ */
+function resetBypassDefaults() {
+    var userInput = document.querySelector('[id$="TextBox_LoginBypassUsername"]');
+    var pwdInput = document.querySelector('[id$="TextBox_LoginBypassPassword"]');
+
+    if (userInput) {
+        userInput.value = 'BNetAdmin';
+    }
+    if (pwdInput) {
+        pwdInput.value = '@12345';
+    }
+}
+
+/**
  * Disables action buttons and displays a loading state while patching the database
  * @returns {boolean} True to allow ASP.NET postback
  */
