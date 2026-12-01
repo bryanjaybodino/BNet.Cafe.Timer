@@ -296,8 +296,8 @@ f9763bb7144405692bac6ca2e907c071a3b4899d	Kiosk/BNetBrowser.exe
 6b2300a2eba77e976e6b5b5177af7c98a7fb743a	Kiosk/Microsoft.Web.WebView2.WinForms.dll
 76e0a8381f801a8c1bf132ce55dc94df7f12154f	Kiosk/Microsoft.Web.WebView2.Wpf.dll
 9af4faf82b124ebd84430b355b7a6a7d93b723de	Kiosk/kiosk-loader.html
-5687558f6895a5c2f61dcf451d64b4d72305f9bc	Kiosk/kiosk-mode.bat
-bb01db93c79211b702269ae9a252949d492afe97	Kiosk/kiosk-mode.ps1
+d59bc225ee272e91aa36c2b44f06e755130b7f17	Kiosk/kiosk-mode.bat
+625d36b33d45800195e1048973b7eb5d9b1622cb	Kiosk/kiosk-mode.ps1
 4ef00f3008abd4a9b4563609e3ec2ae44fb68a23	Kiosk/runtimes/win-arm64/native/WebView2Loader.dll
 28f7ab0e8a34d62944063add68685addd4beff2d	Kiosk/runtimes/win-x64/native/WebView2Loader.dll
 0388b953d743b5e3e39a195e40a12679993d48c9	Kiosk/runtimes/win-x86/native/WebView2Loader.dll
@@ -345,8 +345,8 @@ dfeaa8fc1c6f6010c8e2140581d007e9e68eae29	Website/assets/font-awesome.min.css
 455996d2fa80a8c11e6f7f47b9c91796946894cb	Website/index.html
 039acba0f41cd26dc44c378d8b1de62112b5dd12	XamppGuide.aspx
 1663ce648f0e7c37fe681795de1fa6865d618bb1	auto-set-ip.bat
-304fbe03665cb369f0f7abfb08927136d2889723	bin/BNet.Cafe.Server.dll
-790eda303620f5e43fdead2be2ce5b8c266f1ac1	bin/BNet.Cafe.Server.pdb
+dc6c7a58cdeed7090db4c450e5bed0a3ee04bd46	bin/BNet.Cafe.Server.dll
+eb453cbb30c83e65033a9231f71f2dc29b2420db	bin/BNet.Cafe.Server.pdb
 dfb476a2d3332ed5dcf20fb23a2caeb5742475e8	bin/BNet.Cafe.Websocket.exe
 bf6b486e28a75019c389f4be7ffd98d311640896	bin/BNet.Cafe.Websocket.exe.config
 9e302941e66200b4f9a411de362e80ae9a2a8f2e	bin/BNet.Cafe.Websocket.pdb
