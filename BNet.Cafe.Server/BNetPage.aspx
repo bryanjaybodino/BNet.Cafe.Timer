@@ -91,6 +91,9 @@
                         <asp:HyperLink ID="HyperLink_TopUp" runat="server" ToolTip="TopUp" onclick="navigateTo('?Form=TopUp'); return false;">
                             <i class="fas fa-trophy"></i><span>Top-Up</span>
                         </asp:HyperLink>
+                        <asp:HyperLink ID="HyperLink_TopUpUsers" runat="server" ToolTip="TopUpUsers" onclick="navigateTo('?Form=TopUpUsers'); return false;">
+                            <i class="fas fa-crown"></i><span>Top-Up Users</span>
+                        </asp:HyperLink>
                         <asp:HyperLink ID="HyperLink_Points" runat="server" ToolTip="Points" onclick="navigateTo('?Form=Points'); return false;">
                             <i class="fas fa-star"></i><span>Points</span>
                         </asp:HyperLink>
@@ -170,6 +173,9 @@
                     <div class="menu-sub-items">
                         <asp:HyperLink ID="HyperLink_Users" runat="server" ToolTip="User" onclick="navigateTo('?Form=Users'); return false;">
                             <i class="fas fa-users"></i><span>Users</span>
+                        </asp:HyperLink>
+                        <asp:HyperLink ID="HyperLink_SpinWheel" runat="server" ToolTip="SpinWheel" onclick="navigateTo('?Form=SpinWheel'); return false;">
+                            <i class="fa-solid fa-dharmachakra"></i><span>Spin Wheel</span>
                         </asp:HyperLink>
                         <asp:HyperLink ID="HyperLink_Maintenance" runat="server" ToolTip="Maintenance" onclick="navigateTo('?Form=Maintenance'); return false;">
                             <i class="fas fa-screwdriver-wrench"></i><span>Maintenance</span>

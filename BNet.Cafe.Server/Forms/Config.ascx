@@ -37,8 +37,11 @@
                 <button type="button" class="config-tab-btn" onclick="switchConfigTab(event, 'tab-gamemenu')">
                     <i class="fa-solid fa-gamepad"></i>Game Menu
                 </button>
-                <button type="button" class="config-tab-btn" onclick="switchConfigTab(event, 'tab-schedule')">
-                    <i class="fa-solid fa-clock"></i>Schedule Settings
+                <button type="button" class="config-tab-btn" onclick="switchConfigTab(event, 'tab-autocredit')">
+                    <i class="fa-solid fa-coins"></i>Auto Credit
+                </button>
+                <button type="button" class="config-tab-btn" onclick="switchConfigTab(event, 'tab-operatingtime')">
+                    <i class="fa-solid fa-business-time"></i>Operating Time
                 </button>
                 <button type="button" class="config-tab-btn" onclick="switchConfigTab(event, 'tab-kiosk')">
                     <i class="fa-solid fa-cash-register"></i>Kiosk
@@ -204,14 +207,14 @@
                 </div>
 
                 <!-- ==========================================
-                   TAB 3: SCHEDULE SETTINGS SECTION
+                   TAB 3: AUTO CREDIT SECTION
                    ========================================== -->
-                <div id="tab-schedule" class="config-tab-pane">
+                <div id="tab-autocredit" class="config-tab-pane">
                     <div style="margin-bottom: 20px;">
                         <h3 style="font-size: 16px; font-weight: 600; color: var(--text-light); display: flex; align-items: center; gap: 8px;">
-                            <i class="fa-solid fa-clock" style="color: var(--primary);"></i>Schedule Settings
+                            <i class="fa-solid fa-coins" style="color: var(--primary);"></i>Auto Credit
                         </h3>
-                        <p style="font-size: 12px; color: var(--text-light-secondary);">Configure automated shop operating hours and shutdown closing alarms.</p>
+                        <p style="font-size: 12px; color: var(--text-light-secondary);">Configure automated birthday point credits for VIPs and members.</p>
                     </div>
 
                     <div class="form-group" style="margin-bottom: 20px;">
@@ -222,6 +225,18 @@
                     <div class="form-group" style="margin-bottom: 20px;">
                         <label for="<%= TextBox_MemberBirthdayCredits.ClientID %>">Member Birthday Credits (Auto Credit Points for Members)</label>
                         <asp:TextBox ID="TextBox_MemberBirthdayCredits" oninput="NumberOnly(this);" TextMode="Number" runat="server" CssClass="form-control" placeholder="0" MaxLength="10"></asp:TextBox>
+                    </div>
+                </div>
+
+                <!-- ==========================================
+                   TAB 4: OPERATING TIME SECTION
+                   ========================================== -->
+                <div id="tab-operatingtime" class="config-tab-pane">
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="font-size: 16px; font-weight: 600; color: var(--text-light); display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-business-time" style="color: var(--primary);"></i>Operating Time
+                        </h3>
+                        <p style="font-size: 12px; color: var(--text-light-secondary);">Configure automated shop operating hours and shutdown closing alarms.</p>
                     </div>
 
                     <div class="form-group" style="margin-bottom: 20px;">
@@ -264,7 +279,7 @@
                 </div>
 
                 <!-- ==========================================
-                   TAB 4: KIOSK SECTION
+                   TAB 5: KIOSK SECTION
                    ========================================== -->
                 <div id="tab-kiosk" class="config-tab-pane">
                     <div style="margin-bottom: 20px;">
@@ -312,7 +327,7 @@
                 </div>
 
                 <!-- ==========================================
-                   TAB 5: LOGIN BYPASS SECTION
+                   TAB 6: LOGIN BYPASS SECTION
                    ========================================== -->
                 <div id="tab-bypass" class="config-tab-pane">
                     <div style="margin-bottom: 20px;">

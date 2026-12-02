@@ -370,6 +370,25 @@
     -webkit-overflow-scrolling: touch;
 }
 
+.pricing-table th.header-cell,
+.pricing-table .header-cell {
+    padding: 12px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--text-light-secondary);
+    background-color: var(--bg-light-tertiary);
+    border-bottom: 2px solid var(--border-light);
+    text-align: left;
+    white-space: nowrap;
+}
+
+    .pricing-table th.header-cell:last-child,
+    .pricing-table .header-cell:last-child {
+        text-align: center;
+    }
+
 .tier-badge {
     display: inline-block;
     background-color: var(--primary);
