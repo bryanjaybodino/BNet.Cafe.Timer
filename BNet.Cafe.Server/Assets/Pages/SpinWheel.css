@@ -255,28 +255,64 @@
         border-bottom: 1px solid var(--border-light, #e2e8f0);
     }
 
+    .bnet-member-select-table tr.bnet-selectable-row {
+        cursor: pointer;
+    }
+
     .bnet-member-select-table td {
         padding: 9px 12px;
         color: var(--text-light, #1e293b);
         border-bottom: 1px solid var(--border-light, #e2e8f0);
         vertical-align: middle;
+        transition: background-color 0.15s ease;
     }
 
     .bnet-member-select-table tr:last-child td {
         border-bottom: none;
     }
 
-    .bnet-member-select-table tr:hover td {
-        background: var(--bg-light-tertiary, #f8fafc);
+    .bnet-member-select-table tr.bnet-selectable-row:hover td {
+        background: var(--bg-light-tertiary, #f1f5f9);
     }
 
-    .bnet-member-select-table input[type="checkbox"] {
-        width: 16px;
-        height: 16px;
-        accent-color: var(--primary, #2563eb);
-        cursor: pointer;
-        vertical-align: middle;
+    .bnet-member-select-table tr.bnet-row-selected td {
+        background-color: var(--sb-accent-soft, rgba(59, 130, 246, 0.12));
+        color: var(--text-light, #0f172a);
+        font-weight: 600;
     }
+
+        .bnet-member-select-table tr.bnet-row-selected td:first-child {
+            box-shadow: inset 3px 0 0 var(--sb-accent, #3b82f6);
+        }
+
+    .bnet-member-select-table tr.bnet-row-selected:hover td {
+        background-color: var(--sb-accent-soft, rgba(59, 130, 246, 0.18));
+    }
+
+[data-theme="dark"] .bnet-member-select-table tr.bnet-selectable-row:hover td {
+    background: var(--sb-hover, #20201f);
+}
+
+[data-theme="dark"] .bnet-member-select-table tr.bnet-row-selected td {
+    background-color: var(--sb-accent-soft, rgba(127, 152, 241, 0.16));
+    color: var(--text-light, #f1f5f9);
+}
+
+    [data-theme="dark"] .bnet-member-select-table tr.bnet-row-selected td:first-child {
+        box-shadow: inset 3px 0 0 var(--sb-accent, #7F98F1);
+    }
+
+[data-theme="dark"] .bnet-member-select-table tr.bnet-row-selected:hover td {
+    background-color: rgba(127, 152, 241, 0.24);
+}
+
+.bnet-member-select-table input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--primary, #2563eb);
+    cursor: pointer;
+    vertical-align: middle;
+}
 
 .bnet-error-msg {
     display: block;
@@ -504,4 +540,16 @@
         font-size: 0.84rem;
         padding: 9px 12px;
     }
+}
+
+.bnet-empty-state {
+    text-align: center;
+    color: var(--text-light-secondary, #64748b);
+    padding: 30px 10px;
+}
+
+.bnet-empty-state-icon {
+    font-size: 32px !important;
+    margin-bottom: 8px;
+    color: var(--border-light, #cbd5e1);
 }

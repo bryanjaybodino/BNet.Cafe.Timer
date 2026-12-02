@@ -10,6 +10,8 @@
     let currentRotation = 0;
     let isSpinning = false;
     let activeSlices = null;
+    let savedTableScrollTop = 0;
+    let savedTableScrollLeft = 0;
 
     function ids() {
         return window.bnetSpinIds || {};
@@ -63,21 +65,133 @@
             document.querySelector('[id$="_Label_CalculatedPoints"]');
     }
 
+    function getMemberTableWrap() {
+        return document.querySelector(".bnet-member-table-wrap");
+    }
+
+    function captureTableScrollPosition() {
+        const wrap = getMemberTableWrap();
+        if (!wrap) return;
+        savedTableScrollTop = wrap.scrollTop;
+        savedTableScrollLeft = wrap.scrollLeft;
+    }
+
+    window.bnetRestoreTableScroll = function () {
+        const wrap = getMemberTableWrap();
+        if (!wrap) return;
+        const top = savedTableScrollTop;
+        const left = savedTableScrollLeft;
+        wrap.scrollTop = top;
+        wrap.scrollLeft = left;
+        requestAnimationFrame(function () {
+            const currentWrap = getMemberTableWrap();
+            if (currentWrap) {
+                currentWrap.scrollTop = top;
+                currentWrap.scrollLeft = left;
+            }
+        });
+    };
+
+    function bindScrollTracker() {
+        const wrap = getMemberTableWrap();
+        if (!wrap || wrap.dataset.bnetScrollTracked === "true") return;
+        wrap.dataset.bnetScrollTracked = "true";
+        wrap.addEventListener("scroll", function () {
+            savedTableScrollTop = wrap.scrollTop;
+            savedTableScrollLeft = wrap.scrollLeft;
+        }, { passive: true });
+    }
+
+    function getSelectedMemberValue() {
+        const hfMember = ids().selectedMemberHiddenId
+            ? document.getElementById(ids().selectedMemberHiddenId)
+            : null;
+        if (hfMember && hfMember.value && hfMember.value.trim()) {
+            return hfMember.value.trim();
+        }
+
+        const checkedBox = document.querySelector('.bnet-row-checkbox input[type="checkbox"]:checked');
+        if (checkedBox) {
+            const attrMember = checkedBox.getAttribute("data-member");
+            if (attrMember && attrMember.trim()) return attrMember.trim();
+        }
+
+        return "";
+    }
+
+    window.bnetSyncRowHighlight = function () {
+        const selectedMember = getSelectedMemberValue().toLowerCase();
+        const rows = document.querySelectorAll(".bnet-member-select-table tr.bnet-selectable-row");
+
+        rows.forEach(function (row) {
+            const chk = row.querySelector('.bnet-row-checkbox input[type="checkbox"]');
+            const rowMember = (
+                (chk && chk.getAttribute("data-member")) ||
+                (row.querySelector('[id$="_Label_MemberName"]') && row.querySelector('[id$="_Label_MemberName"]').textContent) ||
+                ""
+            ).trim().toLowerCase();
+
+            const isSelected = Boolean(chk && chk.checked) ||
+                (Boolean(selectedMember) && Boolean(rowMember) && rowMember === selectedMember);
+
+            row.classList.toggle("bnet-row-selected", isSelected);
+        });
+    };
+
+    window.bnetHandleRowClick = function (evt, rowEl, checkboxId) {
+        if (!rowEl) return;
+
+        captureTableScrollPosition();
+
+        const target = evt ? evt.target : null;
+        const chk = checkboxId
+            ? document.getElementById(checkboxId)
+            : rowEl.querySelector('.bnet-row-checkbox input[type="checkbox"]');
+
+        if (!chk || chk.disabled) return;
+
+        // If the user clicked directly on the checkbox input, let its change/postback fire naturally
+        if (target && (target.id === chk.id || target.type === "checkbox" || target.closest(".bnet-row-checkbox input[type=\"checkbox\"]"))) {
+            return;
+        }
+
+        if (evt) {
+            evt.preventDefault();
+            evt.stopPropagation();
+        }
+
+        chk.checked = !chk.checked;
+
+        const memberName = (chk.getAttribute("data-member") || "").trim();
+        const hfMember = ids().selectedMemberHiddenId
+            ? document.getElementById(ids().selectedMemberHiddenId)
+            : null;
+        if (hfMember) {
+            hfMember.value = chk.checked ? memberName : "";
+        }
+
+        window.bnetSyncRowHighlight();
+        window.bnetPersistSettings();
+
+        if (typeof __doPostBack === "function" && chk.name) {
+            __doPostBack(chk.name, "");
+        } else {
+            chk.dispatchEvent(new Event("change", { bubbles: true }));
+        }
+    };
+
     window.bnetSyncFromPercent = function () {
         const ddlFloor = ids().floorPercentId ? document.getElementById(ids().floorPercentId) : null;
         const topUpEl = ids().selectedTopUpId ? document.getElementById(ids().selectedTopUpId) : null;
         const calcEl = getCalculatedPointsElement();
-        const ddlMember = ids().selectedMemberDropDownId
-            ? document.getElementById(ids().selectedMemberDropDownId)
-            : null;
 
         if (!ddlFloor) return;
 
         const pct = parseInt(ddlFloor.value, 10);
         if (!Number.isFinite(pct) || pct < 1) return;
 
-        const hasMember = ddlMember && !ddlMember.disabled && Boolean(ddlMember.value);
-        if (!hasMember) {
+        const selectedMember = getSelectedMemberValue();
+        if (!selectedMember) {
             if (calcEl) calcEl.textContent = "0 pts";
             window.bnetSetSlices([5, 8, 10, 13, 15, 20]);
             window.bnetDrawWheel(currentRotation);
@@ -115,25 +229,14 @@
         const ddlType = ids().userTypeId ? document.getElementById(ids().userTypeId) : null;
         const txtRange = ids().dateRangeId ? document.getElementById(ids().dateRangeId) : null;
         const ddlFloor = ids().floorPercentId ? document.getElementById(ids().floorPercentId) : null;
-        const ddlMember = ids().selectedMemberDropDownId ? document.getElementById(ids().selectedMemberDropDownId) : null;
-        const hfMembers = ids().membersId ? document.getElementById(ids().membersId) : null;
-
-        let pickedMembers = [];
-        if (hfMembers && hfMembers.value) {
-            try {
-                const parsed = JSON.parse(hfMembers.value);
-                if (Array.isArray(parsed)) pickedMembers = parsed;
-            } catch {
-                pickedMembers = [];
-            }
-        }
+        const selectedMember = getSelectedMemberValue();
 
         writeLocalStorage({
             userType: ddlType ? ddlType.value : "ALL",
             dateRange: txtRange ? txtRange.value : "",
             floorPercent: ddlFloor ? ddlFloor.value : "1",
-            selectedMember: ddlMember && !ddlMember.disabled ? ddlMember.value : "",
-            pickedMembers: pickedMembers,
+            selectedMember: selectedMember,
+            pickedMembers: selectedMember ? [selectedMember] : [],
             slices: getSlices(),
             rotation: currentRotation
         });
@@ -166,18 +269,6 @@
         }
 
         return [5, 8, 10, 13, 15, 20];
-    }
-
-    function getSelectedMemberFromDropdown() {
-        const ddl = ids().selectedMemberDropDownId
-            ? document.getElementById(ids().selectedMemberDropDownId)
-            : null;
-
-        if (!ddl || ddl.disabled || !ddl.value) {
-            return "";
-        }
-
-        return ddl.value.trim();
     }
 
     window.bnetCurrentRotation = currentRotation;
@@ -232,12 +323,12 @@
     window.bnetStartSpin = function () {
         if (isSpinning) return;
 
-        const selectedMember = getSelectedMemberFromDropdown();
+        const selectedMember = getSelectedMemberValue();
         const banner = document.getElementById("bnetSpinResultBanner");
 
         if (!selectedMember) {
             if (banner) {
-                banner.innerHTML = "<span class='bnet-badge-status yellow'>Please pick a member before spinning.</span>";
+                banner.innerHTML = "<span class='bnet-badge-status yellow'>Please select 1 member from the table before spinning.</span>";
             }
             return;
         }
@@ -322,7 +413,10 @@
     function bindEvents() {
         const onReadyOrRefresh = function () {
             restoreSavedRotation();
+            bindScrollTracker();
             attachPercentListener();
+            window.bnetSyncRowHighlight();
+            window.bnetRestoreTableScroll();
             window.bnetPersistSettings();
             window.bnetDrawWheel(currentRotation);
 
@@ -344,7 +438,14 @@
         }
 
         if (typeof Sys !== "undefined" && Sys.WebForms && Sys.WebForms.PageRequestManager) {
-            Sys.WebForms.PageRequestManager.getInstance().add_endRequest(onReadyOrRefresh);
+            const prm = Sys.WebForms.PageRequestManager.getInstance();
+            if (!prm._bnetScrollBound) {
+                prm._bnetScrollBound = true;
+                prm.add_beginRequest(function () {
+                    captureTableScrollPosition();
+                });
+                prm.add_endRequest(onReadyOrRefresh);
+            }
         }
     }
 

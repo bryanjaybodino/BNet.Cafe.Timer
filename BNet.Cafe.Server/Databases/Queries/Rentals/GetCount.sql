@@ -2,13 +2,25 @@
     COUNT(r.DBId) AS DBTotalTransactions,
     
     -- Counts transactions where a valid User ID exists
-    SUM(CASE WHEN r.DBUserId IS NOT NULL AND r.DBUserId != '' AND r.DBUserId != '0' THEN 1 ELSE 0 END) AS DBTotalUsers,
+    SUM(CASE WHEN r.DBUserId IS NOT NULL AND r.DBUserId != '' THEN 1 ELSE 0 END) AS DBTotalUsers,
     
     -- Counts transactions where User ID is missing or 0 (Walk-ins/Guests)
-    SUM(CASE WHEN r.DBUserId IS NULL OR r.DBUserId = '' OR r.DBUserId = '0' THEN 1 ELSE 0 END) AS DBTotalWalkIn,
+    SUM(CASE WHEN r.DBUserId IS NULL OR r.DBUserId = '' THEN 1 ELSE 0 END) AS DBTotalWalkIn,
     
     -- Financial Summary
-    FORMAT(IFNULL(SUM(r.DBAmount), 0), 2) AS DBTotalIncome,
+    FORMAT(
+        IFNULL(
+            SUM(
+                CASE 
+                    WHEN r.DBUserId IS NULL OR r.DBUserId = '' 
+                    THEN r.DBAmount 
+                    ELSE 0 
+                END
+            ), 
+            0
+        ), 
+        2
+    ) AS DBTotalIncome,
     
     -- Total Combined Usage
     IFNULL(SUM(r.DBDuration), 0) AS DBTotalDuration,

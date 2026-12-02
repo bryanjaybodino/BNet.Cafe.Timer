@@ -19,7 +19,7 @@
                 <div class="bnet-panel-header">
                     <div>
                         <h3 class="bnet-panel-title">Top Member List</h3>
-                        <p class="bnet-panel-subtitle">Pick members to populate the dropdown and calculate unbiased points.</p>
+                        <p class="bnet-panel-subtitle">Click any row or checkbox to select 1 member, calculate unbiased points, and spin.</p>
                     </div>
                 </div>
 
@@ -69,11 +69,8 @@
 
                 <div class="bnet-control-group">
                     <div class="bnet-selection-toolbar" style="margin-bottom: 8px;">
-                        <span class="bnet-control-label" style="margin-bottom: 0;">Eligible Members</span>
+                        <span class="bnet-control-label" style="margin-bottom: 0;">Eligible Members (Click Row to Select)</span>
                         <div class="bnet-quick-actions">
-                            <asp:LinkButton ID="LinkButton_SelectAllMembers" runat="server"
-                                CssClass="bnet-mini-btn"
-                                OnClick="LinkButton_SelectAllMembers_Click">Select All</asp:LinkButton>
                             <asp:LinkButton ID="LinkButton_ClearMembers" runat="server"
                                 CssClass="bnet-mini-btn danger"
                                 OnClick="LinkButton_ClearMembers_Click">Clear</asp:LinkButton>
@@ -84,15 +81,16 @@
                         <asp:GridView ID="GridView_TopMembers" runat="server"
                             AutoGenerateColumns="False"
                             GridLines="None"
-                            ShowHeaderWhenEmpty="true"
+                            ShowHeaderWhenEmpty="false"
                             CssClass="bnet-table bnet-member-select-table"
-                            DataKeyNames="DBName">
+                            DataKeyNames="DBName"
+                            OnRowDataBound="GridView_TopMembers_RowDataBound">
                             <Columns>
                                 <asp:TemplateField HeaderText="Pick" ItemStyle-Width="56px">
                                     <ItemTemplate>
                                         <asp:CheckBox ID="CheckBox_SelectMember" runat="server"
                                             CssClass="bnet-row-checkbox"
-                                            Checked="true"
+                                            Checked="false"
                                             AutoPostBack="true"
                                             OnCheckedChanged="CheckBox_SelectMember_CheckedChanged"
                                             data-member='<%# Eval("DBName") %>' />
@@ -125,6 +123,12 @@
                                     </ItemTemplate>
                                 </asp:TemplateField>
                             </Columns>
+                            <EmptyDataTemplate>
+                                <div class="bnet-empty-state">
+                                    <i class="fa-solid fa-inbox bnet-empty-state-icon"></i>
+                                    <div>No Item</div>
+                                </div>
+                            </EmptyDataTemplate>
                         </asp:GridView>
                     </div>
 
@@ -133,17 +137,15 @@
                         Visible="false" />
                 </div>
 
-                <!-- Picked Members Dropdown & Calculated Points Summary -->
+                <!-- Selected Member & Calculated Points Summary -->
                 <div class="bnet-control-group" style="margin-bottom: 0;">
-                    <label for="<%= DropDownList_SelectedMember.ClientID %>" class="bnet-control-label">
-                        Selected Member (From Picked List)
-                    </label>
-                    <asp:DropDownList ID="DropDownList_SelectedMember" runat="server"
-                        CssClass="form-control bnet-select"
-                        AutoPostBack="true"
-                        OnSelectedIndexChanged="DropDownList_SelectedMember_SelectedIndexChanged" />
+                    <span class="bnet-control-label">Selected Member</span>
 
-                    <div class="bnet-member-points-card">
+                    <div class="bnet-member-points-card" style="margin-top: 0;">
+                        <div>
+                            <span class="bnet-points-meta-label">Member:</span>
+                            <asp:Label ID="Label_SelectedMemberName" runat="server" CssClass="bnet-points-meta-value" Text="None" />
+                        </div>
                         <div>
                             <span class="bnet-points-meta-label">Total Top-Up:</span>
                             <asp:Label ID="Label_SelectedTopUp" runat="server" CssClass="bnet-points-meta-value" Text="₱0.00" />
@@ -181,20 +183,20 @@
                     </div>
 
                     <div id="bnetSpinResultBanner" class="bnet-result-banner">
-                        <asp:Label ID="Label_SpinStatus" runat="server" Text="Pick a member from the dropdown and click Spin Now." />
+                        <asp:Label ID="Label_SpinStatus" runat="server" Text="Click a row in the table and click Spin Now." />
                     </div>
                 </div>
             </div>
         </div>
-        <uc1:SpinWheelPoints runat="server" id="SpinWheelPoints" />
+        <uc1:SpinWheelPoints runat="server" ID="SpinWheelPoints" />
         <script type="text/javascript">
             window.bnetSpinIds = {
                 slicesId: "HiddenField_SlicesJson",
                 membersId: "HiddenField_MembersJson",
                 selectedMemberHiddenId: "HiddenField_SelectedMember",
+                selectedMemberLabelId: "<%= Label_SelectedMemberName.ClientID %>",
                 selectedUserId: "HiddenField_SelectedUserId",
                 selectedRole: "HiddenField_SelectedRole",
-                selectedMemberDropDownId: "<%= DropDownList_SelectedMember.ClientID %>",
                 selectedTopUpId: "<%= Label_SelectedTopUp.ClientID %>",
                 calculatedPointsId: "<%= Label_CalculatedPoints.ClientID %>",
                 userTypeId: "<%= DropDownList_MemberUserType.ClientID %>",
