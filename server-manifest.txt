@@ -79,8 +79,8 @@ deaf148281ac9c0ef3242be9e5945435bc2630ed	Assets/Pages/RentalManage.js
 add79f1ad830b27b17745f001f232dc8f23b8484	Assets/Pages/Script.js
 130b85ba675a90a21419a777bf31d3666a672be8	Assets/Pages/SeatMap.css
 6056ffccf73e90684167afc5abbaa137dce6222e	Assets/Pages/SeatMap.js
-075b09f1d9b8262c325819def3221e699159da7f	Assets/Pages/SpinWheel.css
-61b651914a494c2b0021aedba5ff44b9b1874bad	Assets/Pages/SpinWheel.js
+73601f83f3622859092db566ad57ea222c2b193c	Assets/Pages/SpinWheel.css
+68f9a881df1f59d2ed93064eb4a8c0e5069dba90	Assets/Pages/SpinWheel.js
 eed45846e20873c995f4bbd909706e34cdf2afe8	Assets/Pages/StockIn.css
 fa073b9d59023d55e3fc512af847f39d27f27f05	Assets/Pages/StockIn.js
 eea5022f0b1f049e7fe5c82af12d126721228646	Assets/Pages/Style.css
@@ -194,7 +194,7 @@ b04ce69ff27031afa2c6defe211b3399ae9ad15e	Databases/Queries/Rentals/DeleteById.sq
 4f246c6593f7948c74f5a5b035371ab009373f54	Databases/Queries/Rentals/GetAll.sql
 b631229c8cf4a8856ac60fea5ba68154b240f1e4	Databases/Queries/Rentals/GetByComputerId.sql
 1a29bed895d4aec0a691a424ae1b8890508ff131	Databases/Queries/Rentals/GetByDurationAndUserId.sql
-b5909be2027f52696faf0896df35b1ec0a39fa2b	Databases/Queries/Rentals/GetCount.sql
+463b2bd74936b28bdfa0a44473fbbe11c9a5d964	Databases/Queries/Rentals/GetCount.sql
 9dd547cf91d903acb9c684c473833f83dcbae9c6	Databases/Queries/Rentals/Update.sql
 5f5d7345c591245a54991b3a281f4afeeb964885	Databases/Queries/Suppliers/Create.sql
 97797fe0090448e1ecca14c8505635058efad2de	Databases/Queries/Suppliers/DeleteById.sql
@@ -278,7 +278,7 @@ c69f3e245c2f51a99e0c128f4ac2467dc39144e4	Forms/PointsSettings.ascx
 37bb2d8352a7582296dc26d67f4cfe3e05fc43d9	Forms/Rentals.ascx
 88b8e3dd0575e313ca18fb0b26486ff9076436e9	Forms/Sales.ascx
 fe418856b8f96591adfbdae1244a106d13e61cee	Forms/SeatMap.ascx
-8b290ce72b6fbf137aaf1ba9009a7344a792f7f8	Forms/SpinWheel.ascx
+7473d1eae69395ac07a2e2d7ccf07065e7f7ab76	Forms/SpinWheel.ascx
 8886bfdd0b89f0de254e3881384b812c32a8dfa3	Forms/SportTimer.ascx
 a8528d81645d79dc333cbb4f7b9b8c79d2b9680a	Forms/StockIn.ascx
 433dc823a716fcaf3495e34475c33aa07659ca67	Forms/SupplierCreate.ascx
@@ -352,8 +352,8 @@ dfeaa8fc1c6f6010c8e2140581d007e9e68eae29	Website/assets/font-awesome.min.css
 455996d2fa80a8c11e6f7f47b9c91796946894cb	Website/index.html
 039acba0f41cd26dc44c378d8b1de62112b5dd12	XamppGuide.aspx
 1663ce648f0e7c37fe681795de1fa6865d618bb1	auto-set-ip.bat
-cbf621a2a602200fcab52369e2866716e497963f	bin/BNet.Cafe.Server.dll
-135a6de621fe1108a9196e288043c8459be1d772	bin/BNet.Cafe.Server.pdb
+fa2e1ed3c506f90142ff209c8ab0be7c0a602c86	bin/BNet.Cafe.Server.dll
+5e551b24f925f26e32cfb904139fbdd74204e5a6	bin/BNet.Cafe.Server.pdb
 dfb476a2d3332ed5dcf20fb23a2caeb5742475e8	bin/BNet.Cafe.Websocket.exe
 bf6b486e28a75019c389f4be7ffd98d311640896	bin/BNet.Cafe.Websocket.exe.config
 9e302941e66200b4f9a411de362e80ae9a2a8f2e	bin/BNet.Cafe.Websocket.pdb
