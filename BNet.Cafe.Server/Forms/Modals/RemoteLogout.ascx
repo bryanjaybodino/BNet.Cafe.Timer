@@ -42,6 +42,11 @@
         return logoutModalInstance;
     }
 
+    function getLogoutContainer(element) {
+        if (!element) return null;
+        return element.closest('.seat-card') || element.closest('tr');
+    }
+
     function getLogoutCustomerType(roleAttr) {
         var normalized = (roleAttr || '').toUpperCase().trim();
         if (normalized.indexOf('VIP') !== -1) return 'VIP';
@@ -67,13 +72,60 @@
         return mins + ' ' + minLabel;
     }
 
-    function computeOpenTimeMinutes(row) {
-        var timeStartLabel = row ? row.querySelector('[id*="Label_TimeStart"]') : null;
-        var rawStart = timeStartLabel ? (timeStartLabel.getAttribute('data-raw-start') || '') : '';
+    function getLogoutTimeEndText(container) {
+        if (!container) return '';
+        var endEl = container.querySelector('[id*="Label_TimeEnd"]') || container.querySelector('[data-raw-end]');
+        return endEl ? (endEl.innerText || endEl.textContent || '').trim() : '';
+    }
+
+    function getLogoutBillingText(container) {
+        if (!container) return '₱0.00';
+        var billingEl = container.querySelector('[id*="Label_Billing"]') || container.querySelector('.seat-billing');
+        return billingEl ? (billingEl.innerText || billingEl.textContent || '').trim() : '₱0.00';
+    }
+
+    function getLogoutTotalHoursText(container) {
+        if (!container) return '-';
+        var hoursEl = container.querySelector('[id*="Label_TotalHours"]');
+        if (!hoursEl) {
+            var rows = container.querySelectorAll('.seat-time-details .seat-time-row .seat-time-val');
+            if (rows.length >= 3) {
+                hoursEl = rows[rows.length - 1];
+            }
+        }
+        return hoursEl ? (hoursEl.innerText || hoursEl.textContent || '').trim() : '-';
+    }
+
+    function getLogoutRoleAttr(container) {
+        if (!container) return '';
+        if (container.hasAttribute('data-role')) {
+            return container.getAttribute('data-role') || '';
+        }
+        var roleEl = container.querySelector('[data-role]');
+        return roleEl ? (roleEl.getAttribute('data-role') || '') : '';
+    }
+
+    function getLogoutNowMs() {
+        var offset = (typeof window.serverTimeOffset === 'number' && !isNaN(window.serverTimeOffset))
+            ? window.serverTimeOffset
+            : ((typeof serverTimeOffset === 'number' && !isNaN(serverTimeOffset)) ? serverTimeOffset : 0);
+        return Date.now() + offset;
+    }
+
+    function computeOpenTimeMinutes(container) {
+        var startEl = container
+            ? (container.querySelector('[id*="Label_TimeStart"][data-raw-start]') ||
+                container.querySelector('[data-raw-start]') ||
+                container.querySelector('.running-timer[data-start-time]'))
+            : null;
+
+        var rawStart = startEl
+            ? (startEl.getAttribute('data-raw-start') || startEl.getAttribute('data-start-time') || '')
+            : '';
         var startDate = rawStart ? new Date(rawStart) : null;
 
         if (startDate && !isNaN(startDate.getTime())) {
-            var nowMs = Date.now();
+            var nowMs = getLogoutNowMs();
             var diffMinutes = Math.max(0, Math.floor((nowMs - startDate.getTime()) / 60000));
             return {
                 totalMinutes: diffMinutes,
@@ -81,7 +133,7 @@
             };
         }
 
-        var runningTimer = row ? row.querySelector('.running-timer') : null;
+        var runningTimer = container ? container.querySelector('.running-timer') : null;
         var timerText = runningTimer ? (runningTimer.innerText || runningTimer.textContent).trim() : '';
         var parts = timerText.split(':');
         if (parts.length === 3) {
@@ -91,20 +143,16 @@
             var totalSecs = (h * 3600) + (m * 60) + s;
             return {
                 totalMinutes: Math.max(0, Math.floor(totalSecs / 60)),
-                endDate: new Date()
+                endDate: new Date(getLogoutNowMs())
             };
         }
 
-        return { totalMinutes: 0, endDate: new Date() };
+        return { totalMinutes: 0, endDate: new Date(getLogoutNowMs()) };
     }
 
     function openLogoutModal(element, id, name) {
-        var row = element ? element.closest('tr') : null;
-        var timeEndLabel = row ? row.querySelector('[id*="Label_TimeEnd"]') : null;
-        var billingLabel = row ? row.querySelector('[id*="Label_Billing"]') : null;
-        var totalHoursLabel = row ? row.querySelector('[id*="Label_TotalHours"]') : null;
-
-        var timeEndValue = timeEndLabel ? (timeEndLabel.innerText || timeEndLabel.textContent).trim() : '';
+        var container = getLogoutContainer(element);
+        var timeEndValue = getLogoutTimeEndText(container);
         var isOpenTime = (timeEndValue === '∞');
 
         var amountField = document.getElementById('<%= HiddenField_LogoutAmount.ClientID %>');
@@ -119,10 +167,10 @@
         document.getElementById('logoutTargetName').innerText = name;
 
         if (isOpenTime) {
-            var openCalc = computeOpenTimeMinutes(row);
+            var openCalc = computeOpenTimeMinutes(container);
             var extraMinutes = openCalc.totalMinutes;
             var formattedHours = formatLogoutDuration(extraMinutes);
-            var customerType = getLogoutCustomerType(billingLabel ? billingLabel.getAttribute('data-role') : '');
+            var customerType = getLogoutCustomerType(getLogoutRoleAttr(container));
             var endpoint = getLogoutCalculateEndpoint();
 
             if (sessionTypeEl) sessionTypeEl.innerText = 'Open Time (∞)';
@@ -149,14 +197,14 @@
                     }
                 })
                 .catch(function () {
-                    var fallbackBilling = billingLabel ? (billingLabel.innerText || billingLabel.textContent).trim() : '₱0.00';
+                    var fallbackBilling = getLogoutBillingText(container);
                     var numericFallback = parseFloat(fallbackBilling.replace(/[^0-9.-]+/g, '')) || 0;
                     if (amountField) amountField.value = numericFallback.toFixed(2);
                     if (totalAmountEl) totalAmountEl.innerText = fallbackBilling || '₱0.00';
                 });
         } else {
-            var regularBillingText = billingLabel ? (billingLabel.innerText || billingLabel.textContent).trim() : '₱0.00';
-            var regularHoursText = totalHoursLabel ? (totalHoursLabel.innerText || totalHoursLabel.textContent).trim() : '-';
+            var regularBillingText = getLogoutBillingText(container);
+            var regularHoursText = getLogoutTotalHoursText(container);
             var regularNumeric = parseFloat(regularBillingText.replace(/[^0-9.-]+/g, '')) || 0;
 
             if (sessionTypeEl) sessionTypeEl.innerText = 'Regular Time';

@@ -1,6 +1,13 @@
 ﻿let isEditMode = false;
 let zoomLevel = 1.0;
 let selectedSeats = new Set();
+let serverTimeOffset = 0;
+
+const ZOOM_STORAGE_KEY = 'bnet_seatmap_zoom';
+let savedScrollLeft = null;
+let savedScrollTop = null;
+let isSavingLayout = false;
+let saveLayoutSafetyTimer = null;
 
 // History Stacks
 const undoStack = [];
@@ -9,6 +16,236 @@ const redoStack = [];
 // DOM References
 let floorContainer, viewport, selectionBox, guideVLine, guideHLine, btnUndo, btnRedo;
 
+// ==========================================
+// ZOOM PERSISTENCE HELPERS
+// ==========================================
+function getDefaultZoom() {
+    return window.innerWidth <= 768 ? 0.5 : 1.0;
+}
+
+function loadSavedZoom() {
+    try {
+        const raw = localStorage.getItem(ZOOM_STORAGE_KEY);
+        if (raw !== null) {
+            const parsed = parseFloat(raw);
+            if (!isNaN(parsed) && parsed >= 0.4 && parsed <= 2.0) {
+                return parsed;
+            }
+        }
+    } catch (e) {
+        console.warn('Unable to read saved zoom from localStorage:', e);
+    }
+    return getDefaultZoom();
+}
+
+function saveZoom(value) {
+    try {
+        localStorage.setItem(ZOOM_STORAGE_KEY, String(value));
+    } catch (e) {
+        console.warn('Unable to save zoom to localStorage:', e);
+    }
+}
+
+// ==========================================
+// SAVE LAYOUT LOADING STATE HELPERS
+// ==========================================
+function getSaveLayoutButton() {
+    return document.querySelector('[id$="Button_SaveLayout"]') || document.getElementById('Button_SaveLayout');
+}
+
+function applySavingStateToButton(btn) {
+    if (!btn) return;
+
+    if (!btn.dataset.originalLabel) {
+        btn.dataset.originalLabel = btn.tagName === 'INPUT'
+            ? (btn.value || 'Save Layout')
+            : (btn.textContent || 'Save Layout').trim();
+    }
+
+    btn.classList.add('disabled');
+    btn.style.pointerEvents = 'none';
+
+    if (btn.tagName === 'INPUT') {
+        btn.disabled = true;
+        btn.value = 'Saving...';
+    } else {
+        btn.setAttribute('aria-disabled', 'true');
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+    }
+}
+
+function resetSavingStateOnButton(btn) {
+    if (!btn) return;
+
+    const originalLabel = btn.dataset.originalLabel || 'Save Layout';
+    btn.classList.remove('disabled');
+    btn.style.pointerEvents = 'auto';
+
+    if (btn.tagName === 'INPUT') {
+        btn.disabled = false;
+        btn.value = originalLabel;
+    } else {
+        btn.removeAttribute('aria-disabled');
+        btn.innerHTML = `<i class="fa-solid fa-floppy-disk"></i> ${originalLabel}`;
+    }
+}
+
+function setSaveLayoutLoading(loading) {
+    isSavingLayout = Boolean(loading);
+
+    if (saveLayoutSafetyTimer) {
+        clearTimeout(saveLayoutSafetyTimer);
+        saveLayoutSafetyTimer = null;
+    }
+
+    const btn = getSaveLayoutButton();
+    if (isSavingLayout) {
+        applySavingStateToButton(btn);
+        // Safety fallback in case an async postback is aborted without endRequest
+        saveLayoutSafetyTimer = setTimeout(function () {
+            setSaveLayoutLoading(false);
+        }, 15000);
+    } else {
+        resetSavingStateOnButton(btn);
+    }
+}
+
+// ==========================================
+// CUSTOM SEAT DROPDOWN CONTROLS
+// ==========================================
+function closeAllSeatDropdowns(exceptDropdown = null) {
+    document.querySelectorAll('.seat-custom-dropdown.open').forEach(dd => {
+        if (dd !== exceptDropdown) {
+            dd.classList.remove('open');
+            const parentCard = dd.closest('.seat-card');
+            if (parentCard) parentCard.classList.remove('menu-open');
+        }
+    });
+}
+
+function toggleSeatDropdown(e, triggerBtn) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    const dropdown = triggerBtn.closest('.seat-custom-dropdown');
+    const card = triggerBtn.closest('.seat-card');
+    if (!dropdown) return;
+
+    const willOpen = !dropdown.classList.contains('open');
+    closeAllSeatDropdowns(willOpen ? dropdown : null);
+
+    dropdown.classList.toggle('open', willOpen);
+    if (card) {
+        card.classList.toggle('menu-open', willOpen);
+    }
+}
+
+document.addEventListener('click', function (e) {
+    if (!e.target.closest('.seat-custom-dropdown')) {
+        closeAllSeatDropdowns();
+    }
+});
+
+document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+        closeAllSeatDropdowns();
+    }
+});
+
+// ==========================================
+// SERVER TIME SYNC & RUNNING TIMERS (FROM COMPUTERS.JS)
+// ==========================================
+function syncServerTime() {
+    var endpoint = /\.aspx$/i.test(window.location.pathname)
+        ? window.location.pathname.replace(/[^\/]+\.aspx$/i, 'Ashx/GetTimeServiceHandler.ashx')
+        : window.location.pathname.replace(/[^\/]+$/i, 'Ashx/GetTimeServiceHandler.ashx');
+
+    fetch(endpoint)
+        .then(response => {
+            if (!response.ok) throw new Error('Network response was not ok');
+            return response.json();
+        })
+        .then(data => {
+            const serverTime = new Date(data.serverTime);
+            const localTime = new Date();
+            serverTimeOffset = serverTime - localTime;
+        })
+        .catch(err => console.warn('Failed to sync server time, falling back to local clock:', err));
+}
+
+function updateRunningTimers() {
+    const timerElements = document.querySelectorAll('.running-timer[data-start-time]');
+
+    timerElements.forEach(el => {
+        const rawStart = el.getAttribute('data-start-time');
+        if (!rawStart || rawStart === '-' || rawStart === '--') return;
+
+        const startTime = new Date(rawStart);
+        if (isNaN(startTime.getTime())) return;
+
+        const synchronizedNow = new Date(new Date().getTime() + serverTimeOffset);
+        let diffMs = synchronizedNow - startTime;
+        if (diffMs < 0) diffMs = 0;
+
+        const totalSeconds = Math.floor(diffMs / 1000);
+        const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+        const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+        const secs = String(totalSeconds % 60).padStart(2, '0');
+
+        el.textContent = `${hrs}:${mins}:${secs}`;
+    });
+}
+
+syncServerTime();
+setInterval(updateRunningTimers, 1000);
+
+function buildSseUrl() {
+    const { protocol, hostname, host } = window.location;
+    const isLocalOrIp = hostname === 'localhost'
+        || /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname)
+        || hostname.startsWith('[');
+    return protocol + '//' + (isLocalOrIp ? hostname + ':2050' : host) + '/sse';
+}
+
+window.addEventListener('load', function () {
+    const endpoint = buildSseUrl();
+    let evtSource = null;
+
+    const connectionTimeout = setTimeout(function () {
+        if (evtSource && evtSource.readyState === EventSource.CONNECTING) {
+            console.warn('SSE connection timed out. Closing source to prevent page lag.');
+            evtSource.close();
+        }
+    }, 5000);
+
+    try {
+        evtSource = new EventSource(endpoint);
+
+        evtSource.onopen = function () {
+            clearTimeout(connectionTimeout);
+        };
+
+        evtSource.onmessage = function (event) {
+            const LinkButton_Refresh = document.querySelector('[id$="LinkButton_Refresh"]');
+            if (LinkButton_Refresh) {
+                LinkButton_Refresh.click();
+            }
+        };
+
+        evtSource.onerror = function (err) {
+            clearTimeout(connectionTimeout);
+            console.error('SSE Error/Down. Aborting connection:', err);
+            evtSource.close();
+        };
+    } catch (e) {
+        clearTimeout(connectionTimeout);
+        console.error('Failed to initialize SSE:', e);
+    }
+});
+
+// ==========================================
+// SEATMAP INITIALIZATION & LIFECYCLE
+// ==========================================
 function initMapElements() {
     floorContainer = document.getElementById('floorPlanContainer');
     viewport = document.getElementById('floorPlanViewport');
@@ -20,29 +257,46 @@ function initMapElements() {
 
     if (!floorContainer || !viewport) return;
 
-    // Detect mobile screen width (e.g., 768px or lower) and set initial zoom to 50%
-    if (window.innerWidth <= 768) {
-        zoomLevel = 0.5;
-    } else {
-        zoomLevel = 1.0;
-    }
+    // Restore saved zoom percentage across postbacks and page refreshes
+    zoomLevel = loadSavedZoom();
 
     floorContainer.classList.toggle('edit-mode', isEditMode);
 
+    const saveBtn = getSaveLayoutButton();
+    const btn = document.getElementById('btnEditMode');
+    const seats = document.querySelectorAll('.seat-card');
+
     // Apply visual edit mode styles if edit mode was active prior to postback
     if (isEditMode) {
-        const seats = document.querySelectorAll('.seat-card');
         seats.forEach(s => s.classList.add('edit-mode'));
-        const btn = document.getElementById('btnEditMode');
         if (btn) {
             btn.classList.replace('btn-secondary', 'btn-danger');
             btn.innerHTML = '<i class="fa-solid fa-xmark"></i> Lock Drag & Drop';
         }
+        if (saveBtn) saveBtn.classList.remove('d-none');
+    } else {
+        if (saveBtn) saveBtn.classList.add('d-none');
+    }
+
+    if (saveBtn) {
+        if (isSavingLayout) {
+            applySavingStateToButton(saveBtn);
+        } else {
+            resetSavingStateOnButton(saveBtn);
+        }
     }
 
     applyZoom();
+
+    // Restore canvas scroll position if returning from an UpdatePanel postback
+    if (savedScrollLeft !== null && savedScrollTop !== null) {
+        floorContainer.scrollLeft = savedScrollLeft;
+        floorContainer.scrollTop = savedScrollTop;
+    }
+
     bindEvents();
     updateHistoryUI();
+    updateRunningTimers();
 }
 
 // Handle Page / UpdatePanel Lifecycle
@@ -51,7 +305,32 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
-    Sys.WebForms.PageRequestManager.getInstance().add_endRequest(function () {
+    const prm = Sys.WebForms.PageRequestManager.getInstance();
+
+    prm.add_beginRequest(function (sender, args) {
+        const container = document.getElementById('floorPlanContainer');
+        if (container) {
+            savedScrollLeft = container.scrollLeft;
+            savedScrollTop = container.scrollTop;
+        }
+        saveZoom(zoomLevel);
+
+        const postBackElement = args && args.get_postBackElement ? args.get_postBackElement() : null;
+        const saveBtn = getSaveLayoutButton();
+        if (isSavingLayout || (postBackElement && saveBtn && (postBackElement.id === saveBtn.id || postBackElement.id === 'Button_SaveLayout'))) {
+            setSaveLayoutLoading(true);
+        }
+    });
+
+    prm.add_pageLoaded(function (sender, args) {
+        const saveBtn = getSaveLayoutButton();
+        if (saveBtn && isSavingLayout) {
+            applySavingStateToButton(saveBtn);
+        }
+    });
+
+    prm.add_endRequest(function () {
+        setSaveLayoutLoading(false);
         initMapElements();
     });
 }
@@ -133,16 +412,14 @@ document.addEventListener('keydown', function (e) {
 // 2. ZOOM CONTROLS
 // ==========================================
 function adjustZoom(delta) {
-    zoomLevel = Math.min(Math.max(0.4, zoomLevel + delta), 2.0);
+    zoomLevel = Math.round(Math.min(Math.max(0.4, zoomLevel + delta), 2.0) * 100) / 100;
+    saveZoom(zoomLevel);
     applyZoom();
 }
 
 function resetZoom() {
-    if (window.innerWidth <= 768) {
-        zoomLevel = 0.5;
-    } else {
-        zoomLevel = 1.0;
-    }
+    zoomLevel = getDefaultZoom();
+    saveZoom(zoomLevel);
     applyZoom();
 }
 
@@ -188,7 +465,8 @@ function handlePinchMove(e) {
     const contentY = (floorContainer.scrollTop + my) / zoomLevel;
 
     const newZoom = pinchStartZoom * (getTouchDist(e.touches) / pinchStartDist);
-    zoomLevel = Math.min(Math.max(0.4, newZoom), 2.0);
+    zoomLevel = Math.round(Math.min(Math.max(0.4, newZoom), 2.0) * 100) / 100;
+    saveZoom(zoomLevel);
     applyZoom();
 
     // Keep that point under the fingers
@@ -206,7 +484,7 @@ function handlePinchEnd(e) {
 function toggleEditMode() {
     isEditMode = !isEditMode;
     const btn = document.getElementById('btnEditMode');
-    const saveBtn = document.getElementById('Button_SaveLayout');
+    const saveBtn = getSaveLayoutButton();
     const seats = document.querySelectorAll('.seat-card');
 
     clearSelection();
@@ -267,7 +545,9 @@ function bindEvents() {
         viewport.addEventListener('touchstart', handleTouchStart, { passive: false });
     }
 }
+
 function handleTouchStart(e) {
+    if (e.target.closest('.seat-custom-dropdown')) return;
     if (!isEditMode) return;
 
     // Multi-touch (pinch): let the browser / pinch handler deal with it
@@ -423,6 +703,8 @@ function startMousePan(e) {
 }
 
 function handleMouseDown(e) {
+    if (e.target.closest('.seat-custom-dropdown')) return;
+
     const targetSeat = e.target.closest('.seat-card');
 
     // Pan: left-drag on empty space (view mode) or middle mouse button (any mode)
@@ -625,5 +907,10 @@ function prepareLayoutSave() {
         });
     });
 
-    document.getElementById('HiddenField_Positions').value = JSON.stringify(positions);
+    const hiddenField = document.getElementById('HiddenField_Positions') || document.querySelector('[id$="HiddenField_Positions"]');
+    if (hiddenField) {
+        hiddenField.value = JSON.stringify(positions);
+    }
+
+    setSaveLayoutLoading(true);
 }

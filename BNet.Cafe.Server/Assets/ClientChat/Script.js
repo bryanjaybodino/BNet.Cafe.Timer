@@ -105,7 +105,7 @@ function loadChatHistory() {
 }
 
 function connectAgent() {
-    agentWs = new WebSocket(`ws://${window.location.hostname}:2050/ws/agent`);
+    agentWs = new WebSocket(`ws://${window.location.hostname}:2050/ws/agent?ClientName=${encodeURIComponent(clientName)}&type=chat`);
     agentWs.binaryType = 'arraybuffer';
 
     agentWs.onopen = () => {
@@ -212,7 +212,7 @@ function handleSend(e) {
     sendPayload(0x03, {
         ClientName: clientName,
         ChatMessage: message,
-        windowTitle: "Chat Client"
+        type: "chat"
     });
 
     // 2. Save to Database asynchronously via ASHX Handler

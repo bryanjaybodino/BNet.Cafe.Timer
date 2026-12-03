@@ -360,15 +360,21 @@ function resetDuration() {
 function Validate() {
     var totalDurationField = document.querySelector('[id$="TextBox_TotalDuration"]');
     var totalAmountField = document.querySelector('[id$="TextBox_TotalAmount"]');
+    var freeTimeMinutes = getFreeTimeMinutes();
+
+    var totalDuration = totalDurationField ? (parseInt(totalDurationField.value, 10) || 0) : 0;
+    var totalAmount = totalAmountField ? (parseFloat(totalAmountField.value) || 0) : 0;
 
     var errors = [];
 
-    if (!totalDurationField || parseInt(totalDurationField.value, 10) <= 0) {
-        errors.push('Please select or input a valid duration.');
-    }
+    if (freeTimeMinutes <= 0) {
+        if (!totalDurationField || totalDuration <= 0) {
+            errors.push('Please select or input a valid duration.');
+        }
 
-    if (!totalAmountField || parseFloat(totalAmountField.value) <= 0) {
-        errors.push('Calculated amount must be greater than 0.');
+        if (!totalAmountField || totalAmount <= 0) {
+            errors.push('Calculated amount must be greater than 0.');
+        }
     }
 
     if (errors.length > 0) {

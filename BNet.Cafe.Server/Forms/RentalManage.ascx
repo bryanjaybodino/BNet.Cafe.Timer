@@ -39,31 +39,33 @@
 
                 <!-- Interactive Duration Controls -->
                 <div class="duration-section">
-                    <label>Duration Quick Actions</label>
-                    <div class="quick-btn-group">
-                        <button type="button" class="btn btn-secondary" onclick="adjustDuration(15)">+15 Mins</button>
-                        <button type="button" class="btn btn-secondary" onclick="adjustDuration(30)">+30 Mins</button>
-                        <button type="button" class="btn btn-secondary" onclick="adjustDuration(60)">+1 Hour</button>
-                        <button type="button" class="btn btn-danger-outline" onclick="adjustDuration(-15)">-15 Mins</button>
-                        <button type="button" class="btn btn-danger-outline" onclick="adjustDuration(-30)">-30 Mins</button>
-                        <button type="button" class="btn btn-danger-outline" onclick="adjustDuration(-60)">-1 Hour</button>
-                        <button type="button" class="btn btn-danger-outline" onclick="resetDuration()">Reset</button>
-                    </div>
+                    <asp:Panel ID="Panel_DurationAction" runat="server">
+                        <label>Duration Quick Actions</label>
+                        <div class="quick-btn-group">
+                            <button type="button" class="btn btn-secondary" onclick="adjustDuration(15)">+15 Mins</button>
+                            <button type="button" class="btn btn-secondary" onclick="adjustDuration(30)">+30 Mins</button>
+                            <button type="button" class="btn btn-secondary" onclick="adjustDuration(60)">+1 Hour</button>
+                            <button type="button" class="btn btn-danger-outline" onclick="adjustDuration(-15)">-15 Mins</button>
+                            <button type="button" class="btn btn-danger-outline" onclick="adjustDuration(-30)">-30 Mins</button>
+                            <button type="button" class="btn btn-danger-outline" onclick="adjustDuration(-60)">-1 Hour</button>
+                            <button type="button" class="btn btn-danger-outline" onclick="resetDuration()">Reset</button>
+                        </div>
 
-                    <div class="form-grid" style="margin-top: 15px;">
-                        <div class="form-group">
-                            <label for="<%= TextBox_Duration.ClientID %>">Total Input (Minutes)</label>
-                            <asp:TextBox ID="TextBox_Duration" runat="server" CssClass="form-control" placeholder="Enter extra mins (e.g. 30)" TextMode="Number" min="0" oninput="NumberOnly(this); calculateAmount();"></asp:TextBox>
+                        <div class="form-grid" style="margin-top: 15px;">
+                            <div class="form-group">
+                                <label for="<%= TextBox_Duration.ClientID %>">Total Input (Minutes)</label>
+                                <asp:TextBox ID="TextBox_Duration" runat="server" CssClass="form-control" placeholder="Enter extra mins (e.g. 30)" TextMode="Number" min="0" oninput="NumberOnly(this); calculateAmount();"></asp:TextBox>
+                            </div>
+                            <div class="form-group">
+                                <label for="<%= TextBox_Amount.ClientID %>">Total Input Amount (₱)</label>
+                                <asp:TextBox ID="TextBox_Amount" runat="server" CssClass="form-control" placeholder="Enter extra amount (e.g. 20)" TextMode="Number" oninput="NumberOnly(this); calculateTimeFromAmount();"></asp:TextBox>
+                            </div>
+                            <div class="form-group">
+                                <label for="<%= TextBox_FreeTime.ClientID %>">Free Time (Minutes)</label>
+                                <asp:TextBox ID="TextBox_FreeTime" runat="server" CssClass="form-control" placeholder="Enter free mins (default 0)" TextMode="Number" min="0" oninput="NumberOnly(this); updateFreeTimeDisplay();"></asp:TextBox>
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label for="<%= TextBox_Amount.ClientID %>">Total Input Amount (₱)</label>
-                            <asp:TextBox ID="TextBox_Amount" runat="server" CssClass="form-control" placeholder="Enter extra amount (e.g. 20)" TextMode="Number" oninput="NumberOnly(this); calculateTimeFromAmount();"></asp:TextBox>
-                        </div>
-                        <div class="form-group">
-                            <label for="<%= TextBox_FreeTime.ClientID %>">Free Time (Minutes)</label>
-                            <asp:TextBox ID="TextBox_FreeTime" runat="server" CssClass="form-control" placeholder="Enter free mins (default 0)" TextMode="Number" min="0" oninput="NumberOnly(this); updateFreeTimeDisplay();"></asp:TextBox>
-                        </div>
-                    </div>
+                    </asp:Panel>
                 </div>
                 <div style="display: none;">
                     <asp:TextBox ID="TextBox_TotalAmount" runat="server"></asp:TextBox>
@@ -127,7 +129,7 @@
                 </asp:HyperLink>
             </div>
         </asp:Panel>
-        <uc1:RemoteDeductionTime runat="server" id="RemoteDeductionTime" />
+        <uc1:RemoteDeductionTime runat="server" ID="RemoteDeductionTime" />
         <uc1:RemoteEditTime runat="server" ID="RemoteEditTime" />
         <uc1:RemoteOpenTime runat="server" ID="RemoteOpenTime" />
     </ContentTemplate>
