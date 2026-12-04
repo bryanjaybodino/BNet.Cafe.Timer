@@ -66,7 +66,7 @@ a0847ba35bd6914501dc0f8413da4d32bb1a0005	Assets/Pages/DownloadApp.js
 ac627eb9cd16358596c7ba3822883fac3094a441	Assets/Pages/HowToUse.js
 25bb15909c57b88a07375a3b07cac8d410ac9c3a	Assets/Pages/InventoryManage.css
 788c6dab0ab02fa2de3f2f825048761287d961ec	Assets/Pages/InventoryManage.js
-3e8cff04882d01cd07f936d2d56d021379d2fd37	Assets/Pages/POS.css
+ba9ec5ba78ec38dd8961110825e713baade78325	Assets/Pages/POS.css
 a48b237309063e8d26c59cbc3d7b5f0c98384231	Assets/Pages/POS.js
 ab91d00cccfeec4d9a0600fa57ab1474885a3ce3	Assets/Pages/PointsSettings.js
 6138face52d7003a663659c6ded7229a6f4cadfe	Assets/Pages/PricingSettings.css
@@ -96,7 +96,7 @@ ebf4b023fda28b7299ecb0c58cc98834ec9bbafd	Assets/Portal/Script.js
 0dd5a0fa3a0317d5ecc4e5d24798650caceafa55	Assets/ResetPassword/Script.js
 05040ff052bbca19b0988c4a9dc88bec34a2d91e	Assets/ResetPassword/Style.css
 d614f3cbd2c23e543dc3281d87c4aaf16318cb61	Assets/Shop/Script.js
-af67fcd6463863c4d443d1ef1079e21aa2c119a1	Assets/Shop/Style.css
+c60e8ca19054fe7fb3234d369bfd4fc2a188ed51	Assets/Shop/Style.css
 4e2dd7dbeb27c042074bf5cee0cd58628bd60ec7	Assets/Vendo/Carousel.js
 40edcbff958e3d2490a0ff40013bb826f1bd577b	Assets/Vendo/Clients.js
 7a5842dfde81f033dae5d4056c773e15907869ae	Assets/Vendo/Idle.js
@@ -352,8 +352,8 @@ dfeaa8fc1c6f6010c8e2140581d007e9e68eae29	Website/assets/font-awesome.min.css
 455996d2fa80a8c11e6f7f47b9c91796946894cb	Website/index.html
 039acba0f41cd26dc44c378d8b1de62112b5dd12	XamppGuide.aspx
 1663ce648f0e7c37fe681795de1fa6865d618bb1	auto-set-ip.bat
-68a175308d1f7748b4a6b7a537203b934e169906	bin/BNet.Cafe.Server.dll
-25a54697e9f489dda7c308fc1463f77aff11cdc4	bin/BNet.Cafe.Server.pdb
+7be9ebccfc4d7cde116436799020f7003b920bf8	bin/BNet.Cafe.Server.dll
+dae6ee3b9614ba55dbc7ed48f7c878a8d6f9c6e4	bin/BNet.Cafe.Server.pdb
 e17a0df3a4a2917e70814a637a7e415e5597bfa6	bin/BNet.Cafe.Websocket.exe
 bf6b486e28a75019c389f4be7ffd98d311640896	bin/BNet.Cafe.Websocket.exe.config
 cb4c7b501bc449d689c9ed22480c4a8549a00dba	bin/BNet.Cafe.Websocket.pdb
