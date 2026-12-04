@@ -223,7 +223,7 @@ fec9598f9b65faf87cfe02c708f1b5a9465d0ae4	Databases/Queries/Vouchers/GetLatest.sq
 b344ab0d9f5b760520328af4b859fbac36401628	Databases/Queries/Vouchers/UpdateDurationByCode.sql
 e16b491765262218e57dd0e396c2f4a84eaf45d8	ExpiredOrInvalid.aspx
 d7be0d3baaf8bd674be8d2498820c2b91a089bea	Forms/AutoCreditSettings.ascx
-d62d813b8f6fe2e67d338be2612aa199ebf82777	Forms/ComputerCreate.ascx
+6a52402049d13663c0d47668a3ad49d8f7bbe4b3	Forms/ComputerCreate.ascx
 1434befdfd71d507088707107432e6491392e658	Forms/ComputerEarnings.ascx
 2a2bcfc0562cebcdbdbe47068fdf064c6bcf9d1e	Forms/ComputerEdit.ascx
 7870505ecfc773a50dcb94f3931723b7211d8d32	Forms/Computers.ascx
@@ -352,8 +352,8 @@ dfeaa8fc1c6f6010c8e2140581d007e9e68eae29	Website/assets/font-awesome.min.css
 455996d2fa80a8c11e6f7f47b9c91796946894cb	Website/index.html
 039acba0f41cd26dc44c378d8b1de62112b5dd12	XamppGuide.aspx
 1663ce648f0e7c37fe681795de1fa6865d618bb1	auto-set-ip.bat
-20bdd8486a3ada92fd14a557cd887194609d934e	bin/BNet.Cafe.Server.dll
-286a552999f848e30a58515e43163ed762421b8b	bin/BNet.Cafe.Server.pdb
+68a175308d1f7748b4a6b7a537203b934e169906	bin/BNet.Cafe.Server.dll
+25a54697e9f489dda7c308fc1463f77aff11cdc4	bin/BNet.Cafe.Server.pdb
 e17a0df3a4a2917e70814a637a7e415e5597bfa6	bin/BNet.Cafe.Websocket.exe
 bf6b486e28a75019c389f4be7ffd98d311640896	bin/BNet.Cafe.Websocket.exe.config
 cb4c7b501bc449d689c9ed22480c4a8549a00dba	bin/BNet.Cafe.Websocket.pdb
