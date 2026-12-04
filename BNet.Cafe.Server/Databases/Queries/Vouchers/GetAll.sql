@@ -30,5 +30,6 @@ WHERE 1 = 1
   AND v.DBIsCollected = '{DBIsCollected}'
   AND v.DBDateCreated BETWEEN '{DBDateStart}' AND '{DBDateEnd}'
   AND (v.DBId LIKE '%{DBSearch}%' OR v.DBCode LIKE '%{DBSearch}%' OR uc.DBName LIKE '%{DBSearch}%' OR ud.DBName LIKE '%{DBSearch}%')
+  {DBDurationFilter}
 ORDER BY v.DBId DESC
 {LIMIT}

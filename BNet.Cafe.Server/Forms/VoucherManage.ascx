@@ -60,7 +60,11 @@
                     </div>
                 </div>
 
-                <div class="form-grid-action">
+                <div class="form-grid-action" style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                    <div style="display: inline-flex; align-items: center; gap: 8px;">
+                        <label for="<%= TextBox_PrintCount.ClientID %>" style="margin: 0; font-size: 13px; white-space: nowrap;">How many voucher to print:</label>
+                        <asp:TextBox ID="TextBox_PrintCount" runat="server" CssClass="form-control" Text="1" TextMode="Number" min="1" step="1" Style="width: 85px;" oninput="if (typeof NumberOnly === 'function') { NumberOnly(this); } else { this.value = this.value.replace(/[^0-9]/g, ''); } if (this.value === '0') { this.value = '1'; }"></asp:TextBox>
+                    </div>
                     <asp:LinkButton ID="LinkButton_CreateVoucher" OnClick="LinkButton_CreateVoucher_Click" CssClass="btn btn-primary" OnClientClick="return validateVoucherForm();" runat="server">
                         <i class="fa-solid fa-plus"></i> Add &amp; Print Voucher
                     </asp:LinkButton>

@@ -65,6 +65,13 @@
                             <asp:ListItem Text="COLLECTED" Value="TRUE"></asp:ListItem>
                         </asp:DropDownList>
                     </div>
+                    <div class="search-box" style="min-width: 200px!important">
+                        <asp:DropDownList ID="DropDownList_Duration" AutoPostBack="true" runat="server" CssClass="form-control bnet-select">
+                            <asp:ListItem Text="ALL DURATIONS" Value="ALL"></asp:ListItem>
+                            <asp:ListItem Text="WITH DURATION (> 0)" Value="HAS_DURATION"></asp:ListItem>
+                            <asp:ListItem Text="ZERO DURATION (0)" Value="ZERO_DURATION"></asp:ListItem>
+                        </asp:DropDownList>
+                    </div>
                 </div>
 
                 <asp:TextBox ID="TextBox_DateRage" AutoPostBack="true" CssClass="bnet-datepicker" data-mode="range" runat="server"></asp:TextBox>
@@ -74,6 +81,7 @@
             <div class="bnet-table-container">
                 <asp:GridView ID="GridViewTable" runat="server" ShowHeaderWhenEmpty="true"
                     AutoGenerateColumns="False" CssClass="bnet-table" GridLines="None"
+                    OnRowCommand="GridViewTable_RowCommand"
                     AllowPaging="True" OnPageIndexChanging="GridViewTable_PageIndexChanging">
 
                     <PagerSettings Mode="NumericFirstLast" FirstPageText="&laquo;" LastPageText="&raquo;" PreviousPageText="&lsaquo;" NextPageText="&rsaquo;" PageButtonCount="5" />
@@ -87,6 +95,13 @@
                                         Command <i class="fa-solid fa-chevron-down"></i>
                                     </button>
                                     <div class="bnet-dropdown-menu">
+                                        <asp:LinkButton ID="LinkButton_CreateVoucher" runat="server"
+                                            CssClass="bnet-dropdown-item"
+                                            CommandName="CreateVoucher"
+                                            CommandArgument='<%# Eval("DBId") %>'>
+                                            <i class="fa-solid fa-print"></i> Print Voucher
+                                        </asp:LinkButton>
+
                                         <a onclick="openVoucherDeleteModal('<%# Eval("DBId") %>', '<%# Eval("DBCode") %>')" class="bnet-dropdown-item text-danger">
                                             <i class="fa-solid fa-trash"></i>Delete
                                         </a>

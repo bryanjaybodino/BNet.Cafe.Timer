@@ -148,6 +148,7 @@ function validateVoucherForm() {
     var totalDurBox = getVoucherControl('TextBox_TotalDuration');
     var totalAmtBox = getVoucherControl('TextBox_TotalAmount');
     var durInput = getVoucherControl('TextBox_Duration');
+    var printCountInput = getVoucherControl('TextBox_PrintCount');
 
     var mins = totalDurBox ? (parseInt(totalDurBox.value, 10) || 0) : 0;
     if (mins <= 0 && durInput) {
@@ -155,6 +156,7 @@ function validateVoucherForm() {
     }
 
     var amt = totalAmtBox ? (parseFloat(totalAmtBox.value) || 0) : 0;
+    var count = printCountInput ? (parseInt(printCountInput.value, 10) || 0) : 1;
     var errors = [];
 
     if (mins <= 0) {
@@ -163,12 +165,16 @@ function validateVoucherForm() {
     if (amt <= 0) {
         errors.push('Calculated amount must be greater than 0.');
     }
+    if (count <= 0) {
+        errors.push('Please enter a valid number of vouchers to print (at least 1).');
+    }
 
     if (errors.length > 0) {
         if (typeof ShowAlert === 'function') {
             ShowAlert(errors);
         }
         if (durInput && mins <= 0) durInput.focus();
+        else if (printCountInput && count <= 0) printCountInput.focus();
         return false;
     }
 
@@ -256,8 +262,10 @@ window.copyVoucherCode = copyVoucherCode;
 function initVoucherManage() {
     var durInput = getVoucherControl('TextBox_Duration');
     var amtInput = getVoucherControl('TextBox_Amount');
+    var printCountInput = getVoucherControl('TextBox_PrintCount');
     if (durInput) durInput.value = '';
     if (amtInput) amtInput.value = '';
+    if (printCountInput && !printCountInput.value) printCountInput.value = '1';
     syncVoucherSummary(0, 0);
 }
 

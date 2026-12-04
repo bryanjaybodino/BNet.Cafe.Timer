@@ -20,6 +20,7 @@ FROM vouchers v
 LEFT JOIN users uc ON v.DBCreatedById = uc.DBId
 LEFT JOIN users ud ON v.DBDeletedById = ud.DBId
 WHERE 1 = 1 
+    {DBDurationFilter}  
     AND v.DBIsCollected = '{DBIsCollected}'
     AND v.DBDateCreated BETWEEN '{DBDateStart}' AND '{DBDateEnd}'
     AND (v.DBId LIKE '%{DBSearch}%' OR v.DBCode LIKE '%{DBSearch}%' OR uc.DBName LIKE '%{DBSearch}%');
