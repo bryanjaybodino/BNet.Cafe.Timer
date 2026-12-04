@@ -147,19 +147,28 @@ body {
 
 .product-media {
     position: relative;
-    width: 100%;
-    height: 200px;
+    margin: 20px 10px 0;
+    width: calc(100% - 20px);
+    height: 190px;
+    padding: 10px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.03);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
     .product-media img {
         width: 100%;
         height: 100%;
         object-fit: contain;
+        display: block;
     }
 
 .category-badge {
     position: absolute;
-    top: 12px;
+    top: 0px;
     left: 12px;
     background: var(--badge-bg);
     color: var(--badge-text);

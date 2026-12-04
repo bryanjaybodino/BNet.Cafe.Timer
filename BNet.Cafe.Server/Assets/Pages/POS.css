@@ -230,15 +230,23 @@
 .product-img-wrapper {
     position: relative;
     margin: 8px 8px 0;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 4 / 4;
+    width: calc(100% - 16px); /* explicit width so aspect-ratio stays consistent */
     padding: 12px;
     border-radius: calc(var(--pos-r-lg) - 6px);
     background-color: var(--pos-sunken);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
+    /* Covers direct <img> as well as ASP.NET controls that render a wrapper around <img> */
     .product-img-wrapper img {
         width: 100%;
         height: 100%;
+        max-width: 100%;
+        max-height: 100%;
         object-fit: contain;
         display: block;
         transition: transform .25s ease;
