@@ -306,7 +306,7 @@ f9763bb7144405692bac6ca2e907c071a3b4899d	Kiosk/BNetBrowser.exe
 6b2300a2eba77e976e6b5b5177af7c98a7fb743a	Kiosk/Microsoft.Web.WebView2.WinForms.dll
 76e0a8381f801a8c1bf132ce55dc94df7f12154f	Kiosk/Microsoft.Web.WebView2.Wpf.dll
 9af4faf82b124ebd84430b355b7a6a7d93b723de	Kiosk/kiosk-loader.html
-d59bc225ee272e91aa36c2b44f06e755130b7f17	Kiosk/kiosk-mode.bat
+3cc34b5b09c037f58810365ca40d38c6d1ccc765	Kiosk/kiosk-mode.bat
 625d36b33d45800195e1048973b7eb5d9b1622cb	Kiosk/kiosk-mode.ps1
 4ef00f3008abd4a9b4563609e3ec2ae44fb68a23	Kiosk/runtimes/win-arm64/native/WebView2Loader.dll
 28f7ab0e8a34d62944063add68685addd4beff2d	Kiosk/runtimes/win-x64/native/WebView2Loader.dll
