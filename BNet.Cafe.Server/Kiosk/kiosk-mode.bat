@@ -1,6 +1,46 @@
 @echo off
 setlocal EnableDelayedExpansion
 
+set "TASK_NAME=BNetKiosk"
+set "FROM_TASK=0"
+if /i "%~1"=="/fromtask" set "FROM_TASK=1"
+
+:: ============================================================
+:: One-time: create scheduled task "BNetKiosk" with HIGHEST
+:: privileges if it does not already exist.
+:: ============================================================
+if /i "%~1"=="maketask" goto CREATE_TASK
+
+if "%FROM_TASK%"=="0" (
+    schtasks /query /tn "%TASK_NAME%" >nul 2>&1
+    if errorlevel 1 (
+        echo Scheduled task "%TASK_NAME%" not found. Creating with highest privileges...
+        powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -ArgumentList 'maketask' -Verb RunAs -Wait" >nul 2>&1
+    ) else (
+        echo Scheduled task "%TASK_NAME%" already exists. Skipping creation.
+    )
+)
+goto TASK_DONE
+
+:CREATE_TASK
+schtasks /query /tn "%TASK_NAME%" >nul 2>&1
+if not errorlevel 1 (
+    echo Scheduled task "%TASK_NAME%" already exists.
+    exit /b 0
+)
+
+set "RUN_USER=%USERNAME%"
+if defined USERDOMAIN if not "%USERDOMAIN%"=="" set "RUN_USER=%USERDOMAIN%\%USERNAME%"
+
+schtasks /create /tn "%TASK_NAME%" /sc ONLOGON /rl HIGHEST /ru "%RUN_USER%" /tr "\"%~f0\" /fromtask" /f
+if errorlevel 1 (
+    echo WARNING: Failed to create scheduled task "%TASK_NAME%".
+    timeout /t 5 /nobreak >nul
+)
+exit /b
+
+:TASK_DONE
+
 :: ============================================================
 :: One-time: disable edge-swipe (Task View) and Widgets/News.
 :: Asks for administrator ONLY if the policies are missing.
