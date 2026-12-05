@@ -68,6 +68,9 @@
                         <asp:HyperLink ID="HyperLink_Remote" runat="server" ToolTip="Remote" onclick="navigateTo('?Form=Remote'); return false;">
                             <i class="fas fa-display"></i><span>Remote</span>
                         </asp:HyperLink>
+                        <asp:HyperLink ID="HyperLink_Performance" runat="server" ToolTip="Performance" onclick="navigateTo('?Form=Performance'); return false;">
+                            <i class="fas fa-gauge-high"></i><span>Performance</span>
+                        </asp:HyperLink>
                         <asp:HyperLink ID="HyperLink_GameMonitoring" runat="server" ToolTip="GameMonitoring" onclick="navigateTo('?Form=GameMonitoring'); return false;">
                             <i class="fas fa-gamepad"></i><span>Game Monitoring</span>
                         </asp:HyperLink>

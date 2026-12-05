@@ -1,0 +1,854 @@
+﻿/* =============================================================================
+   PERFORMANCE MONITOR - compact, Dashboard-aligned design
+   ============================================================================= */
+.perf-page {
+    --pp-radius: 14px;
+    --pp-radius-sm: 10px;
+    --pp-shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 6px 18px rgba(15, 23, 42, .06);
+    --pp-shadow-hover: 0 2px 4px rgba(15, 23, 42, .08), 0 12px 28px rgba(15, 23, 42, .12);
+    --pp-ease: cubic-bezier(.22, .61, .36, 1);
+    --pp-green: var(--accent-pickleball, #10b981);
+    --pp-amber: var(--accent-billiard, #f59e0b);
+    --pp-red: var(--accent-pingpong, #ef4444);
+    --pp-blue: var(--primary, #3b82f6);
+}
+
+[data-theme="dark"] .perf-page {
+    --pp-shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .35);
+    --pp-shadow-hover: 0 2px 4px rgba(0, 0, 0, .5), 0 12px 28px rgba(0, 0, 0, .5);
+}
+
+.perf-app {
+    display: flex;
+    flex-direction: row;
+    height: 100%;
+    width: 100%;
+    position: relative;
+    overflow: hidden;
+}
+
+.perf-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-light);
+    overflow: hidden;
+    min-height: 0;
+    min-width: 0;
+    padding: 12px 18px 0;
+}
+
+/* ── Compact Toolbar ── */
+.perf-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-light);
+    margin-bottom: 12px;
+}
+
+.perf-toolbar-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+}
+
+.perf-heading {
+    margin: 0;
+    font-size: clamp(1.15rem, 1rem + 0.7vw, 1.45rem);
+    font-weight: 800;
+    letter-spacing: -.02em;
+    color: var(--text-light);
+    line-height: 1.2;
+}
+
+    .perf-heading::before {
+        content: "";
+        display: inline-block;
+        width: 5px;
+        height: 0.95em;
+        margin-right: 9px;
+        vertical-align: -.1em;
+        border-radius: 4px;
+        background: linear-gradient(180deg, var(--pp-blue), var(--secondary, #8b5cf6));
+    }
+
+.perf-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg-light-secondary);
+    color: var(--text-light-secondary);
+    border: 1px solid var(--border-light);
+    white-space: nowrap;
+}
+
+.perf-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--pp-amber);
+}
+
+.perf-live-pill.is-live {
+    color: var(--pp-green);
+    background: color-mix(in srgb, var(--pp-green) 13%, var(--bg-light-secondary));
+    border-color: color-mix(in srgb, var(--pp-green) 32%, transparent);
+}
+
+    .perf-live-pill.is-live .perf-live-dot {
+        background: var(--pp-green);
+        animation: perfPulse 2s ease-in-out infinite;
+    }
+
+.perf-toolbar-tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* ── Filter Pills ── */
+.perf-filter-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px;
+    border-radius: var(--pp-radius-sm);
+    background: var(--bg-light-secondary);
+    border: 1px solid var(--border-light);
+    height: 36px;
+    box-sizing: border-box;
+}
+
+.perf-filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 28px;
+    padding: 0 9px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--text-light-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+    white-space: nowrap;
+}
+
+    .perf-filter-pill span {
+        font-family: ui-monospace, monospace;
+        font-size: 10.5px;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--text-light-secondary) 14%, transparent);
+    }
+
+    .perf-filter-pill:hover {
+        color: var(--text-light);
+    }
+
+    .perf-filter-pill.is-active {
+        background: var(--bg-light-tertiary);
+        color: var(--text-light);
+        box-shadow: inset 0 0 0 1px var(--border-light);
+    }
+
+        .perf-filter-pill.is-active span {
+            background: color-mix(in srgb, var(--pp-blue) 18%, transparent);
+            color: var(--pp-blue);
+        }
+
+/* ── Search & Sort Controls ── */
+.perf-search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin: 0;
+}
+
+    .perf-search-box > svg {
+        position: absolute;
+        left: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 14px;
+        height: 14px;
+        fill: var(--text-light-secondary);
+        pointer-events: none;
+    }
+
+    .perf-search-box .perf-search-input {
+        box-sizing: border-box;
+        width: 185px;
+        height: 36px;
+        padding: 0 10px 0 31px;
+        border-radius: var(--pp-radius-sm);
+        border: 1px solid var(--border-light);
+        background: var(--bg-light-secondary);
+        color: var(--text-light);
+        font-size: 12.5px;
+        outline: none;
+        transition: border-color .15s ease, box-shadow .15s ease;
+    }
+
+        .perf-search-box .perf-search-input::placeholder {
+            color: var(--text-light-secondary);
+            opacity: .75;
+        }
+
+        .perf-search-box .perf-search-input:focus {
+            border-color: var(--pp-blue);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--pp-blue) 22%, transparent);
+        }
+
+.perf-sort-select {
+    height: 36px;
+    padding: 0 10px;
+    border-radius: var(--pp-radius-sm);
+    border: 1px solid var(--border-light);
+    background: var(--bg-light-secondary);
+    color: var(--text-light);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    transition: border-color .15s ease;
+}
+
+    .perf-sort-select:hover,
+    .perf-sort-select:focus {
+        border-color: color-mix(in srgb, var(--pp-blue) 55%, var(--border-light));
+    }
+
+/* ── Scrollable Body ── */
+.perf-scroll-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 2px 2px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* ── Compact 8-Card KPI Strip ── */
+.perf-kpi-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.perf-kpi-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 11px 13px;
+    border-radius: var(--pp-radius);
+    background: var(--bg-light-secondary);
+    border: 1px solid var(--border-light);
+    box-shadow: var(--pp-shadow);
+    transition: transform .18s var(--pp-ease), border-color .18s ease, box-shadow .18s ease;
+}
+
+    .perf-kpi-card:hover {
+        transform: translateY(-2px);
+        border-color: color-mix(in srgb, var(--pp-blue) 40%, var(--border-light));
+        box-shadow: var(--pp-shadow-hover);
+    }
+
+.perf-kpi-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.perf-kpi-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.perf-kpi-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    flex-shrink: 0;
+    color: var(--text-light-secondary);
+    background: var(--bg-light-tertiary);
+}
+
+    .perf-kpi-icon.blue {
+        color: var(--pp-blue);
+        background: color-mix(in srgb, var(--pp-blue) 14%, transparent);
+    }
+
+    .perf-kpi-icon.green {
+        color: var(--pp-green);
+        background: color-mix(in srgb, var(--pp-green) 15%, transparent);
+    }
+
+    .perf-kpi-icon.yellow {
+        color: var(--pp-amber);
+        background: color-mix(in srgb, var(--pp-amber) 15%, transparent);
+    }
+
+    .perf-kpi-icon.red {
+        color: var(--pp-red);
+        background: color-mix(in srgb, var(--pp-red) 15%, transparent);
+    }
+
+.perf-kpi-label {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-light-secondary);
+    line-height: 1.15;
+}
+
+.perf-kpi-value {
+    font-size: clamp(1.05rem, 0.92rem + 0.5vw, 1.3rem);
+    font-weight: 800;
+    line-height: 1.2;
+    color: var(--text-light);
+    font-variant-numeric: tabular-nums;
+    margin-top: 1px;
+}
+
+.perf-kpi-badge {
+    font-size: 10px;
+    font-weight: 700;
+    font-family: ui-monospace, monospace;
+    padding: 2px 7px;
+    border-radius: 999px;
+    color: var(--text-light-secondary);
+    background: color-mix(in srgb, var(--text-light-secondary) 14%, transparent);
+    white-space: nowrap;
+}
+
+    .perf-kpi-badge.is-live,
+    .perf-kpi-badge.is-ok {
+        color: var(--pp-green);
+        background: color-mix(in srgb, var(--pp-green) 15%, transparent);
+    }
+
+    .perf-kpi-badge.is-warn {
+        color: var(--pp-amber);
+        background: color-mix(in srgb, var(--pp-amber) 16%, transparent);
+    }
+
+    .perf-kpi-badge.is-danger {
+        color: var(--pp-red);
+        background: color-mix(in srgb, var(--pp-red) 16%, transparent);
+    }
+
+.perf-kpi-meta {
+    font-size: 11px;
+    color: var(--text-light-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding-left: 42px;
+}
+
+/* ── Fleet Analytics Charts Grid ── */
+.perf-analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+    .perf-analytics-grid.is-hidden {
+        display: none;
+    }
+
+.perf-span-2 {
+    grid-column: span 2;
+}
+
+.perf-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 13px 15px 14px;
+    border-radius: var(--pp-radius);
+    background: var(--bg-light-secondary);
+    border: 1px solid var(--border-light);
+    box-shadow: var(--pp-shadow);
+    transition: box-shadow .2s var(--pp-ease), border-color .2s ease;
+}
+
+    .perf-panel:hover {
+        border-color: color-mix(in srgb, var(--pp-blue) 35%, var(--border-light));
+        box-shadow: var(--pp-shadow-hover);
+    }
+
+.perf-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.perf-panel-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-light);
+}
+
+.perf-mini-pill {
+    font-size: 10px;
+    font-weight: 700;
+    font-family: ui-monospace, monospace;
+    padding: 2px 8px;
+    border-radius: 999px;
+    color: var(--pp-blue);
+    background: color-mix(in srgb, var(--pp-blue) 14%, transparent);
+}
+
+.perf-chart-tabs {
+    display: inline-flex;
+    gap: 3px;
+    padding: 2px;
+    border-radius: 8px;
+    background: var(--bg-light-tertiary);
+    border: 1px solid var(--border-light);
+}
+
+.perf-tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-light-secondary);
+    font-size: 10.5px;
+    font-weight: 700;
+    font-family: ui-monospace, monospace;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+}
+
+    .perf-tab-btn:hover {
+        color: var(--text-light);
+    }
+
+    .perf-tab-btn.is-active {
+        background: var(--bg-light-secondary);
+        color: var(--pp-blue);
+        box-shadow: inset 0 0 0 1px var(--border-light);
+    }
+
+.perf-panel .chart-container {
+    min-height: 165px;
+}
+
+    .perf-panel .chart-container svg {
+        min-height: 165px;
+    }
+
+.perf-donut-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex: 1;
+}
+
+    .perf-donut-wrap .chart-container {
+        width: 136px;
+        min-width: 136px;
+        min-height: 136px;
+        flex: 0 0 auto;
+    }
+
+        .perf-donut-wrap .chart-container svg {
+            max-width: 136px;
+            max-height: 136px;
+            min-height: 136px;
+        }
+
+    .perf-donut-wrap .legend-container {
+        flex-direction: column;
+        align-items: stretch;
+        margin-top: 0;
+        gap: 6px;
+        flex: 1;
+    }
+
+    .perf-donut-wrap .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        padding: 4px 10px;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: var(--text-light-secondary);
+        background: var(--bg-light-tertiary);
+        border-radius: 999px;
+    }
+
+    .perf-donut-wrap .legend-color {
+        flex: none;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+    }
+
+/* ── Station Cards Grid ── */
+.perf-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 12px;
+    align-content: start;
+}
+
+.perf-no-devices {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    color: var(--text-light-secondary);
+    text-align: center;
+    background: var(--bg-light-secondary);
+    border: 1px dashed var(--border-light);
+    border-radius: var(--pp-radius);
+}
+
+    .perf-no-devices svg {
+        width: 34px;
+        height: 34px;
+        margin-bottom: 8px;
+        opacity: 0.4;
+        fill: currentColor;
+    }
+
+.perf-empty-title {
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--text-light);
+    margin-bottom: 3px;
+}
+
+.perf-empty-sub {
+    font-size: 11.5px;
+    opacity: 0.78;
+}
+
+/* ── Individual Station Card ── */
+.perf-card {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 13px 14px;
+    border-radius: var(--pp-radius);
+    background: var(--bg-light-secondary);
+    border: 1px solid var(--border-light);
+    box-shadow: var(--pp-shadow);
+    transition: border-color .18s ease, box-shadow .18s var(--pp-ease), transform .18s var(--pp-ease);
+}
+
+    .perf-card.is-warn {
+        border-color: color-mix(in srgb, var(--pp-amber) 48%, var(--border-light));
+    }
+
+    .perf-card.is-hot {
+        border-color: color-mix(in srgb, var(--pp-red) 58%, var(--border-light));
+    }
+
+    .perf-card.is-hidden {
+        display: none;
+    }
+
+    .perf-card:hover {
+        border-color: color-mix(in srgb, var(--pp-blue) 40%, var(--border-light));
+        box-shadow: var(--pp-shadow-hover);
+        transform: translateY(-2px);
+    }
+
+.perf-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.perf-avatar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+}
+
+.perf-avatar {
+    min-width: 50px;
+    height: 32px;
+    padding: 0 10px;
+    border-radius: 9px;
+    background: var(--bg-light-tertiary);
+    border: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: var(--text-light);
+    white-space: nowrap;
+}
+
+.perf-station-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.perf-ip-label {
+    font-size: 11.5px;
+    font-family: ui-monospace, monospace;
+    font-weight: 600;
+    color: var(--text-light);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.perf-peak-mini {
+    font-size: 10px;
+    color: var(--text-light-secondary);
+}
+
+.perf-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-family: ui-monospace, monospace;
+    font-weight: 700;
+    background: color-mix(in srgb, var(--pp-green) 14%, transparent);
+    color: var(--pp-green);
+    border: 1px solid color-mix(in srgb, var(--pp-green) 28%, transparent);
+    flex-shrink: 0;
+}
+
+    .perf-status-badge.is-warn {
+        background: color-mix(in srgb, var(--pp-amber) 15%, transparent);
+        color: var(--pp-amber);
+        border-color: color-mix(in srgb, var(--pp-amber) 32%, transparent);
+    }
+
+    .perf-status-badge.is-hot {
+        background: color-mix(in srgb, var(--pp-red) 15%, transparent);
+        color: var(--pp-red);
+        border-color: color-mix(in srgb, var(--pp-red) 32%, transparent);
+    }
+
+.perf-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: perfPulse 2s ease-in-out infinite;
+}
+
+@keyframes perfPulse {
+    0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: .45;
+        transform: scale(0.85);
+    }
+}
+
+.perf-chart-wrap {
+    background: var(--bg-light-tertiary);
+    border: 1px solid var(--border-light);
+    border-radius: var(--pp-radius-sm);
+    padding: 5px 6px 2px;
+}
+
+    .perf-chart-wrap .chart-container {
+        min-height: 132px;
+    }
+
+        .perf-chart-wrap .chart-container svg {
+            min-height: 132px;
+        }
+
+.perf-summary-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.perf-stat-chip {
+    background: var(--bg-light-tertiary);
+    border: 1px solid var(--border-light);
+    border-radius: 9px;
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.perf-stat-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.perf-stat-k {
+    font-size: 9.5px;
+    font-family: ui-monospace, monospace;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--text-light-secondary);
+}
+
+.perf-stat-v {
+    font-size: 12.5px;
+    font-family: ui-monospace, monospace;
+    font-weight: 800;
+    color: var(--text-light);
+    font-variant-numeric: tabular-nums;
+}
+
+.perf-meter {
+    width: 100%;
+    height: 4px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--text-light-secondary) 16%, transparent);
+    overflow: hidden;
+}
+
+.perf-meter-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--pp-blue);
+    transition: width .25s ease, background-color .25s ease;
+}
+
+    .perf-meter-fill.is-ok {
+        background: var(--pp-green);
+    }
+
+    .perf-meter-fill.is-warn {
+        background: var(--pp-amber);
+    }
+
+    .perf-meter-fill.is-danger {
+        background: var(--pp-red);
+    }
+
+.perf-stat-s {
+    font-size: 10px;
+    font-family: ui-monospace, monospace;
+    color: var(--text-light-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ── Responsive Breakpoints ── */
+@media (max-width: 1200px) {
+    .perf-kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .perf-analytics-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .perf-span-2 {
+        grid-column: span 1;
+    }
+}
+
+@media (max-width: 768px) {
+    .perf-main {
+        padding: 10px 12px 0;
+    }
+
+    .perf-kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .perf-kpi-meta {
+        padding-left: 0;
+    }
+
+    .perf-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .perf-toolbar-tools {
+        width: 100%;
+    }
+
+    .perf-search-box {
+        flex: 1;
+    }
+
+        .perf-search-box .perf-search-input {
+            width: 100%;
+            font-size: 16px;
+        }
+
+    .perf-donut-wrap {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 380px) {
+    .perf-kpi-strip {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .perf-live-dot,
+    .perf-dot,
+    .perf-card,
+    .perf-kpi-card,
+    .perf-meter-fill {
+        animation: none;
+        transition: none;
+    }
+}
