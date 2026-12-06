@@ -108,8 +108,8 @@ c60e8ca19054fe7fb3234d369bfd4fc2a188ed51	Assets/Shop/Style.css
 4e2dd7dbeb27c042074bf5cee0cd58628bd60ec7	Assets/Vendo/Carousel.js
 40edcbff958e3d2490a0ff40013bb826f1bd577b	Assets/Vendo/Clients.js
 7a5842dfde81f033dae5d4056c773e15907869ae	Assets/Vendo/Idle.js
-e5bc8efb13e690fdb9ae6a9d57734997e01dadbb	Assets/Vendo/Main - copy & paste.js
-e5bc8efb13e690fdb9ae6a9d57734997e01dadbb	Assets/Vendo/Main.js
+ae9280176a75d19b59ad439d260aa83dd01603dd	Assets/Vendo/Main - copy & paste.js
+16e2534685293c5a5b22ba75b57066363f0d9295	Assets/Vendo/Main.js
 d281a35b5667849e861c2d22781802a747dc8971	Assets/Vendo/Modals.js
 8c4ffd262a948e6555b802cf5f5776e29a661d19	Assets/Vendo/Serial.js
 70a03fc39bfe87b32689bc29e64c411037ffd073	Assets/Vendo/Style.css
@@ -361,8 +361,8 @@ dfeaa8fc1c6f6010c8e2140581d007e9e68eae29	Website/assets/font-awesome.min.css
 455996d2fa80a8c11e6f7f47b9c91796946894cb	Website/index.html
 039acba0f41cd26dc44c378d8b1de62112b5dd12	XamppGuide.aspx
 1663ce648f0e7c37fe681795de1fa6865d618bb1	auto-set-ip.bat
-9a4acd00d308965d4fdfed6a8eea27afd3d09d9c	bin/BNet.Cafe.Server.dll
-e6a546b140c51465efbd0041e9d8578e0e003522	bin/BNet.Cafe.Server.pdb
+289a03851c2e1d0b786664f76a19466bd44f95bd	bin/BNet.Cafe.Server.dll
+4e729a20f810dbbe6dab4b28db56b1070e790a9b	bin/BNet.Cafe.Server.pdb
 bc213be7d743eec5279e058a4213bf1f1d8da753	bin/BNet.Cafe.Websocket.exe
 bf6b486e28a75019c389f4be7ffd98d311640896	bin/BNet.Cafe.Websocket.exe.config
 678d91bb8f3625e4ad4dd4708e570f5b0cc51ea6	bin/BNet.Cafe.Websocket.pdb
