@@ -1,4 +1,3 @@
-21da3c448ef0d9c238b3a9a694d2b0671e511194	BNet.Cafe.Client.exe
 b88829ab4a17754113eb5f709d396c45b0456179	BNet.Cafe.Client.exe.config
 8231a81e7acbdce14e9ff1e1e0ab92f3468244b1	BNet.Cafe.Client.pdb
 77a5d89e605cf08d4826b1ba7580a582736acd7f	Newtonsoft.Json.dll
