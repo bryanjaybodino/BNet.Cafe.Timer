@@ -100,6 +100,7 @@ set "CLOSE_APPS=1"
 set "RELAUNCH_WAIT=10"
 
 :: Process names (no .exe, comma separated, no spaces) that must NEVER be closed.
+:: Note: Any process whose name contains "BNet" is also automatically protected.
 set "PROTECT_APPS=explorer,cmd,conhost,WindowsTerminal,powershell,pwsh,iisexpress,w3wp,dotnet,BNet.Cafe.Server,BNetBrowser,msedgewebview2"
 
 :: Extra command-line arguments passed to BNetBrowser.exe (leave empty if not needed).
@@ -138,7 +139,7 @@ taskkill /F /IM firefox.exe /T >nul 2>&1
 if "%CLOSE_APPS%"=="1" (
     echo Force closing all other applications...
     powershell -NoProfile -ExecutionPolicy Bypass -Command "try { (New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.Quit() } } catch {}" >nul 2>&1
-    powershell -NoProfile -ExecutionPolicy Bypass -Command "$keep = $env:PROTECT_APPS -split ','; Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $keep -notcontains $_.ProcessName -and $_.Id -ne $PID } | Stop-Process -Force -ErrorAction SilentlyContinue" >nul 2>&1
+    powershell -NoProfile -ExecutionPolicy Bypass -Command "$keep = $env:PROTECT_APPS -split ','; Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $keep -notcontains $_.ProcessName -and $_.ProcessName -notlike '*BNet*' -and $_.Id -ne $PID } | Stop-Process -Force -ErrorAction SilentlyContinue" >nul 2>&1
     taskkill /F /IM ApplicationFrameHost.exe >nul 2>&1
 )
 

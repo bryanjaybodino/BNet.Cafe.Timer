@@ -12,7 +12,7 @@ $Branch      = "main"
 $SourceFolder = "BNet.Cafe.Server"
 $ManifestName = "server-manifest.txt"
 $lastUrl      = $null
-$ExcludeExt   = @(".config")   # never download or overwrite these (keeps local settings)
+$ExcludeExt   = @(".placeholder")   # never download or overwrite these (keeps local settings)
 
 # The script relaunches itself from TEMP, where $PSScriptRoot is TEMP and NOT the real folder.
 # So the real folder is handed over twice: as -TargetDir and in a small state file.
