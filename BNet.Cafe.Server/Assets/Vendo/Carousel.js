@@ -333,38 +333,140 @@ function setClientInsertOverlay(clientName) {
     let overlay = document.getElementById('clientInsertCoinOverlay');
 
     if (!overlay) {
+        // Inject keyframe animation for the live pulsing status dot & subtle coin float
+        if (!document.getElementById('clientInsertCoinStyles')) {
+            const style = document.createElement('style');
+            style.id = 'clientInsertCoinStyles';
+            style.textContent = `
+                @keyframes coinFloat {
+                    0%, 100% { transform: translateY(0px); }
+                    50% { transform: translateY(-6px); }
+                }
+                @keyframes statusPulse {
+                    0%, 100% { opacity: 1; transform: scale(1); }
+                    50% { opacity: 0.4; transform: scale(0.85); }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
         overlay = document.createElement('div');
         overlay.id = 'clientInsertCoinOverlay';
         Object.assign(overlay.style, {
             position: 'fixed',
-            top: '0',
-            left: '0',
+            inset: '0',
             width: '100vw',
             height: '100vh',
-            backgroundColor: 'rgba(15, 23, 42, 0.85)',
-            backdropFilter: 'blur(6px)',
-            zIndex: '99999',
+            // 100% solid opaque background so nothing behind is visible
+            backgroundColor: '#090d16',
+            backgroundImage: 'radial-gradient(circle at 50% 40%, #162038 0%, #090d16 75%)',
+            zIndex: '2147483647', // Maximum possible z-index
             display: 'none',
             flexDirection: 'column',
             alignItems: 'center',
             justifyContent: 'center',
+            fontFamily: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
             color: '#f8fafc',
             textAlign: 'center',
-            padding: '20px',
-            userSelect: 'none'
+            padding: '24px',
+            boxSizing: 'border-box',
+            userSelect: 'none',
+            overflow: 'hidden'
         });
         document.body.appendChild(overlay);
     }
 
     if (clientName) {
         overlay.innerHTML = `
-            <div style="font-size: 3.5rem; margin-bottom: 16px;">🪙</div>
-            <h2 style="font-size: 2rem; font-weight: 700; margin: 0 0 12px 0; color: #22c55e;">
-                ${escapeHtml(clientName)} IS INSERTING COINS
-            </h2>
-            <p style="font-size: 1.25rem; max-width: 500px; color: #cbd5e1; margin: 0;">
-                Please wait until the customer finishes or closes their Insert Coin window.
-            </p>
+            <div style="
+                background: #111827;
+                border: 1px solid #1e293b;
+                border-radius: 24px;
+                padding: 44px 36px;
+                max-width: 460px;
+                width: 100%;
+                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.04);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            ">
+                <!-- Glowing Coin Icon Badge -->
+                <div style="
+                    width: 88px;
+                    height: 88px;
+                    border-radius: 50%;
+                    background: linear-gradient(145deg, rgba(245, 158, 11, 0.16), rgba(217, 119, 6, 0.05));
+                    border: 1px solid rgba(245, 158, 11, 0.3);
+                    box-shadow: 0 0 32px rgba(245, 158, 11, 0.2);
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    margin-bottom: 24px;
+                ">
+                    <svg width="46" height="46" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="animation: coinFloat 2.4s ease-in-out infinite;">
+                        <!-- Back Coin -->
+                        <ellipse cx="14.5" cy="6.5" rx="6.5" ry="3" fill="#F59E0B" stroke="#92400E" stroke-width="1.5"/>
+                        <path d="M8 6.5V10.5C8 12.1569 10.9101 13.5 14.5 13.5C18.0899 13.5 21 12.1569 21 10.5V6.5" fill="#FBBF24"/>
+                        <path d="M8 6.5V10.5C8 12.1569 10.9101 13.5 14.5 13.5C18.0899 13.5 21 12.1569 21 10.5V6.5" stroke="#92400E" stroke-width="1.5"/>
+                        <!-- Front Coin -->
+                        <ellipse cx="9.5" cy="11.5" rx="6.5" ry="3" fill="#FDE68A" stroke="#92400E" stroke-width="1.5"/>
+                        <path d="M3 11.5V15.5C3 17.1569 5.91015 18.5 9.5 18.5C13.0899 18.5 16 17.1569 16 15.5V11.5" fill="#FBBF24"/>
+                        <path d="M3 11.5V15.5C3 17.1569 5.91015 18.5 9.5 18.5C13.0899 18.5 16 17.1569 16 15.5V11.5" stroke="#92400E" stroke-width="1.5"/>
+                        <path d="M3 15.5V19C3 20.6569 5.91015 22 9.5 22C13.0899 22 16 20.6569 16 19V15.5" fill="#F59E0B"/>
+                        <path d="M3 15.5V19C3 20.6569 5.91015 22 9.5 22C13.0899 22 16 20.6569 16 19V15.5" stroke="#92400E" stroke-width="1.5"/>
+                    </svg>
+                </div>
+
+                <!-- Live Status Pill -->
+                <div style="
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 8px;
+                    background: rgba(34, 197, 94, 0.12);
+                    border: 1px solid rgba(34, 197, 94, 0.25);
+                    color: #4ade80;
+                    padding: 6px 14px;
+                    border-radius: 9999px;
+                    font-size: 0.8rem;
+                    font-weight: 700;
+                    letter-spacing: 0.08em;
+                    text-transform: uppercase;
+                    margin-bottom: 16px;
+                ">
+                    <span style="
+                        width: 8px;
+                        height: 8px;
+                        border-radius: 50%;
+                        background-color: #22c55e;
+                        box-shadow: 0 0 8px #22c55e;
+                        animation: statusPulse 1.5s infinite;
+                    "></span>
+                    Session Locked
+                </div>
+
+                <!-- Client Name & Action -->
+                <h2 style="
+                    font-size: 1.75rem;
+                    font-weight: 800;
+                    line-height: 1.25;
+                    margin: 0 0 12px 0;
+                    color: #ffffff;
+                    word-break: break-word;
+                ">
+                    <span style="color: #4ade80;">${escapeHtml(clientName)}</span><br>
+                    is inserting coins
+                </h2>
+
+                <!-- Subtitle -->
+                <p style="
+                    font-size: 1rem;
+                    line-height: 1.6;
+                    color: #94a3b8;
+                    margin: 0;
+                ">
+                    Screen access is paused. Please wait until the customer finishes or closes their Insert Coin window.
+                </p>
+            </div>
         `;
         overlay.style.display = 'flex';
     } else {
