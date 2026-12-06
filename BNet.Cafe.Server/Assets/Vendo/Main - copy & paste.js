@@ -141,6 +141,32 @@ document.getElementById('pressAnyKeyScreen').addEventListener('pointerdown', (e)
         });
     }
 });
+// Digits from the acceptor are buffered until Enter (or a short pause) and processed as one amount.
+const DIGIT_FLUSH_MS = 300;
+let digitBuffer = '';
+let digitFlushTimer = null;
+
+function flushDigitBuffer() {
+    if (digitFlushTimer) { clearTimeout(digitFlushTimer); digitFlushTimer = null; }
+    const digits = digitBuffer;
+    digitBuffer = '';
+    if (!digits) return;
+
+    const amount = parseInt(digits, 10) || 0;
+    if (amount <= 0) {                       // "0" = anti-static alert from the Arduino
+        showWarningModal();
+        return;
+    }
+
+    const selectedClient = filteredClientData[selectedIndex];
+    if (typeof canAcceptCreditForClient === 'function' && !canAcceptCreditForClient(selectedClient)) {
+        return;
+    }
+    const currentPcName = selectedClient?.clientName || selectedClient?.ClientName || "PC-01";
+    handleNumberInput(String(amount), currentPcName);
+}
+
+
 // Keydown listeners
 document.addEventListener('keydown', (e) => {
     // Check if the license modal or its inputs are currently active/focused
@@ -181,26 +207,23 @@ document.addEventListener('keydown', (e) => {
         return;
     }
 
-    // Allow coin/bill acceptor numbers (0-9) to pass through so currency inputs work properly
-    if (e.key >= '0' && e.key <= '9') {
-        if (e.key === '0') {
-            e.preventDefault();
-            showWarningModal();
-            return;
-        }
+    // The acceptor sends the amount as digits followed by Enter: "5", "10", "20" (or "0" for the
+    // anti-static alert). Collect the digits and handle them as ONE number; otherwise "10" would
+    // be read as 1 + 0 (0 = warning) and "20" as 2 + 0.
+    if (e.key.length === 1 && e.key >= '0' && e.key <= '9') {
         e.preventDefault();
-        const selectedClient = filteredClientData[selectedIndex];
-        if (typeof canAcceptCreditForClient === 'function' && !canAcceptCreditForClient(selectedClient)) {
-            return;
-        }
-        let currentPcName = selectedClient?.clientName || selectedClient?.ClientName || "PC-01";
-        handleNumberInput(e.key, currentPcName);
+        if (digitBuffer.length < 6) digitBuffer += e.key;
+        if (digitFlushTimer) clearTimeout(digitFlushTimer);
+        digitFlushTimer = setTimeout(flushDigitBuffer, DIGIT_FLUSH_MS);
         return;
     }
 
-    if (e.key === 'Enter' && isModalOpen()) {
+    if (e.key === 'Enter' && digitBuffer) {
         e.preventDefault();
-        handleEnterInput(() => syncArduinoState(filteredClientData, selectedIndex, clientData, changerDispensing, isModalOpen));
+        flushDigitBuffer();
+        if (isModalOpen()) {
+            handleEnterInput(() => syncArduinoState(filteredClientData, selectedIndex, clientData, changerDispensing, isModalOpen));
+        }
         return;
     }
 

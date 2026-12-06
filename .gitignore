@@ -4,12 +4,3 @@
 
 /.vs
 /BNet.Cafe.Server/App/manifest.json
-/BNet.Cafe.Server/Offline Packages/Microsoft.ReportViewer/Microsoft.ReportViewer.Common.dll
-/BNet.Cafe.Server/Offline Packages/Microsoft.ReportViewer/Microsoft.ReportViewer.WebForms.dll
-/BNet.Cafe.Server/Offline Packages/Microsoft.ReportViewer/Microsoft.ReportViewer.ProcessingObjectModel.dll
-/BNet.Cafe.Server/Offline Packages/Microsoft.ReportViewer/Microsoft.ReportViewer.WebForms.resources.dll
-/BNet.Cafe.Server/Offline Packages/Microsoft.ReportViewer/Microsoft.SqlServer.Types.dll
-/BNet.Cafe.Server/Offline Packages/RestSharp/RestSharp.dll
-/BNet.Cafe.Server/Offline Packages/System.Runtime.Caching/System.Configuration.ConfigurationManager.dll
-/BNet.Cafe.Server/Offline Packages/System.Runtime.Caching/System.Runtime.Caching.dll
-/BNet.Cafe.Server/Offline Packages/zxing/zxing.dll
