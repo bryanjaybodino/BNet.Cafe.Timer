@@ -518,6 +518,62 @@
         border-radius: 50%;
     }
 
+/* ── Active Windows Panel ── */
+.perf-win-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 165px;
+    overflow-y: auto;
+    padding-right: 2px;
+}
+
+.perf-win-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 9px;
+    border-radius: 8px;
+    background: var(--bg-light-tertiary);
+    border: 1px solid var(--border-light);
+    font-size: 11.5px;
+    min-width: 0;
+}
+
+    .perf-win-row.is-muted {
+        opacity: 0.78;
+    }
+
+.perf-win-pc {
+    flex-shrink: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--pp-blue);
+    background: color-mix(in srgb, var(--pp-blue) 14%, transparent);
+    padding: 2px 6px;
+    border-radius: 6px;
+}
+
+.perf-win-title {
+    flex: 1;
+    min-width: 0;
+    color: var(--text-light);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.perf-win-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 136px;
+    font-size: 12px;
+    color: var(--text-light-secondary);
+}
+
 /* ── Station Cards Grid ── */
 .perf-grid {
     display: grid;

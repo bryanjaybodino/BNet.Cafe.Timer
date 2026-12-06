@@ -92,6 +92,15 @@ function Update-FromZip {
     if (Test-Path $TempExtract) { Remove-Item $TempExtract -Recurse -Force }
 }
 
+$KillerJob = $null
+function Stop-KillerJob {
+    if ($script:KillerJob) {
+        try { Stop-Job -Job $script:KillerJob -ErrorAction SilentlyContinue } catch {}
+        try { Remove-Job -Job $script:KillerJob -Force -ErrorAction SilentlyContinue } catch {}
+        $script:KillerJob = $null
+    }
+}
+
 try { Start-Transcript -Path (Join-Path $TargetDir "patcher.log") -Force | Out-Null } catch {}
 
 Write-Host "==========================================" -ForegroundColor Cyan
@@ -101,7 +110,7 @@ Write-Host ""
 Write-Host "[INFO] Target Directory: [$TargetDir]" -ForegroundColor Gray
 Write-Host ""
 
-# STEP 1: Terminate Process
+# STEP 1: Terminate Process & Start Continuous Killer Loop
 Write-Host "[STEP 1/3] Checking for running process: $ProcessName.exe..." -ForegroundColor Yellow
 $RunningProcess = Get-Process -Name $ProcessName -ErrorAction SilentlyContinue
 if ($RunningProcess) {
@@ -112,6 +121,16 @@ if ($RunningProcess) {
 } else {
     Write-Host "[INFO] Process is not running." -ForegroundColor Gray
 }
+Write-Host "[INFO] Starting continuous watcher to keep $ProcessName.exe stopped during update..." -ForegroundColor DarkYellow
+$KillerJob = Start-Job -ScriptBlock {
+    param($TargetProc)
+    while ($true) {
+        Get-Process -Name $TargetProc -ErrorAction SilentlyContinue | ForEach-Object {
+            Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue
+        }
+        Start-Sleep -Milliseconds 300
+    }
+} -ArgumentList $ProcessName
 Write-Host ""
 
 # STEP 2: Download ONLY the BNet.Cafe.Server folder (and only files that changed)
@@ -174,6 +193,7 @@ try {
         Update-FromZip
         Write-Host "[SUCCESS] Files updated via full archive." -ForegroundColor Green
     } catch {
+        Stop-KillerJob
         Write-Host "[ERROR] Update failed: $_" -ForegroundColor Red
         Read-Host "Press Enter to exit"
         exit 1
@@ -183,6 +203,8 @@ Write-Host ""
 
 # STEP 3: Done
 Write-Host "[STEP 3/3] Finishing up..." -ForegroundColor Yellow
+Stop-KillerJob
+Write-Host "[INFO] Stopped continuous watcher." -ForegroundColor Gray
 Write-Host ""
 Write-Host "==========================================" -ForegroundColor Cyan
 Write-Host "     UPDATE COMPLETE SUCCESSFULLY!        " -ForegroundColor Cyan

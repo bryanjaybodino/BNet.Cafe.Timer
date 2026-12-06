@@ -197,6 +197,45 @@ function getStationSnapshot(key) {
     const isHot = Number.isFinite(maxTemp) && maxTemp >= TEMP_HOT_THRESHOLD;
     const isHighLoad = maxLoad >= LOAD_WARN_THRESHOLD || (Number.isFinite(maxTemp) && maxTemp >= TEMP_WARN_THRESHOLD);
 
+    const rawWindows = pickField(
+        d,
+        'activeWindows',
+        'ActiveWindows',
+        'topWindows',
+        'TopWindows',
+        'windows',
+        'Windows'
+    );
+    const singleWindow = pickField(
+        d,
+        'activeWindow',
+        'ActiveWindow',
+        'windowTitle',
+        'WindowTitle',
+        'foregroundWindow',
+        'ForegroundWindow',
+        'currentWindow',
+        'CurrentWindow'
+    );
+
+    let windows = [];
+    if (Array.isArray(rawWindows)) {
+        windows = rawWindows
+            .map((w) => {
+                if (typeof w === 'string') return w.trim();
+                if (w && typeof w === 'object') {
+                    return String(w.title || w.Title || w.windowTitle || w.WindowTitle || w.name || w.Name || w.processName || '').trim();
+                }
+                return '';
+            })
+            .filter(Boolean);
+    } else if (typeof singleWindow === 'string' && singleWindow.trim()) {
+        windows = singleWindow
+            .split(/\s*\|\s*|\s*;\s*/)
+            .map((s) => s.trim())
+            .filter(Boolean);
+    }
+
     return {
         key,
         raw: d,
@@ -215,7 +254,8 @@ function getStationSnapshot(key) {
         ramTotalMb: toFiniteNumber(pickField(d, 'ramTotalMb', 'RamTotalMb'), 0),
         vramUsedMb: toFiniteNumber(pickField(d, 'gpuVramUsedMb', 'GpuVramUsedMb'), 0),
         vramTotalMb: toFiniteNumber(pickField(d, 'gpuVramTotalMb', 'GpuVramTotalMb'), 0),
-        ip: pickField(d, 'IPAddress', 'ipAddress', 'IP') || 'Online'
+        ip: pickField(d, 'IPAddress', 'ipAddress', 'IP') || 'Online',
+        windows
     };
 }
 
@@ -376,6 +416,7 @@ function resetFilteredEmptyState(totalFleetCount) {
     setKpiBadge('kpiHealthBadge', totalFleetCount > 0 ? '0/100' : '100/100', totalFleetCount > 0 ? '' : 'is-ok');
 
     updateFleetCharts([], { optimalCount: 0, highLoadCount: 0, hotCount: 0 }, { gamingCount: 0, activeCount: 0, idleCount: 0 });
+    updateActiveWindowsPanel([]);
 }
 
 function updateDashboardSummaries() {
@@ -559,6 +600,52 @@ function renderTrendLineChart() {
     }
 }
 
+function updateActiveWindowsPanel(snapshots) {
+    const listEl = getPerfEl('perfActiveWindowsList');
+    const countPill = getPerfEl('perfActiveWinCount');
+    if (!listEl) return;
+
+    const rows = [];
+    snapshots.forEach((s) => {
+        if (s.windows && s.windows.length) {
+            s.windows.slice(0, 2).forEach((winTitle) => {
+                rows.push({
+                    pc: s.key,
+                    title: winTitle,
+                    isFallback: false
+                });
+            });
+        } else {
+            const fallbackLabel = s.gpuPct >= 35 || s.cpuPct >= 50
+                ? `Heavy Session (CPU ${Math.round(s.cpuPct)}% · GPU ${Math.round(s.gpuPct)}%)`
+                : s.cpuPct >= 12 || s.gpuPct >= 10 || s.diskPct >= 15
+                    ? `Active Session (CPU ${Math.round(s.cpuPct)}%)`
+                    : 'Desktop / Idle';
+            rows.push({
+                pc: s.key,
+                title: fallbackLabel,
+                isFallback: true
+            });
+        }
+    });
+
+    if (countPill) {
+        countPill.textContent = String(rows.length);
+    }
+
+    if (!rows.length) {
+        listEl.innerHTML = `<div class="perf-win-empty">No active window telemetry</div>`;
+        return;
+    }
+
+    listEl.innerHTML = rows.slice(0, 8).map((r) => `
+        <div class="perf-win-row${r.isFallback ? ' is-muted' : ''}" title="${escapePerfHtml(r.pc)}: ${escapePerfHtml(r.title)}">
+            <span class="perf-win-pc">${escapePerfHtml(r.pc)}</span>
+            <span class="perf-win-title">${escapePerfHtml(r.title)}</span>
+        </div>
+    `).join('');
+}
+
 function updateFleetCharts(snapshots, healthCounts, workloadCounts) {
     renderTrendLineChart();
 
@@ -651,6 +738,8 @@ function updateFleetCharts(snapshots, healthCounts, workloadCounts) {
             fleetWorkloadChart.updateData(workData);
         }
     }
+
+    updateActiveWindowsPanel(snapshots);
 }
 
 function setKpiText(id, value) {

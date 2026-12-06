@@ -285,50 +285,23 @@
                 </div>
             </div>
 
-            <!-- Charts Row 2: Sales vs Restock Cost Trend -->
             <div class="charts-grid">
-                <div class="card-chart span-3">
-                    <div class="chart-header">
-                        <span class="chart-title">Sales vs. Restock Cost Overview</span>
-                        <div class="legend-container" style="margin-top: 0;">
-                            <div class="legend-item">
-                                <div class="legend-color" style="background: #10b981;"></div>
-                                Sales Revenue
-                       
-                            </div>
-                            <div class="legend-item">
-                                <div class="legend-color" style="background: #ef4444;"></div>
-                                Restock Cost
-                       
-                            </div>
-                        </div>
-                    </div>
-                    <div class="chart-container" id="ChartContainerSalesVsCost">
-                        <svg id="DashboardSalesVsCostChart" viewBox="0 0 900 240"></svg>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Charts Row 3: Computer usage -->
-            <div class="charts-grid">
-                <div class="card-chart span-3">
-                    <div class="chart-header">
-                        <span class="chart-title">Computer Usage (Transactions per Terminal)</span>
-                    </div>
-                    <div class="chart-container" id="ChartContainerBar">
-                        <svg id="DashboardBarChart" viewBox="0 0 800 240"></svg>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Charts Row 4: Peak Hours / Hourly Activity Bar Chart -->
-            <div class="charts-grid">
-                <div class="card-chart span-3">
+                <!-- Charts Row 2: Peak Hours / Hourly Activity Bar Chart -->
+                <div class="card-chart span-2">
                     <div class="chart-header">
                         <span class="chart-title">Peak Player Hours & Activity (Transactions by Hour of Day)</span>
                     </div>
                     <div class="chart-container" id="ChartContainerHourlyBar">
                         <svg id="DashboardHourlyBarChart" viewBox="0 0 800 240"></svg>
+                    </div>
+                </div>
+                <!-- Charts Row 3: Computer usage -->
+                <div class="card-chart">
+                    <div class="chart-header">
+                        <span class="chart-title">Computer Usage (Transactions per Terminal)</span>
+                    </div>
+                    <div class="chart-container" id="ChartContainerBar">
+                        <svg id="DashboardBarChart" viewBox="0 0 800 240"></svg>
                     </div>
                 </div>
             </div>
@@ -386,6 +359,31 @@
                             <tbody id="TableTopGamesBody">
                             </tbody>
                         </table>
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Charts Row 5: Sales vs Restock Cost Trend -->
+            <div class="charts-grid">
+                <div class="card-chart span-3">
+                    <div class="chart-header">
+                        <span class="chart-title">Sales vs. Restock Cost Overview</span>
+                        <div class="legend-container" style="margin-top: 0;">
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #10b981;"></div>
+                                Sales Revenue
+                       
+                            </div>
+                            <div class="legend-item">
+                                <div class="legend-color" style="background: #ef4444;"></div>
+                                Restock Cost
+                       
+                            </div>
+                        </div>
+                    </div>
+                    <div class="chart-container" id="ChartContainerSalesVsCost">
+                        <svg id="DashboardSalesVsCostChart" viewBox="0 0 900 240"></svg>
                     </div>
                 </div>
             </div>

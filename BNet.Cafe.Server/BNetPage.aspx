@@ -183,6 +183,12 @@
                         <asp:HyperLink ID="HyperLink_Maintenance" runat="server" ToolTip="Maintenance" onclick="navigateTo('?Form=Maintenance'); return false;">
                             <i class="fas fa-screwdriver-wrench"></i><span>Maintenance</span>
                         </asp:HyperLink>
+                        <asp:HyperLink ID="HyperLink_DatabaseBackup" runat="server" ToolTip="DatabaseBackup" onclick="navigateTo('?Form=DatabaseBackup'); return false;">
+                            <i class="fas fa-database"></i><span>Database Backup</span>
+                        </asp:HyperLink>
+                        <asp:HyperLink ID="HyperLink_DatabaseRestore" runat="server" ToolTip="DatabaseRestore" onclick="navigateTo('?Form=DatabaseRestore'); return false;">
+                            <i class="fa-solid fa-rotate-left"></i><span>Database Restore</span>
+                        </asp:HyperLink>
                     </div>
                 </details>
 

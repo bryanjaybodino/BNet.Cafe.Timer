@@ -20,7 +20,9 @@
                 </div>
 
                 <label class="perf-search-box">
-                    <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" /></svg>
+                    <svg viewBox="0 0 24 24">
+                        <path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
+                    </svg>
                     <input type="search" class="perf-search-input" id="perfSearch" placeholder="Search PC or IP…" autocomplete="off" />
                 </label>
 
@@ -194,6 +196,17 @@
                     <div class="perf-donut-wrap">
                         <div class="chart-container" id="perfWorkloadPieChart"></div>
                         <div class="legend-container" id="perfWorkloadPieLegend"></div>
+                    </div>
+                </div>
+
+                <!-- 5. Active Windows Feed -->
+                <div class="perf-panel">
+                    <div class="perf-panel-head">
+                        <span class="perf-panel-title">Active Windows</span>
+                        <span class="perf-mini-pill" id="perfActiveWinCount">0</span>
+                    </div>
+                    <div class="perf-win-list" id="perfActiveWindowsList">
+                        <div class="perf-win-empty">No active window telemetry</div>
                     </div>
                 </div>
             </section>

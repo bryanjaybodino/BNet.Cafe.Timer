@@ -159,6 +159,75 @@
         });
     }
 
+    function renderRankingBars(containerSelector, items, labelKey, valueKey, unitLabel, emptyText) {
+        var container = document.querySelector(containerSelector);
+        if (!container) return;
+        container.innerHTML = "";
+
+        var listData = Array.isArray(items) ? items : [];
+        if (listData.length === 0) {
+            container.innerHTML = "<div class='bnet-ranking-empty'>" + (emptyText || "No data available") + "</div>";
+            return;
+        }
+
+        var maxVal = 0;
+        listData.forEach(function (item) {
+            var val = Number(item[valueKey]) || 0;
+            if (val > maxVal) maxVal = val;
+        });
+
+        var tooltip = document.getElementById("BNetChartTooltip");
+        var listEl = document.createElement("div");
+        listEl.className = "bnet-ranking-list";
+
+        listData.forEach(function (item) {
+            var labelText = item[labelKey] != null ? String(item[labelKey]) : "";
+            var countVal = Number(item[valueKey]) || 0;
+            var widthPct = maxVal > 0 ? Math.max(0, Math.min(100, (countVal / maxVal) * 100)) : 0;
+
+            var row = document.createElement("div");
+            row.className = "bnet-ranking-row";
+
+            var labelEl = document.createElement("span");
+            labelEl.className = "bnet-ranking-label";
+            labelEl.title = labelText;
+            labelEl.textContent = labelText;
+
+            var trackEl = document.createElement("div");
+            trackEl.className = "bnet-ranking-track";
+
+            var fillEl = document.createElement("div");
+            fillEl.className = "bnet-ranking-fill";
+            fillEl.style.width = widthPct + "%";
+
+            if (tooltip) {
+                var tipText = labelText + ": " + countVal + (unitLabel ? " " + unitLabel : "");
+                row.addEventListener("mousemove", function (e) {
+                    tooltip.innerText = tipText;
+                    tooltip.style.opacity = "1";
+                    tooltip.style.left = (e.clientX + 12) + "px";
+                    tooltip.style.top = (e.clientY - 28) + "px";
+                });
+                row.addEventListener("mouseleave", function () {
+                    tooltip.style.opacity = "0";
+                });
+            }
+
+            trackEl.appendChild(fillEl);
+
+            var countEl = document.createElement("span");
+            countEl.className = "bnet-ranking-count";
+            countEl.textContent = String(countVal);
+
+            row.appendChild(labelEl);
+            row.appendChild(trackEl);
+            row.appendChild(countEl);
+            listEl.appendChild(row);
+        });
+
+        container.appendChild(listEl);
+    }
+
     function initBNetDashboardCharts() {
         var hidden = document.querySelector("input[id*='HiddenField_ChartData']");
         if (!hidden || !hidden.value) return;
@@ -206,18 +275,9 @@
             });
         }
 
-        if (typeof BNetBarChart !== "undefined") {
-            window.dashboardBarChart = new BNetBarChart({
-                container: "#ChartContainerBar",
-                viewBox: "0 0 800 240",
-                width: 800,
-                height: 240,
-                labelKey: "pc",
-                valueKey: "count",
-                unitLabel: "rentals",
-                data: data.computerUsage || []
-            });
+        renderRankingBars("#ChartContainerBar", data.computerUsage || [], "pc", "count", "rentals", "No computer usage data");
 
+        if (typeof BNetBarChart !== "undefined") {
             window.dashboardHourlyBarChart = new BNetBarChart({
                 container: "#ChartContainerHourlyBar",
                 viewBox: "0 0 800 240",

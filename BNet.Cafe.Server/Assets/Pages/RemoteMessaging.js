@@ -395,15 +395,38 @@ function connectGlobalBrowserWebSocket() {
 function playNotificationSound() {
     try {
         const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.frequency.value = 800;
-        gain.gain.value = 0.1;
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.15);
-    } catch (e) { }
+        const now = audioCtx.currentTime;
+
+        const playTone = (startFreq, endFreq, startTime, duration, peakGain = 0.14) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'sine';
+
+            // Quick upward pitch bend at the start of each note
+            osc.frequency.setValueAtTime(startFreq, startTime);
+            osc.frequency.exponentialRampToValueAtTime(endFreq, startTime + 0.045);
+
+            // Longer, smoother envelope with a gentle fade-out tail
+            gain.gain.setValueAtTime(0.0001, startTime);
+            gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(startTime);
+            osc.stop(startTime + duration + 0.02);
+        };
+
+        // Extended three-note rising chime (~1.1s total)
+        playTone(680, 784, now, 0.35, 0.13);            // Note 1: G5-ish bubble
+        playTone(880, 987.77, now + 0.22, 0.42, 0.14);  // Note 2: B5-ish lift
+        playTone(1174.66, 1318.5, now + 0.46, 0.65, 0.12); // Note 3: long E6-ish tail
+
+    } catch (e) {
+        console.error("Audio playback failed:", e);
+    }
 }
 
 function toggleNotifDropdown(show) {
