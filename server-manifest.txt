@@ -370,8 +370,8 @@ dfeaa8fc1c6f6010c8e2140581d007e9e68eae29	Website/assets/font-awesome.min.css
 455996d2fa80a8c11e6f7f47b9c91796946894cb	Website/index.html
 039acba0f41cd26dc44c378d8b1de62112b5dd12	XamppGuide.aspx
 1663ce648f0e7c37fe681795de1fa6865d618bb1	auto-set-ip.bat
-68474d334104ba33ab0b5cacdaa7dd3ff98bad53	bin/BNet.Cafe.Server.dll
-40f9375b6d681307220200e168a9de2541cdfe2e	bin/BNet.Cafe.Server.pdb
+9a4acd00d308965d4fdfed6a8eea27afd3d09d9c	bin/BNet.Cafe.Server.dll
+e6a546b140c51465efbd0041e9d8578e0e003522	bin/BNet.Cafe.Server.pdb
 bc213be7d743eec5279e058a4213bf1f1d8da753	bin/BNet.Cafe.Websocket.exe
 bf6b486e28a75019c389f4be7ffd98d311640896	bin/BNet.Cafe.Websocket.exe.config
 678d91bb8f3625e4ad4dd4708e570f5b0cc51ea6	bin/BNet.Cafe.Websocket.pdb
