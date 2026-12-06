@@ -1,0 +1,1 @@
+http://localhost:2000/BNet.Cafe.Server/BNetVendoMachine.aspx

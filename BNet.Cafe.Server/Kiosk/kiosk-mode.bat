@@ -101,7 +101,8 @@ set "RELAUNCH_WAIT=10"
 
 :: Process names (no .exe, comma separated, no spaces) that must NEVER be closed.
 :: Note: Any process whose name contains "BNet" is also automatically protected.
-set "PROTECT_APPS=explorer,cmd,conhost,WindowsTerminal,powershell,pwsh,iisexpress,w3wp,dotnet,BNet.Cafe.Server,BNetBrowser,msedgewebview2"
+:: CHANGED: added Windows shell/system processes so modified OS builds are not broken.
+set "PROTECT_APPS=explorer,cmd,conhost,WindowsTerminal,powershell,pwsh,iisexpress,w3wp,dotnet,BNet.Cafe.Server,BNetBrowser,msedgewebview2,dwm,csrss,winlogon,sihost,ShellExperienceHost,StartMenuExperienceHost,SearchHost,SearchApp,TextInputHost,ctfmon,RuntimeBroker,taskhostw,fontdrvhost,LockApp,ShellHost"
 
 :: Extra command-line arguments passed to BNetBrowser.exe (leave empty if not needed).
 :: Only use this if your browser accepts Chromium switches on its command line.
@@ -117,8 +118,13 @@ set "ORIGIN="
 for /f "tokens=1,2 delims=/" %%a in ("%URL%") do set "ORIGIN=%%a//%%b"
 echo Secure origin: !ORIGIN!
 
+:: CHANGED: store WebView2 data somewhere that is always writable.
+set "WEBVIEW2_USER_DATA_FOLDER=%LOCALAPPDATA%\BNetBrowser\WebView2"
+if not exist "%WEBVIEW2_USER_DATA_FOLDER%" mkdir "%WEBVIEW2_USER_DATA_FOLDER%"
+
 :: Picked up by any WebView2-based app (BNetBrowser.exe) at startup.
-set "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--unsafely-treat-insecure-origin-as-secure=!ORIGIN! --enable-features=SerialPortProtocolDeviceAccess"
+:: CHANGED: added --disable-gpu for modified OS builds with no GPU drivers.
+set "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--unsafely-treat-insecure-origin-as-secure=!ORIGIN! --enable-features=SerialPortProtocolDeviceAccess --disable-gpu"
 
 :: Same flag for Chromium/Electron/CEF-based wrappers (some read this env var too).
 set "CHROMIUM_FLAGS=--unsafely-treat-insecure-origin-as-secure=!ORIGIN!"
@@ -140,7 +146,6 @@ if "%CLOSE_APPS%"=="1" (
     echo Force closing all other applications...
     powershell -NoProfile -ExecutionPolicy Bypass -Command "try { (New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.Quit() } } catch {}" >nul 2>&1
     powershell -NoProfile -ExecutionPolicy Bypass -Command "$keep = $env:PROTECT_APPS -split ','; Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $keep -notcontains $_.ProcessName -and $_.ProcessName -notlike '*BNet*' -and $_.Id -ne $PID } | Stop-Process -Force -ErrorAction SilentlyContinue" >nul 2>&1
-    taskkill /F /IM ApplicationFrameHost.exe >nul 2>&1
 )
 
 timeout /t 1 /nobreak >nul
