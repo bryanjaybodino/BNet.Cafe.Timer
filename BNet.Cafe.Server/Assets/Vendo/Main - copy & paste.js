@@ -142,14 +142,16 @@ document.getElementById('pressAnyKeyScreen').addEventListener('pointerdown', (e)
     }
 });
 // Digits from the acceptor are buffered until Enter (or a short pause) and processed as one amount.
-const DIGIT_FLUSH_MS = 300;
+const DIGIT_FLUSH_MS = 80;
 let digitBuffer = '';
 let digitFlushTimer = null;
+let lastBufferedDigit = '';
 
 function flushDigitBuffer() {
     if (digitFlushTimer) { clearTimeout(digitFlushTimer); digitFlushTimer = null; }
     const digits = digitBuffer;
     digitBuffer = '';
+    lastBufferedDigit = '';
     if (!digits) return;
 
     const amount = parseInt(digits, 10) || 0;
@@ -212,7 +214,13 @@ document.addEventListener('keydown', (e) => {
     // be read as 1 + 0 (0 = warning) and "20" as 2 + 0.
     if (e.key.length === 1 && e.key >= '0' && e.key <= '9') {
         e.preventDefault();
-        if (digitBuffer.length < 6) digitBuffer += e.key;
+        if (digitBuffer && e.key === lastBufferedDigit) {
+            flushDigitBuffer();
+        }
+        if (digitBuffer.length < 6) {
+            digitBuffer += e.key;
+            lastBufferedDigit = e.key;
+        }
         if (digitFlushTimer) clearTimeout(digitFlushTimer);
         digitFlushTimer = setTimeout(flushDigitBuffer, DIGIT_FLUSH_MS);
         return;
