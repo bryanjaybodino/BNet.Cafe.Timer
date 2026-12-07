@@ -1,6 +1,6 @@
-21da3c448ef0d9c238b3a9a694d2b0671e511194	BNet.Cafe.Client.exe
+35d53eaa8d0b0644a1481425c44996475b477171	BNet.Cafe.Client.exe
 b88829ab4a17754113eb5f709d396c45b0456179	BNet.Cafe.Client.exe.config
-8231a81e7acbdce14e9ff1e1e0ab92f3468244b1	BNet.Cafe.Client.pdb
+8eba563390c49c1796af1bf46b34edd5f51590fe	BNet.Cafe.Client.pdb
 77a5d89e605cf08d4826b1ba7580a582736acd7f	Newtonsoft.Json.dll
 1663ce648f0e7c37fe681795de1fa6865d618bb1	auto-set-ip.bat
 a2f2822f0062f9aeebe8713a6969f40fd64dacb3	cleaner.bat
