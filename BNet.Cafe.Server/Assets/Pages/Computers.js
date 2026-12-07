@@ -28,19 +28,58 @@
     syncServerTime();
 
 
-    // Live Running Time Counter using synchronized server time
+    // Live Running Time Counter using server-fetched remaining seconds
     function updateRunningTimers() {
-        const timerElements = document.querySelectorAll('.running-timer[data-start-time]');
+        const timerElements = document.querySelectorAll('.running-timer');
+        const nowMs = new Date().getTime() + serverTimeOffset;
 
         timerElements.forEach(el => {
+            const isPaused = el.getAttribute('data-paused') === 'true';
+            const isOpenTime = el.getAttribute('data-open-time') === 'true';
+            const remAttr = el.getAttribute('data-remaining-seconds');
+
+            if (remAttr !== null && remAttr !== '') {
+                const baseSec = parseFloat(remAttr);
+                if (!isNaN(baseSec)) {
+                    const lastBase = el.getAttribute('data-last-base');
+                    const lastPaused = el.getAttribute('data-last-paused');
+                    const lastOpen = el.getAttribute('data-last-open');
+
+                    if (lastBase !== remAttr || lastPaused !== String(isPaused) || lastOpen !== String(isOpenTime)) {
+                        el.setAttribute('data-last-base', remAttr);
+                        el.setAttribute('data-last-paused', String(isPaused));
+                        el.setAttribute('data-last-open', String(isOpenTime));
+                        el.setAttribute('data-anchor-ms', String(nowMs));
+                    }
+
+                    let currentSec = baseSec;
+                    if (!isPaused) {
+                        const anchorMs = parseFloat(el.getAttribute('data-anchor-ms') || String(nowMs));
+                        const elapsedSec = Math.max(0, (nowMs - anchorMs) / 1000);
+                        currentSec = isOpenTime
+                            ? Math.max(0, baseSec + elapsedSec)
+                            : Math.max(0, baseSec - elapsedSec);
+                    }
+
+                    const totalSeconds = Math.floor(currentSec);
+                    const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+                    const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+                    const secs = String(totalSeconds % 60).padStart(2, '0');
+
+                    el.textContent = `${hrs}:${mins}:${secs}`;
+                    return;
+                }
+            }
+
+            if (isPaused) return;
+
             const rawStart = el.getAttribute('data-start-time');
-            if (!rawStart) return;
+            if (!rawStart || rawStart === '-') return;
 
             const startTime = new Date(rawStart);
             if (isNaN(startTime.getTime())) return;
 
-            const synchronizedNow = new Date(new Date().getTime() + serverTimeOffset);
-            let diffMs = synchronizedNow - startTime;
+            let diffMs = nowMs - startTime;
             if (diffMs < 0) diffMs = 0;
 
             const totalSeconds = Math.floor(diffMs / 1000);
@@ -51,7 +90,6 @@
             el.textContent = `${hrs}:${mins}:${secs}`;
         });
     }
-
     setInterval(updateRunningTimers, 1000);
 
     // 1. Wait until the window load completes completely

@@ -1,0 +1,196 @@
+@echo off
+setlocal EnableDelayedExpansion
+
+set "TASK_NAME=BNetKiosk"
+set "FROM_TASK=0"
+if /i "%~1"=="/fromtask" set "FROM_TASK=1"
+
+:: ============================================================
+:: One-time: create scheduled task "BNetKiosk" with HIGHEST
+:: privileges if it does not already exist.
+:: ============================================================
+if /i "%~1"=="maketask" goto CREATE_TASK
+
+if "%FROM_TASK%"=="0" (
+    schtasks /query /tn "%TASK_NAME%" >nul 2>&1
+    if errorlevel 1 (
+        echo Scheduled task "%TASK_NAME%" not found. Creating with highest privileges...
+        powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -ArgumentList 'maketask' -Verb RunAs -Wait" >nul 2>&1
+    ) else (
+        echo Scheduled task "%TASK_NAME%" already exists. Skipping creation.
+    )
+)
+goto TASK_DONE
+
+:CREATE_TASK
+schtasks /query /tn "%TASK_NAME%" >nul 2>&1
+if not errorlevel 1 (
+    echo Scheduled task "%TASK_NAME%" already exists.
+    exit /b 0
+)
+
+set "RUN_USER=%USERNAME%"
+if defined USERDOMAIN if not "%USERDOMAIN%"=="" set "RUN_USER=%USERDOMAIN%\%USERNAME%"
+
+schtasks /create /tn "%TASK_NAME%" /sc ONLOGON /rl HIGHEST /ru "%RUN_USER%" /tr "\"%~f0\" /fromtask" /f
+if errorlevel 1 (
+    echo WARNING: Failed to create scheduled task "%TASK_NAME%".
+    timeout /t 5 /nobreak >nul
+)
+exit /b
+
+:TASK_DONE
+
+:: ============================================================
+:: One-time: disable edge-swipe (Task View) and Widgets/News.
+:: Asks for administrator ONLY if the policies are missing.
+:: ============================================================
+if /i "%~1"=="regonly" goto APPLY_POLICY
+
+set "NEED_REG=0"
+reg query "HKLM\SOFTWARE\Policies\Microsoft\Windows\EdgeUI" /v AllowEdgeSwipe 2>nul | find "0x0" >nul || set "NEED_REG=1"
+reg query "HKLM\SOFTWARE\Policies\Microsoft\Dsh" /v AllowNewsAndInterests 2>nul | find "0x0" >nul || set "NEED_REG=1"
+
+if "!NEED_REG!"=="1" (
+    echo Edge-swipe policy missing. Requesting administrator permission once...
+    powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -ArgumentList 'regonly' -Verb RunAs -Wait" >nul 2>&1
+)
+
+:: The policy is only read when explorer.exe STARTS. If it was written while
+:: Explorer was already running (first run on a new PC), the swipe still works
+:: until a reboot. So restart Explorer ONCE per user to make it apply now.
+reg query "HKLM\SOFTWARE\Policies\Microsoft\Windows\EdgeUI" /v AllowEdgeSwipe 2>nul | find "0x0" >nul
+if not errorlevel 1 (
+    reg query "HKCU\Software\BNetKiosk" /v ExplorerRestarted >nul 2>&1
+    if errorlevel 1 (
+        tasklist /fi "imagename eq explorer.exe" 2>nul | find /i "explorer.exe" >nul
+        if not errorlevel 1 (
+            echo Applying edge-swipe policy: restarting Windows Explorer once...
+            taskkill /f /im explorer.exe >nul 2>&1
+            timeout /t 2 /nobreak >nul
+            start "" explorer.exe
+            timeout /t 3 /nobreak >nul
+        )
+        reg add "HKCU\Software\BNetKiosk" /v ExplorerRestarted /t REG_DWORD /d 1 /f >nul
+    )
+) else (
+    echo WARNING: edge-swipe policy was NOT applied - administrator permission was refused.
+    timeout /t 5 /nobreak >nul
+)
+goto POLICY_DONE
+
+:APPLY_POLICY
+reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\EdgeUI" /v AllowEdgeSwipe /t REG_DWORD /d 0 /f >nul
+reg add "HKLM\SOFTWARE\Policies\Microsoft\Dsh" /v AllowNewsAndInterests /t REG_DWORD /d 0 /f >nul
+netsh interface portproxy reset >nul
+exit /b
+
+:POLICY_DONE
+
+:: ============================================================
+:: CONFIG - the only lines you need to edit
+:: ============================================================
+set "URL=http://localhost:2000/BNet.Cafe.Server/BNetVendoMachine.aspx"
+
+:: Force-close every other application before the kiosk starts (1 = yes, 0 = no)
+set "CLOSE_APPS=1"
+
+:: Seconds the kiosk waits after the browser closes before relaunching it.
+:: During this time you can press X to enter maintenance mode.
+set "RELAUNCH_WAIT=10"
+
+:: Process names (no .exe, comma separated, no spaces) that must NEVER be closed.
+:: Note: Any process whose name contains "BNet" is also automatically protected.
+:: CHANGED: added Windows shell/system processes so modified OS builds are not broken.
+set "PROTECT_APPS=explorer,cmd,conhost,WindowsTerminal,powershell,pwsh,iisexpress,w3wp,dotnet,BNet.Cafe.Server,BNetBrowser,msedgewebview2,dwm,csrss,winlogon,sihost,ShellExperienceHost,StartMenuExperienceHost,SearchHost,SearchApp,TextInputHost,ctfmon,RuntimeBroker,taskhostw,fontdrvhost,LockApp,ShellHost"
+
+:: Extra command-line arguments passed to BNetBrowser.exe (leave empty if not needed).
+:: Only use this if your browser accepts Chromium switches on its command line.
+set "EXTRA_ARGS="
+
+:: ============================================================
+:: SECURE-CONTEXT FIX (Web Serial / USB / etc. over plain http://)
+:: Web Serial only works on https:// or localhost. This tells the
+:: Chromium engine to treat your server's origin as secure.
+:: The origin (scheme://host:port) is taken automatically from URL.
+:: ============================================================
+set "ORIGIN="
+for /f "tokens=1,2 delims=/" %%a in ("%URL%") do set "ORIGIN=%%a//%%b"
+echo Secure origin: !ORIGIN!
+
+:: CHANGED: store WebView2 data somewhere that is always writable.
+set "WEBVIEW2_USER_DATA_FOLDER=%LOCALAPPDATA%\BNetBrowser\WebView2"
+if not exist "%WEBVIEW2_USER_DATA_FOLDER%" mkdir "%WEBVIEW2_USER_DATA_FOLDER%"
+
+:: Picked up by any WebView2-based app (BNetBrowser.exe) at startup.
+:: CHANGED: added --disable-gpu for modified OS builds with no GPU drivers.
+set "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--unsafely-treat-insecure-origin-as-secure=!ORIGIN! --enable-features=SerialPortProtocolDeviceAccess --disable-gpu"
+
+:: Same flag for Chromium/Electron/CEF-based wrappers (some read this env var too).
+set "CHROMIUM_FLAGS=--unsafely-treat-insecure-origin-as-secure=!ORIGIN!"
+
+:: ============================================================
+:: Close existing browsers (they use a lot of RAM)
+:: ============================================================
+echo Closing existing browser background tasks...
+taskkill /F /IM chrome.exe /T >nul 2>&1
+taskkill /F /IM msedge.exe /T >nul 2>&1
+taskkill /F /IM brave.exe /T >nul 2>&1
+taskkill /F /IM vivaldi.exe /T >nul 2>&1
+taskkill /F /IM firefox.exe /T >nul 2>&1
+
+:: ============================================================
+:: Force-close ALL other applications (anything with a visible window)
+:: ============================================================
+if "%CLOSE_APPS%"=="1" (
+    echo Force closing all other applications...
+    powershell -NoProfile -ExecutionPolicy Bypass -Command "try { (New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.Quit() } } catch {}" >nul 2>&1
+    powershell -NoProfile -ExecutionPolicy Bypass -Command "$keep = $env:PROTECT_APPS -split ','; Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $keep -notcontains $_.ProcessName -and $_.ProcessName -notlike '*BNet*' -and $_.Id -ne $PID } | Stop-Process -Force -ErrorAction SilentlyContinue" >nul 2>&1
+)
+
+timeout /t 1 /nobreak >nul
+
+:: ============================================================
+:: Find BNetBrowser.exe (same folder as this .bat, then C:\Kiosk)
+:: ============================================================
+set "APP="
+if exist "%~dp0BNetBrowser.exe" set "APP=%~dp0BNetBrowser.exe"
+if not defined APP if exist "C:\Kiosk\BNetBrowser.exe" set "APP=C:\Kiosk\BNetBrowser.exe"
+
+if not defined APP (
+    echo BNetBrowser.exe not found. Put it next to this .bat or in C:\Kiosk
+    pause
+    exit /b
+)
+
+:: ============================================================
+:: Main loop: helper + browser. Never exits on its own, because
+:: when this .bat is the Windows shell, ending it signs the user out.
+:: ============================================================
+:RUN
+if exist "%~dp0kiosk-mode.ps1" (
+    echo Starting always-on-top helper...
+    start "" /min powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "%~dp0kiosk-mode.ps1"
+)
+
+echo Launching BNetBrowser in kiosk mode...
+start "" /wait "!APP!" --kiosk "%URL%" %EXTRA_ARGS%
+
+:: Browser closed (crash, Alt+F4, ...). Relaunch unless X is pressed.
+cls
+echo Kiosk closed. Restarting in %RELAUNCH_WAIT% seconds...
+echo Press X to stop the kiosk and enter maintenance mode.
+choice /c RX /t %RELAUNCH_WAIT% /d R /n >nul
+if errorlevel 2 goto MAINT
+goto RUN
+
+:: ============================================================
+:: Maintenance mode: brings back the normal Windows desktop
+:: ============================================================
+:MAINT
+cls
+echo MAINTENANCE MODE - Windows Explorer started.
+echo Press any key (or close this window) to sign out.
+start "" explorer.exe
+pause >nul
+exit /b

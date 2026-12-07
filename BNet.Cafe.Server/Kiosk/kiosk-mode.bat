@@ -151,17 +151,32 @@ if "%CLOSE_APPS%"=="1" (
 timeout /t 1 /nobreak >nul
 
 :: ============================================================
-:: Find BNetBrowser.exe (same folder as this .bat, then C:\Kiosk)
+:: Find the Windows default browser (the one that opens http://)
 :: ============================================================
 set "APP="
-if exist "%~dp0BNetBrowser.exe" set "APP=%~dp0BNetBrowser.exe"
-if not defined APP if exist "C:\Kiosk\BNetBrowser.exe" set "APP=C:\Kiosk\BNetBrowser.exe"
+for /f "usebackq delims=" %%B in (`powershell -NoProfile -Command "$id = (Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice').ProgId; $cmd = (Get-ItemProperty ('Registry::HKEY_CLASSES_ROOT\' + $id + '\shell\open\command')).'(default)'; if ($cmd -match '^\s*(\x22([^\x22]+)\x22|(.+?\.exe))') { $matches[2] + $matches[3] }" 2^>nul`) do set "APP=%%B"
+
+if defined APP if not exist "!APP!" set "APP="
 
 if not defined APP (
-    echo BNetBrowser.exe not found. Put it next to this .bat or in C:\Kiosk
+    echo Default browser not found. Set one in Windows Settings - Default apps.
     pause
     exit /b
 )
+
+for %%F in ("!APP!") do set "APPNAME=%%~nxF"
+echo Default browser: !APPNAME!
+
+:: A separate kiosk profile gives the browser its own process, so the
+:: script can wait for it to close.
+set "KIOSK_PROFILE=%LOCALAPPDATA%\BNetKiosk\Profile-!APPNAME!"
+if not exist "!KIOSK_PROFILE!" mkdir "!KIOSK_PROFILE!"
+
+:: Chromium-based browsers (Chrome, Edge, Brave, ...)
+set "BROWSER_ARGS=--user-data-dir="!KIOSK_PROFILE!" --no-first-run --no-default-browser-check --disable-background-mode --do-not-de-elevate !WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS!"
+if /i "!APPNAME!"=="msedge.exe" set "BROWSER_ARGS=!BROWSER_ARGS! --edge-kiosk-type=fullscreen"
+:: Firefox uses different switches
+if /i "!APPNAME!"=="firefox.exe" set "BROWSER_ARGS=-wait-for-browser -no-remote -profile "!KIOSK_PROFILE!""
 
 :: ============================================================
 :: Main loop: helper + browser. Never exits on its own, because
@@ -173,8 +188,8 @@ if exist "%~dp0kiosk-mode.ps1" (
     start "" /min powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "%~dp0kiosk-mode.ps1"
 )
 
-echo Launching BNetBrowser in kiosk mode...
-start "" /wait "!APP!" --kiosk "%URL%" %EXTRA_ARGS%
+echo Launching default browser in kiosk mode...
+start "" /wait "!APP!" !BROWSER_ARGS! --kiosk "%URL%" %EXTRA_ARGS%
 
 :: Browser closed (crash, Alt+F4, ...). Relaunch unless X is pressed.
 cls

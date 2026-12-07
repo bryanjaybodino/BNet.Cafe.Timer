@@ -108,7 +108,7 @@
                 <div class="toolbar-actions">
                     <a class="btn btn-secondary" onclick="openRemoteAnnouncementsModal()">
                         <i class="fa-solid fa-bullhorn"></i>Announcement
-                        </a>
+                    </a>
                     <a class="btn btn-secondary" onclick="openPauseModal('')">
                         <i class="fa-solid fa-circle-pause"></i>Pause / Resume Time
                     </a>
@@ -229,7 +229,11 @@
 
                         <asp:TemplateField HeaderText="Time" ItemStyle-Width="200px">
                             <ItemTemplate>
-                                <span class="running-timer" data-start-time='<%# Eval("RawTimeStart") %>'>
+                                <span class="running-timer"
+                                    data-start-time='<%# Eval("RawTimeStart") %>'
+                                    data-paused='<%# Eval("IsPausedAttr") %>'
+                                    data-open-time='<%# Eval("IsOpenTimeAttr") %>'
+                                    data-remaining-seconds='<%# Eval("RemainingSecondsAttr") %>'>
                                     <%# Eval("RunningTime") %>
                                 </span>
                             </ItemTemplate>
