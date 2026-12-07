@@ -83,6 +83,84 @@ const uint8_t       STATIC_PENDING_MAX  = 10;    // cap so a long static burst c
 const unsigned long STATIC_COALESCE_MS  = 30;    // one spark = a burst of spikes -> count it once (0 = off)
 const unsigned long BOOT_ALERT_DELAY_MS = 3000;  // wait for the USB keyboard to re-enumerate on the PC
 
+// ---- Frame markers: F23 / F24 (HID usage 0x72 / 0x73) ----
+// Every key sent to the PC is wrapped as [F23] key [F24] so the PC side can recognise it.
+// F23/F24 do not exist on real keyboards, so they do not trigger anything on the PC.
+// Older Keyboard libraries may not define these names, so define them if missing.
+#ifndef KEY_F23
+#define KEY_F23 0xFA
+#endif
+#ifndef KEY_F24
+#define KEY_F24 0xFB
+#endif
+const int TAP_MS = 12;   // how long a key is held
+const int GAP_MS = 12;   // pause between keys inside a frame
+
+// Keys are QUEUED here and sent by pumpKeys() from loop() without ever blocking.
+// (A blocking delay() here would stall loop(), so coin pulses piled up into counts like
+//  2, 3, 4 that evaluateCoin() rejects -> coins were lost.)
+const uint8_t KEYQ_SIZE = 128;
+uint8_t keyQ[KEYQ_SIZE];
+uint8_t keyQHead = 0, keyQTail = 0;
+
+// Free slots left in the key queue (used so the bill sender never overflows it)
+uint8_t keyQFree() {
+  return (uint8_t)((keyQTail + KEYQ_SIZE - keyQHead - 1) % KEYQ_SIZE);
+}
+
+// Queue one complete frame: [F23] key [F24]  (expanded by pumpKeys)
+void sendFrame(uint8_t key) {
+  uint8_t next = (keyQHead + 1) % KEYQ_SIZE;
+  if (next == keyQTail) return;          // queue full: drop (very unlikely)
+  keyQ[keyQHead] = key;
+  keyQHead = next;
+}
+
+void sendDigit(char d) {   // d = '0' .. '9'
+  if (d >= '0' && d <= '9') sendFrame((uint8_t)d);
+}
+
+void sendNumber(int n) {   // replaces Keyboard.print(n): one framed digit per character
+  char buf[12];
+  snprintf(buf, sizeof(buf), "%d", n);
+  for (char *c = buf; *c; c++) sendDigit(*c);
+}
+
+void sendEnter() {
+  sendFrame(KEY_RETURN);
+}
+
+// Non-blocking key sender. Call every loop(). Sends F23, key, F24 for each queued frame,
+// holding each key TAP_MS and pausing GAP_MS between keys, using millis() only.
+void pumpKeys() {
+  static uint8_t step = 0;          // 0 = F23, 1 = key, 2 = F24
+  static bool down = false;
+  static uint8_t cur = 0;
+  static unsigned long t = 0;
+  unsigned long now = millis();
+
+  if (down) {
+    if (now - t < (unsigned long)TAP_MS) return;
+    Keyboard.release(cur);
+    down = false;
+    t = now;
+    if (++step >= 3) {                       // frame finished
+      step = 0;
+      keyQTail = (keyQTail + 1) % KEYQ_SIZE;
+    }
+    return;
+  }
+
+  if (keyQHead == keyQTail) return;          // nothing to send
+  if (now - t < (unsigned long)GAP_MS) return;
+
+  uint8_t key = keyQ[keyQTail];
+  cur = (step == 0) ? KEY_F23 : (step == 1) ? key : KEY_F24;
+  Keyboard.press(cur);
+  down = true;
+  t = now;
+}
+
 // ---- Coin shared with ISR ----
 volatile int pulseCount = 0;
 volatile unsigned long lastPulseTime = 0;
@@ -452,7 +530,7 @@ void stopDispense(const __FlashStringHelper* reason) {
   dispensing = false;
 
   uint32_t t = millis();
-  while (millis() - t < 300) readHopperCoin();   // catch coins still falling after relay off
+  while (millis() - t < 300) { readHopperCoin(); pumpKeys(); }   // catch coins still falling after relay off (keep queued keys flowing)
 
   uint32_t finalCount = hopperCoinCount;
   uint32_t elapsed = millis() - startMs - 300;
@@ -604,6 +682,7 @@ void setup() {
 
 void loop() {
   handleSerial();
+  pumpKeys();                       // non-blocking F23/F24-framed key sender
 
   #if !defined(ARDUINO_ARCH_AVR)
     pollInputs();
@@ -629,8 +708,8 @@ void loop() {
     noInterrupts();
     if (staticPending > 0) staticPending--;
     interrupts();
-    Keyboard.write('0');
-    Keyboard.write(KEY_RETURN);
+    sendDigit('0');
+    sendEnter();
     staticSent++;
     lastStaticSendMs = millis();
   }
@@ -653,8 +732,8 @@ void loop() {
       Serial.println(value);
     }
     if (value > 0 && !locked) {
-      Keyboard.print(value);
-      Keyboard.write(KEY_RETURN);
+      sendNumber(value);
+      sendEnter();
     }
   }
 
@@ -688,10 +767,11 @@ void loop() {
 
   // Send bill credit in steps of 10 (e.g. 50 -> 10,10,10,10,10), one per BILL_SEND_GAP_MS
   static unsigned long lastBillSendMs = 0;
-  if (pendingBillValue > 0 && !locked && millis() - lastBillSendMs >= BILL_SEND_GAP_MS) {
+  // keyQFree() >= 8: only queue a chunk when the key queue has room, so nothing is ever dropped
+  if (pendingBillValue > 0 && !locked && millis() - lastBillSendMs >= BILL_SEND_GAP_MS && keyQFree() >= 8) {
     int chunk = (pendingBillValue < BILL_CHUNK) ? pendingBillValue : BILL_CHUNK;
-    Keyboard.print(chunk);
-    Keyboard.write(KEY_RETURN);
+    sendNumber(chunk);
+    sendEnter();
     pendingBillValue -= chunk;
     lastBillSendMs = millis();
   }
