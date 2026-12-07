@@ -108,8 +108,8 @@ c60e8ca19054fe7fb3234d369bfd4fc2a188ed51	Assets/Shop/Style.css
 11d39ce9679df4638b01cd2ba733da2c76144bbf	Assets/Vendo/Carousel.js
 40edcbff958e3d2490a0ff40013bb826f1bd577b	Assets/Vendo/Clients.js
 7a5842dfde81f033dae5d4056c773e15907869ae	Assets/Vendo/Idle.js
-ae9280176a75d19b59ad439d260aa83dd01603dd	Assets/Vendo/Main - copy & paste.js
-16e2534685293c5a5b22ba75b57066363f0d9295	Assets/Vendo/Main.js
+e6f44a8d648b30628c7852e8a8283bd788b894ef	Assets/Vendo/Main - copy & paste.js
+535f7e7219e071e783644f5b8cdc4e26c6a1bdb1	Assets/Vendo/Main.js
 d281a35b5667849e861c2d22781802a747dc8971	Assets/Vendo/Modals.js
 8c4ffd262a948e6555b802cf5f5776e29a661d19	Assets/Vendo/Serial.js
 70a03fc39bfe87b32689bc29e64c411037ffd073	Assets/Vendo/Style.css
@@ -315,7 +315,7 @@ caa26fe52bbbcc9289f074e7925df2c4574b11d7	Forms/UserTopUp.ascx
 875ad5c0c2079c692791b4bb8972df415f4b0cc5	Forms/Vouchers.ascx
 0dba21775cc1079f5be61f640378576d61a47e08	Forms/Wallpaper.ascx
 876028b73c489292bbcb2db6c2366f10f7a65661	Global.asax
-efdab9ce9f714067a97f7db4fc9cfa944ee69d1a	Kiosk/BNetBrowser.exe
+44912deb5a10b9a3c5903cde18abdc9723cf6962	Kiosk/BNetBrowser.exe
 193aecc675e7d4600fde2d37cf350bce7a056948	Kiosk/BNetBrowser.exe.config
 0d125fde9942beaa7de1f0d3a43e0f8a2cfdf88e	Kiosk/BNetBrowser.pdb
 0201cc61ae1f031e996a439613274a38e4375da1	Kiosk/Microsoft.Web.WebView2.Core.dll
@@ -365,8 +365,8 @@ d7c3c7b9ef705a56b62e998686f58bbb49978bf4	Website/assets/wiring-raspberry-pi-pico
 3c505f87506f95c7a770e7cd1718235ac086940b	Website/index.html
 039acba0f41cd26dc44c378d8b1de62112b5dd12	XamppGuide.aspx
 1663ce648f0e7c37fe681795de1fa6865d618bb1	auto-set-ip.bat
-58207a0aee0b5d48e768075a1e970a372fa87f89	bin/BNet.Cafe.Server.dll
-6546c971d7605e2137d937140fe2b9ef46684763	bin/BNet.Cafe.Server.pdb
+b02d1446d86b46282b4490394c73bb8a59c2e413	bin/BNet.Cafe.Server.dll
+03f993cbb4c29f5fa51560458b1e94669ebd4af4	bin/BNet.Cafe.Server.pdb
 bc213be7d743eec5279e058a4213bf1f1d8da753	bin/BNet.Cafe.Websocket.exe
 bf6b486e28a75019c389f4be7ffd98d311640896	bin/BNet.Cafe.Websocket.exe.config
 678d91bb8f3625e4ad4dd4708e570f5b0cc51ea6	bin/BNet.Cafe.Websocket.pdb
