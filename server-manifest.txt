@@ -108,7 +108,7 @@ c60e8ca19054fe7fb3234d369bfd4fc2a188ed51	Assets/Shop/Style.css
 11d39ce9679df4638b01cd2ba733da2c76144bbf	Assets/Vendo/Carousel.js
 40edcbff958e3d2490a0ff40013bb826f1bd577b	Assets/Vendo/Clients.js
 7a5842dfde81f033dae5d4056c773e15907869ae	Assets/Vendo/Idle.js
-e6f44a8d648b30628c7852e8a8283bd788b894ef	Assets/Vendo/Main - copy & paste.js
+a0670a4fecc1d9b56ad8a05b01e1f25d9ba02add	Assets/Vendo/Main - copy & paste.js
 535f7e7219e071e783644f5b8cdc4e26c6a1bdb1	Assets/Vendo/Main.js
 d281a35b5667849e861c2d22781802a747dc8971	Assets/Vendo/Modals.js
 8c4ffd262a948e6555b802cf5f5776e29a661d19	Assets/Vendo/Serial.js
@@ -325,7 +325,7 @@ ff0d3ac6a29905dfa48b015ebb2c35629d2cef4b	Kiosk/BNetBrowser.exe
 661fdacf60dcd02a0f9af502ab28795d762e40ad	Kiosk/home.txt
 9af4faf82b124ebd84430b355b7a6a7d93b723de	Kiosk/kiosk-loader.html
 bd1f22c1d89a208d138bf0bc419224b60c9efd70	Kiosk/kiosk-mode-bnet.bat
-97a923699ed720fbceeb0619c598dd876e91eb2d	Kiosk/kiosk-mode.bat
+c11330ad2ab49a46c7ee3a81c038e1c80a320cd8	Kiosk/kiosk-mode.bat
 625d36b33d45800195e1048973b7eb5d9b1622cb	Kiosk/kiosk-mode.ps1
 ffa8071eae175693ee10b586cf5874ec4cd3ac77	Kiosk/kiosk-uninstall.bat
 4ef00f3008abd4a9b4563609e3ec2ae44fb68a23	Kiosk/runtimes/win-arm64/native/WebView2Loader.dll
@@ -366,8 +366,8 @@ d7c3c7b9ef705a56b62e998686f58bbb49978bf4	Website/assets/wiring-raspberry-pi-pico
 3c505f87506f95c7a770e7cd1718235ac086940b	Website/index.html
 039acba0f41cd26dc44c378d8b1de62112b5dd12	XamppGuide.aspx
 1663ce648f0e7c37fe681795de1fa6865d618bb1	auto-set-ip.bat
-9be03fbe106b7b2b8a1a2e778692ee5330e5f2ed	bin/BNet.Cafe.Server.dll
-f5510a0de7ba3848891760dde57020de93ea9e8d	bin/BNet.Cafe.Server.pdb
+8514c72bfed677eb6ea61e855f138c1c3fd225b2	bin/BNet.Cafe.Server.dll
+5f3ce895809d8b9e87d0c6feaf9df243ccfbd4d3	bin/BNet.Cafe.Server.pdb
 05e1ee2349caa7dd6b4ed68994b34db61f76ef0a	bin/BNet.Cafe.Websocket.exe
 bf6b486e28a75019c389f4be7ffd98d311640896	bin/BNet.Cafe.Websocket.exe.config
 4e6e9eb373c0939a5e346a687c3a281d9c2c8c5a	bin/BNet.Cafe.Websocket.pdb
