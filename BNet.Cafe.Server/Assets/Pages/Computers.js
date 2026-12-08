@@ -34,7 +34,8 @@
         const nowMs = new Date().getTime() + serverTimeOffset;
 
         timerElements.forEach(el => {
-            const isPaused = el.getAttribute('data-paused') === 'true';
+            if (el.getAttribute('data-paused') === 'true') return;
+
             const isOpenTime = el.getAttribute('data-open-time') === 'true';
             const remAttr = el.getAttribute('data-remaining-seconds');
 
@@ -42,24 +43,19 @@
                 const baseSec = parseFloat(remAttr);
                 if (!isNaN(baseSec)) {
                     const lastBase = el.getAttribute('data-last-base');
-                    const lastPaused = el.getAttribute('data-last-paused');
                     const lastOpen = el.getAttribute('data-last-open');
 
-                    if (lastBase !== remAttr || lastPaused !== String(isPaused) || lastOpen !== String(isOpenTime)) {
+                    if (lastBase !== remAttr || lastOpen !== String(isOpenTime)) {
                         el.setAttribute('data-last-base', remAttr);
-                        el.setAttribute('data-last-paused', String(isPaused));
                         el.setAttribute('data-last-open', String(isOpenTime));
                         el.setAttribute('data-anchor-ms', String(nowMs));
                     }
 
-                    let currentSec = baseSec;
-                    if (!isPaused) {
-                        const anchorMs = parseFloat(el.getAttribute('data-anchor-ms') || String(nowMs));
-                        const elapsedSec = Math.max(0, (nowMs - anchorMs) / 1000);
-                        currentSec = isOpenTime
-                            ? Math.max(0, baseSec + elapsedSec)
-                            : Math.max(0, baseSec - elapsedSec);
-                    }
+                    const anchorMs = parseFloat(el.getAttribute('data-anchor-ms') || String(nowMs));
+                    const elapsedSec = Math.max(0, (nowMs - anchorMs) / 1000);
+                    const currentSec = isOpenTime
+                        ? Math.max(0, baseSec + elapsedSec)
+                        : Math.max(0, baseSec - elapsedSec);
 
                     const totalSeconds = Math.floor(currentSec);
                     const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
@@ -70,8 +66,6 @@
                     return;
                 }
             }
-
-            if (isPaused) return;
 
             const rawStart = el.getAttribute('data-start-time');
             if (!rawStart || rawStart === '-') return;
