@@ -108,6 +108,9 @@ set "PROTECT_APPS=explorer,cmd,conhost,WindowsTerminal,powershell,pwsh,iisexpres
 :: Only use this if your browser accepts Chromium switches on its command line.
 set "EXTRA_ARGS="
 
+:: Set to 1 only if the screen is black or flickers with the GPU on.
+set "DISABLE_GPU=0"
+
 :: ============================================================
 :: SECURE-CONTEXT FIX (Web Serial / USB / etc. over plain http://)
 :: Web Serial only works on https:// or localhost. This tells the
@@ -123,8 +126,9 @@ set "WEBVIEW2_USER_DATA_FOLDER=%LOCALAPPDATA%\BNetBrowser\WebView2"
 if not exist "%WEBVIEW2_USER_DATA_FOLDER%" mkdir "%WEBVIEW2_USER_DATA_FOLDER%"
 
 :: Picked up by any WebView2-based app (BNetBrowser.exe) at startup.
-:: CHANGED: added --disable-gpu for modified OS builds with no GPU drivers.
-set "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--unsafely-treat-insecure-origin-as-secure=!ORIGIN! --enable-features=SerialPortProtocolDeviceAccess --disable-gpu"
+set "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--unsafely-treat-insecure-origin-as-secure=!ORIGIN! --enable-features=SerialPortProtocolDeviceAccess"
+:: Software rendering makes animations lag, so it is only used when DISABLE_GPU=1.
+if "%DISABLE_GPU%"=="1" set "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=!WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS! --disable-gpu"
 
 :: Same flag for Chromium/Electron/CEF-based wrappers (some read this env var too).
 set "CHROMIUM_FLAGS=--unsafely-treat-insecure-origin-as-secure=!ORIGIN!"

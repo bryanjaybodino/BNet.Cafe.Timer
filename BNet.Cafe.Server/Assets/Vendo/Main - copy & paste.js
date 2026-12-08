@@ -191,7 +191,7 @@ document.addEventListener('keydown', (e) => {
     }
 
     if (isPressAnyKeyVisible()) {
-        if (['arrowleft', 'arrowright', 'z', 'x'].includes(e.key.toLowerCase()) || (e.ctrlKey && ['a', 'c'].includes(e.key.toLowerCase()))) {
+        if (['arrowleft', 'arrowright', 'z', 'x'].includes(e.key.toLowerCase()) || (e.ctrlKey && ['c', 'v'].includes(e.key.toLowerCase()))) {
             e.preventDefault();
             if (hasActiveInsertSession()) return;
             serialTask(async () => {
@@ -246,14 +246,14 @@ document.addEventListener('keydown', (e) => {
     const key = e.key.toLowerCase();
 
     // Block arrow/navigation keys if a client is currently inserting coins
-    if (key === 'arrowright' || key === 'x' || (e.ctrlKey && key === 'c')) {
+    if (key === 'arrowright' || key === 'x' || (e.ctrlKey && key === 'v')) {
         e.preventDefault();
         if (hasActiveInsertSession()) return;
         if (selectedIndex < filteredClientData.length - 1) {
             selectedIndex++;
             updateCarouselPosition(0, () => syncArduinoState(filteredClientData, selectedIndex, clientData, changerDispensing, isModalOpen));
         }
-    } else if (key === 'arrowleft' || key === 'z' || (e.ctrlKey && key === 'a')) {
+    } else if (key === 'arrowleft' || key === 'z' || (e.ctrlKey && key === 'c')) {
         e.preventDefault();
         if (hasActiveInsertSession()) return;
         if (selectedIndex > 0) {
