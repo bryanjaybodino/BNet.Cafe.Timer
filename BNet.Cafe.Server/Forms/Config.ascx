@@ -40,6 +40,9 @@
                 <button type="button" class="config-tab-btn" onclick="switchConfigTab(event, 'tab-autocredit')">
                     <i class="fa-solid fa-coins"></i>Auto Credit
                 </button>
+                <button type="button" class="config-tab-btn" onclick="switchConfigTab(event, 'tab-loginpenalty')">
+                    <i class="fa-solid fa-gavel"></i>Login Penalty
+                </button>
                 <button type="button" class="config-tab-btn" onclick="switchConfigTab(event, 'tab-operatingtime')">
                     <i class="fa-solid fa-business-time"></i>Operating Time
                 </button>
@@ -225,6 +228,28 @@
                     <div class="form-group" style="margin-bottom: 20px;">
                         <label for="<%= TextBox_MemberBirthdayCredits.ClientID %>">Member Birthday Credits (Auto Credit Points for Members)</label>
                         <asp:TextBox ID="TextBox_MemberBirthdayCredits" oninput="NumberOnly(this);" TextMode="Number" runat="server" CssClass="form-control" placeholder="0" MaxLength="10"></asp:TextBox>
+                    </div>
+                </div>
+
+                <!-- ==========================================
+                   TAB 3B: LOGIN PENALTY SECTION
+                   ========================================== -->
+                <div id="tab-loginpenalty" class="config-tab-pane">
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="font-size: 16px; font-weight: 600; color: var(--text-light); display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-gavel" style="color: var(--primary);"></i>Login Penalty
+                        </h3>
+                        <p style="font-size: 12px; color: var(--text-light-secondary);">Configure minimum session duration and time deduction penalties upon login/session rules.</p>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="<%= TextBox_LoginPenaltyMinimumMinutes.ClientID %>">Login Penalty Minimum Minutes</label>
+                        <asp:TextBox ID="TextBox_LoginPenaltyMinimumMinutes" oninput="NumberOnly(this);" TextMode="Number" runat="server" CssClass="form-control" placeholder="0" MaxLength="10"></asp:TextBox>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="<%= TextBox_LoginPenaltyDeductionMinutes.ClientID %>">Login Penalty Deduction Minutes</label>
+                        <asp:TextBox ID="TextBox_LoginPenaltyDeductionMinutes" oninput="NumberOnly(this);" TextMode="Number" runat="server" CssClass="form-control" placeholder="0" MaxLength="10"></asp:TextBox>
                     </div>
                 </div>
 

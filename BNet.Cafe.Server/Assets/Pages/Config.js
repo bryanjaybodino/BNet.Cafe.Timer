@@ -25,6 +25,8 @@ function ValidateConfig() {
     var kioskIdleTimerId = kioskIdleTimerInput ? kioskIdleTimerInput.id : 'TextBox_KioskIdleTimer';
 
     var birthdayCreditsInput = document.querySelector('[id$="TextBox_BirthdayCredits"]');
+    var loginPenaltyMinInput = document.querySelector('[id$="TextBox_LoginPenaltyMinimumMinutes"]');
+    var loginPenaltyDedInput = document.querySelector('[id$="TextBox_LoginPenaltyDeductionMinutes"]');
 
     var isValidInterval = requiredValidation(inputId);
     if (!isValidInterval) {
@@ -81,6 +83,12 @@ function ValidateConfig() {
     // Optional: Auto-fill '0' if left completely blank before submitting
     if (birthdayCreditsInput && birthdayCreditsInput.value.trim() === '') {
         birthdayCreditsInput.value = '0';
+    }
+    if (loginPenaltyMinInput && loginPenaltyMinInput.value.trim() === '') {
+        loginPenaltyMinInput.value = '0';
+    }
+    if (loginPenaltyDedInput && loginPenaltyDedInput.value.trim() === '') {
+        loginPenaltyDedInput.value = '0';
     }
 
     disableActionButtons('submit');

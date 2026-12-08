@@ -19,6 +19,8 @@ SET
     DBWarningTimeMessage = '{DBWarningTimeMessage}',
     DBVIPBirthdayCredits = '{DBVIPBirthdayCredits}',
     DBMemberBirthdayCredits = '{DBMemberBirthdayCredits}',
+    DBLoginPenaltyMinimumMinutes = '{DBLoginPenaltyMinimumMinutes}',
+    DBLoginPenaltyDeductionMinutes = '{DBLoginPenaltyDeductionMinutes}',
     DBEnableGameMenu = '{DBEnableGameMenu}',
     DBLayoutMode = '{DBLayoutMode}',
     DBEnableMinimize = '{DBEnableMinimize}',
