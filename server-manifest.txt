@@ -59,7 +59,7 @@ f865416affed632171885e72e041667f8c468a43	Assets/Login/Script.js
 bec050b79072d95dc6b31455ee9a6634b870a804	Assets/Login/Style.css
 d56366f74c372ca9e0799462fa052b266399bf1a	Assets/Pages/AutoCreditSettings.js
 fd4a9191a29dbd2409a301575121242805b3fcd0	Assets/Pages/ComputerManage.js
-5e4f0c9ed21c5e41a27241b0323f3ef7baf5b4dc	Assets/Pages/Computers.js
+c10960237cbd23e994c133995d46b1e409b7439a	Assets/Pages/Computers.js
 79f83b30be3e43268e177b4a8b194b53d9491310	Assets/Pages/Config.css
 ff731607a9c8877d62862d2c94bb56cc619509c9	Assets/Pages/Config.js
 7d839974d65e06fe36525419de5920f0ebe48658	Assets/Pages/Dashboard.css
@@ -239,7 +239,7 @@ d7be0d3baaf8bd674be8d2498820c2b91a089bea	Forms/AutoCreditSettings.ascx
 6a52402049d13663c0d47668a3ad49d8f7bbe4b3	Forms/ComputerCreate.ascx
 1434befdfd71d507088707107432e6491392e658	Forms/ComputerEarnings.ascx
 2a2bcfc0562cebcdbdbe47068fdf064c6bcf9d1e	Forms/ComputerEdit.ascx
-7870505ecfc773a50dcb94f3931723b7211d8d32	Forms/Computers.ascx
+b2ac986ee8fa9d0cf57aa63e2a6a99f21705f80e	Forms/Computers.ascx
 df2bf14b342bf919f6f6ad97a8639c6ef46e7cb7	Forms/Config.ascx
 f6310402e07270905ab3232913e2098348557c3e	Forms/Dashboard.ascx
 71429e1bf8b936cb36dc1434c0da59509749d99f	Forms/DatabaseBackup.ascx
@@ -324,7 +324,8 @@ ff0d3ac6a29905dfa48b015ebb2c35629d2cef4b	Kiosk/BNetBrowser.exe
 1e82b27b8cf2d9d0d8f600306d04adab7765a8b0	Kiosk/auto-logon.bat
 661fdacf60dcd02a0f9af502ab28795d762e40ad	Kiosk/home.txt
 9af4faf82b124ebd84430b355b7a6a7d93b723de	Kiosk/kiosk-loader.html
-bd1f22c1d89a208d138bf0bc419224b60c9efd70	Kiosk/kiosk-mode.bat
+bd1f22c1d89a208d138bf0bc419224b60c9efd70	Kiosk/kiosk-mode-bnet.bat
+97a923699ed720fbceeb0619c598dd876e91eb2d	Kiosk/kiosk-mode.bat
 625d36b33d45800195e1048973b7eb5d9b1622cb	Kiosk/kiosk-mode.ps1
 ffa8071eae175693ee10b586cf5874ec4cd3ac77	Kiosk/kiosk-uninstall.bat
 4ef00f3008abd4a9b4563609e3ec2ae44fb68a23	Kiosk/runtimes/win-arm64/native/WebView2Loader.dll
@@ -365,11 +366,11 @@ d7c3c7b9ef705a56b62e998686f58bbb49978bf4	Website/assets/wiring-raspberry-pi-pico
 3c505f87506f95c7a770e7cd1718235ac086940b	Website/index.html
 039acba0f41cd26dc44c378d8b1de62112b5dd12	XamppGuide.aspx
 1663ce648f0e7c37fe681795de1fa6865d618bb1	auto-set-ip.bat
-b02d1446d86b46282b4490394c73bb8a59c2e413	bin/BNet.Cafe.Server.dll
-03f993cbb4c29f5fa51560458b1e94669ebd4af4	bin/BNet.Cafe.Server.pdb
-bc213be7d743eec5279e058a4213bf1f1d8da753	bin/BNet.Cafe.Websocket.exe
+6de5721618d37f614e6db1412a88f72e90ac28eb	bin/BNet.Cafe.Server.dll
+63a69490fbc2f8b03f597494cfcdf349b3cdf6a9	bin/BNet.Cafe.Server.pdb
+19db81ecfbfc4dcbb23fae3169db249455679849	bin/BNet.Cafe.Websocket.exe
 bf6b486e28a75019c389f4be7ffd98d311640896	bin/BNet.Cafe.Websocket.exe.config
-678d91bb8f3625e4ad4dd4708e570f5b0cc51ea6	bin/BNet.Cafe.Websocket.pdb
+9384c16b3ae41a4f8ea76f8f27c0dd93431517bb	bin/BNet.Cafe.Websocket.pdb
 0fd4bf6141810a8c3dd2fc76e2be94fdd572e82e	bin/BNet.FTPServer.dll
 0a8cf64239cca7dc6d1e400b259f507fb9aef6db	bin/BouncyCastle.Crypto.dll
 568affa207aa5ca0c60a379ac508912699ce4908	bin/Microsoft.Bcl.AsyncInterfaces.dll
