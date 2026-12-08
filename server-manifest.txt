@@ -59,7 +59,7 @@ f865416affed632171885e72e041667f8c468a43	Assets/Login/Script.js
 bec050b79072d95dc6b31455ee9a6634b870a804	Assets/Login/Style.css
 d56366f74c372ca9e0799462fa052b266399bf1a	Assets/Pages/AutoCreditSettings.js
 fd4a9191a29dbd2409a301575121242805b3fcd0	Assets/Pages/ComputerManage.js
-c10960237cbd23e994c133995d46b1e409b7439a	Assets/Pages/Computers.js
+eeb508b583cbf9707c38b3ba228622611faa30b2	Assets/Pages/Computers.js
 79f83b30be3e43268e177b4a8b194b53d9491310	Assets/Pages/Config.css
 ff731607a9c8877d62862d2c94bb56cc619509c9	Assets/Pages/Config.js
 7d839974d65e06fe36525419de5920f0ebe48658	Assets/Pages/Dashboard.css
@@ -366,11 +366,11 @@ d7c3c7b9ef705a56b62e998686f58bbb49978bf4	Website/assets/wiring-raspberry-pi-pico
 3c505f87506f95c7a770e7cd1718235ac086940b	Website/index.html
 039acba0f41cd26dc44c378d8b1de62112b5dd12	XamppGuide.aspx
 1663ce648f0e7c37fe681795de1fa6865d618bb1	auto-set-ip.bat
-6de5721618d37f614e6db1412a88f72e90ac28eb	bin/BNet.Cafe.Server.dll
-63a69490fbc2f8b03f597494cfcdf349b3cdf6a9	bin/BNet.Cafe.Server.pdb
-19db81ecfbfc4dcbb23fae3169db249455679849	bin/BNet.Cafe.Websocket.exe
+4eaebf0c702842677f5aee3442d087b542873a88	bin/BNet.Cafe.Server.dll
+df8c84dbc69df2c17479d9005755e132b4854481	bin/BNet.Cafe.Server.pdb
+05e1ee2349caa7dd6b4ed68994b34db61f76ef0a	bin/BNet.Cafe.Websocket.exe
 bf6b486e28a75019c389f4be7ffd98d311640896	bin/BNet.Cafe.Websocket.exe.config
-9384c16b3ae41a4f8ea76f8f27c0dd93431517bb	bin/BNet.Cafe.Websocket.pdb
+4e6e9eb373c0939a5e346a687c3a281d9c2c8c5a	bin/BNet.Cafe.Websocket.pdb
 0fd4bf6141810a8c3dd2fc76e2be94fdd572e82e	bin/BNet.FTPServer.dll
 0a8cf64239cca7dc6d1e400b259f507fb9aef6db	bin/BouncyCastle.Crypto.dll
 568affa207aa5ca0c60a379ac508912699ce4908	bin/Microsoft.Bcl.AsyncInterfaces.dll
