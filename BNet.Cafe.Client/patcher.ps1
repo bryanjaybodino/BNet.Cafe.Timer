@@ -72,6 +72,21 @@ function Get-GitBlobSha([string]$Path) {
     -join ($sha.Hash | ForEach-Object { $_.ToString("x2") })
 }
 
+# Latest commit SHA of a branch (uses the GitHub API; one small call per patch run)
+function Get-LatestCommitSha([string]$RepoOwner, [string]$RepoName, [string]$BranchName) {
+    $url     = "https://api.github.com/repos/$RepoOwner/$RepoName/commits/$BranchName"
+    $headers = @{
+        'User-Agent' = 'BNet-Patcher'
+        'Accept'     = 'application/vnd.github.sha'   # returns just the SHA as plain text
+    }
+    $resp = Invoke-WebRequest -Uri $url -Headers $headers -UseBasicParsing
+    $sha  = $resp.Content
+    if ($sha -is [byte[]]) { $sha = [Text.Encoding]::UTF8.GetString($sha) }
+    $sha = $sha.Trim()
+    if ($sha -notmatch '^[0-9a-f]{40}$') { throw "Unexpected response from GitHub: $sha" }
+    return $sha
+}
+
 # Full-repo zip download (slow; only used if the manifest is unavailable)
 function Update-FromZip {
     Write-Host "[INFO] Falling back to full archive download (slower)..." -ForegroundColor DarkYellow
@@ -184,7 +199,7 @@ Write-Host "[STEP 3/3] Finishing up..." -ForegroundColor Yellow
 $VersionFile = Join-Path $TargetDir "version.txt"
 try {
     $latestSha = Get-LatestCommitSha -RepoOwner $Owner -RepoName $Repo -BranchName $Branch
-    Set-Content -Path $VersionFile -Value $latestSha -Encoding UTF8 -NoNewline
+    Set-Content -Path $VersionFile -Value $latestSha -Encoding ASCII -NoNewline
     Write-Host "[INFO] Saved commit version to version.txt: $latestSha" -ForegroundColor Green
 } catch {
     Write-Host "[WARNING] Could not save version.txt: $_" -ForegroundColor DarkYellow
