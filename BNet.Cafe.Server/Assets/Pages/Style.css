@@ -1232,3 +1232,93 @@ details[open] > .menu-header .arrow {
 .form-row-2col > * {
     min-width: 0;
 }
+
+/* ==========================================
+   SERVER VERSION STATUS BADGE
+   ========================================== */
+.version-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    border: 1px solid var(--border-light);
+    background-color: var(--bg-light-tertiary);
+    color: var(--text-light-secondary);
+    white-space: nowrap;
+    cursor: default;
+}
+
+    .version-status-badge .version-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background-color: #94a3b8;
+        flex-shrink: 0;
+    }
+
+    .version-status-badge.status-uptodate {
+        background-color: rgba(16, 185, 129, 0.12);
+        border-color: rgba(16, 185, 129, 0.35);
+        color: #059669;
+    }
+
+        .version-status-badge.status-uptodate .version-dot {
+            background-color: #10b981;
+        }
+
+    .version-status-badge.status-outdated,
+    .version-status-badge.status-offline,
+    .version-status-badge.status-error {
+        background-color: rgba(239, 68, 68, 0.12);
+        border-color: rgba(239, 68, 68, 0.32);
+        color: #dc2626;
+    }
+
+        .version-status-badge.status-outdated .version-dot,
+        .version-status-badge.status-offline .version-dot,
+        .version-status-badge.status-error .version-dot {
+            background-color: #ef4444;
+        }
+
+[data-theme="dark"] .version-status-badge.status-uptodate {
+    color: #34d399;
+}
+
+[data-theme="dark"] .version-status-badge.status-outdated,
+[data-theme="dark"] .version-status-badge.status-offline,
+[data-theme="dark"] .version-status-badge.status-error {
+    color: #f87171;
+}
+
+@media (max-width: 768px) {
+    .version-status-badge {
+        padding: 5px 8px;
+        font-size: 11px;
+    }
+}
+
+/* ==========================================
+   CUSTOM TOOLTIP - BOTTOM VARIANT (TOPBAR)
+   ========================================== */
+.sb-tooltip.sb-tooltip-bottom {
+    white-space: pre-line;
+    line-height: 1.45;
+    transform: translate(-50%, -4px);
+}
+
+    .sb-tooltip.sb-tooltip-bottom.show {
+        transform: translate(-50%, 0);
+    }
+
+    .sb-tooltip.sb-tooltip-bottom::before {
+        left: 50%;
+        top: -5px;
+        border-left: 1px solid var(--sb-tooltip-border);
+        border-top: 1px solid var(--sb-tooltip-border);
+        border-bottom: none;
+        transform: translateX(-50%) rotate(45deg);
+    }

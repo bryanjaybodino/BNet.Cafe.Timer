@@ -243,6 +243,12 @@
                 </div>
 
                 <div class="topbar-right">
+                    <!-- SERVER VERSION STATUS BADGE -->
+                    <div class="version-status-badge status-checking" id="serverVersionBadge" runat="server" title="Checking server version...">
+                        <span class="version-dot"></span>
+                        <span class="version-text" id="serverVersionText" runat="server">Checking version...</span>
+                    </div>
+
                     <!-- NOTIFICATION BELL CONTAINER -->
                     <div class="notification-wrapper" id="notificationWrapper">
                         <button class="notification-btn" id="notifBellBtn" title="Notifications">

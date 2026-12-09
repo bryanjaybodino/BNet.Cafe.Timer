@@ -180,6 +180,16 @@ Write-Host ""
 
 # STEP 3: Done
 Write-Host "[STEP 3/3] Finishing up..." -ForegroundColor Yellow
+
+$VersionFile = Join-Path $TargetDir "version.txt"
+try {
+    $latestSha = Get-LatestCommitSha -RepoOwner $Owner -RepoName $Repo -BranchName $Branch
+    Set-Content -Path $VersionFile -Value $latestSha -Encoding UTF8 -NoNewline
+    Write-Host "[INFO] Saved commit version to version.txt: $latestSha" -ForegroundColor Green
+} catch {
+    Write-Host "[WARNING] Could not save version.txt: $_" -ForegroundColor DarkYellow
+}
+
 Write-Host ""
 Write-Host "==========================================" -ForegroundColor Cyan
 Write-Host "     UPDATE COMPLETE SUCCESSFULLY!        " -ForegroundColor Cyan

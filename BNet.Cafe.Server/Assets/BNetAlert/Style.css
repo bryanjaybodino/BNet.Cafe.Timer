@@ -1,6 +1,23 @@
 ﻿/* ==========================================
-   BNetAlert Box Layout
+   BNetAlert Backdrop & Box Layout
    ========================================== */
+.bnet-alert-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.35);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+    .bnet-alert-backdrop.show {
+        opacity: 1;
+        pointer-events: auto; /* Blocks clicks on underlying page while visible */
+    }
+
 .bnet-alert-box {
     position: fixed;
     top: 20px;
@@ -11,7 +28,7 @@
     border-radius: 8px;
     font-size: 14px;
     font-weight: 500;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25);
     z-index: 10000;
     display: flex;
     align-items: flex-start;

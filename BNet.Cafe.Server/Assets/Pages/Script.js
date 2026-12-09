@@ -391,3 +391,142 @@ window.addEventListener('pageshow', (event) => {
         }
     }
 });
+
+// =============================================================================
+// Server Version Status Check (version.txt vs GitHub main)
+// =============================================================================
+(function () {
+    function applyVersionBadge(res) {
+        const badge = document.getElementById('serverVersionBadge');
+        const textEl = document.getElementById('serverVersionText');
+        if (!badge || !textEl) return;
+
+        badge.classList.remove('status-checking', 'status-uptodate', 'status-outdated', 'status-offline', 'status-error');
+
+        if (!res) {
+            badge.classList.add('status-offline');
+            textEl.textContent = 'Version unavailable';
+            badge.setAttribute('title', 'Could not check server version.');
+            return;
+        }
+
+        const statusClass = 'status-' + (res.status || 'offline');
+        badge.classList.add(statusClass);
+        textEl.textContent = res.message || 'Version unknown';
+
+        const tooltipLines = [];
+        if (res.installedSha) tooltipLines.push('Installed: ' + res.installedSha);
+        if (res.latestSha) tooltipLines.push('Latest main: ' + res.latestSha);
+        if (res.commitMessage) tooltipLines.push('Commit: ' + res.commitMessage);
+        if (res.sourceFile) tooltipLines.push('File: ' + res.sourceFile);
+        badge.setAttribute('title', tooltipLines.join('\n') || res.message || '');
+    }
+
+    function checkServerVersion() {
+        if (typeof PageMethods !== 'undefined' && PageMethods && typeof PageMethods.GetServerVersionStatus === 'function') {
+            PageMethods.GetServerVersionStatus(
+                function (res) { applyVersionBadge(res); },
+                function () {
+                    applyVersionBadge({ status: 'offline', message: 'Check failed' });
+                }
+            );
+        } else {
+            setTimeout(checkServerVersion, 250);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', checkServerVersion);
+    } else {
+        checkServerVersion();
+    }
+})();
+
+// =============================================================================
+// Custom Tooltip for Server Version Badge (reuses .sb-tooltip styling)
+// =============================================================================
+(function () {
+    const badge = document.getElementById('serverVersionBadge');
+    if (!badge) return;
+
+    let tip = null;
+
+    function ensureTip() {
+        if (!tip) {
+            tip = document.createElement('div');
+            tip.className = 'sb-tooltip sb-tooltip-bottom';
+            tip.setAttribute('role', 'tooltip');
+            document.body.appendChild(tip);
+        }
+        return tip;
+    }
+
+    function positionTip() {
+        if (!tip || !tip.classList.contains('show')) return;
+
+        const rect = badge.getBoundingClientRect();
+        const tipRect = tip.getBoundingClientRect();
+        const margin = 8;
+
+        // If badge is off-screen or inside a hidden/shifted container, hide tooltip
+        if (rect.width === 0 || rect.height === 0 || rect.right < 0 || rect.left > window.innerWidth) {
+            hideTip();
+            return;
+        }
+
+        let centerX = rect.left + rect.width / 2;
+        const halfWidth = (tipRect.width || 160) / 2;
+
+        // Clamp horizontal center so tooltip stays inside viewport
+        const minX = margin + halfWidth;
+        const maxX = window.innerWidth - margin - halfWidth;
+        if (maxX > minX) {
+            centerX = Math.max(minX, Math.min(maxX, centerX));
+        } else {
+            centerX = window.innerWidth / 2;
+        }
+
+        const topY = Math.max(margin, rect.bottom + 10);
+
+        tip.style.left = Math.round(centerX) + 'px';
+        tip.style.top = Math.round(topY) + 'px';
+    }
+
+    function showTip() {
+        const text = badge.getAttribute('data-tooltip') || badge.getAttribute('title');
+        if (!text) return;
+
+        if (badge.hasAttribute('title')) {
+            badge.setAttribute('data-tooltip', text);
+            badge.removeAttribute('title');
+        }
+
+        const t = ensureTip();
+        t.textContent = text;
+        t.classList.add('show');
+        positionTip();
+        requestAnimationFrame(positionTip);
+    }
+
+    function hideTip() {
+        if (tip) tip.classList.remove('show');
+    }
+
+    badge.addEventListener('mouseenter', showTip);
+    badge.addEventListener('mouseleave', hideTip);
+    badge.addEventListener('focusin', showTip);
+    badge.addEventListener('focusout', hideTip);
+    window.addEventListener('scroll', hideTip, true);
+    window.addEventListener('resize', () => {
+        if (tip && tip.classList.contains('show')) {
+            positionTip();
+        }
+    });
+
+    // Hide tooltip when modals open or user clicks inside a modal
+    document.addEventListener('click', (e) => {
+        if (e.target && e.target.closest && e.target.closest('.modal, .bnet-modal, [role="dialog"]')) {
+            hideTip();
+        }
+    });
+})();

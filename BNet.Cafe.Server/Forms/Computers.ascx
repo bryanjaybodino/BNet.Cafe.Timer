@@ -250,6 +250,12 @@
                                 <asp:Label ID="Label_Billing" runat="server" Text='<%# Eval("Billing") %>' data-role='<%# Eval("CustomerRole") %>'></asp:Label>
                             </ItemTemplate>
                         </asp:TemplateField>
+
+                        <asp:TemplateField HeaderText="Version Status" ItemStyle-Width="200px">
+                            <ItemTemplate>
+                                <asp:Label ID="Label_VersionStatus" runat="server" Text='<%# Eval("DBVersionStatus") %>' CssClass='<%# Eval("VersionStatusCssClass") %>'></asp:Label>
+                            </ItemTemplate>
+                        </asp:TemplateField>
                     </Columns>
                 </asp:GridView>
             </div>
