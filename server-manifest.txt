@@ -397,7 +397,7 @@ cdb207e0bcc078a7068555684c41b7448fbd02a5	bin/System.Threading.Tasks.Extensions.d
 a557889cc0fa45092ae39f3b829b23c0e82c6959	bin/WebPush.dll
 5b682aeaf22e1521f78268033f98d9dfd7c7185b	bin/zxing.dll
 c9869f8686fb6fea3be99d09f67568a5bd3eae4c	patcher.bat
-1a0c5544db3add4fcdc74e8691f269150ada690c	patcher.ps1
+0b2b11e79e9a8071ba02f0d306b3362087532719	patcher.ps1
 b4558b5a6c91859aa7fccc8356b03617aa7b43ae	tailscale-runner.bat
 4ed58319cbec85b2ffd3b5badf1b83111c3dac82	tailscale-setup-1.104.7.exe
 5f282702bb03ef11d7184d19c80927b47f919764	temp_files/Barcodes/placeholder.txt
