@@ -151,7 +151,7 @@ function ValidateTopUp() {
 function getCustomerType() {
     var customerType = document.querySelector('[id$="HiddenField_Role"]');
     return customerType.value.toUpperCase();
-}  
+}
 
 
 function disableSubmitButton() {
@@ -161,6 +161,27 @@ function disableSubmitButton() {
         btn.style.pointerEvents = 'none';
         btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Saving...';
     }
+}
+
+// Quick +/- button handlers for UI buttons
+function adjustAmountQuick(delta) {
+    var amountInput = document.querySelector('[id$="TextBox_Amount"]');
+    if (!amountInput) return;
+
+    var current = parseFloat(amountInput.value) || 0;
+    var next = Math.max(0, current + delta);
+    amountInput.value = next.toFixed(2);
+    calculateTimeFromAmount();
+}
+
+function adjustDurationQuick(deltaMinutes) {
+    var durationInput = document.querySelector('[id$="TextBox_Duration"]');
+    if (!durationInput) return;
+
+    var current = parseInt(durationInput.value, 10) || 0;
+    var next = Math.max(0, current + deltaMinutes);
+    durationInput.value = next;
+    calculateAmountFromTime();
 }
 
 if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {

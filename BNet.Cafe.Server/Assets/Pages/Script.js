@@ -347,8 +347,11 @@ function RangeMinTodayValidation(text1) {
 // =============================================================================
 //oninput="return NumberOnly(this);"
 function NumberOnly(e) {
-    e.value = e.value.replace(/\D/g, '');
-    e.value = e.value.replace(/^0+/, '');
+    if (!e || e.type === "number") return;
+
+    e.value = String(e.value || "")
+        .replace(/\D/g, "")
+        .replace(/^0+/, "");
 }
 //oninput="return DecimalOnly(this);"
 function DecimalOnly(e) {

@@ -91,6 +91,9 @@
                                             <a onclick="navigateTo('BNetPage.aspx?Form=UserBonus&id=<%# Eval("DBId") %>')" class="bnet-dropdown-item">
                                                 <i class="fa-regular fa-plus-square"></i>Bonus
                                             </a>
+                                            <a onclick="navigateTo('BNetPage.aspx?Form=UserPoints&id=<%# Eval("DBId") %>')" class="bnet-dropdown-item">
+                                                <i class="fa-solid fa-coins"></i>Points
+                                            </a>
                                         </asp:Panel>
                                         <a onclick="navigateTo('BNetPage.aspx?Form=UserEdit&id=<%# Eval("DBId") %>')" class="bnet-dropdown-item">
                                             <i class="fa-solid fa-pen-to-square"></i>Edit User
