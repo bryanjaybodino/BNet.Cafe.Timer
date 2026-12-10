@@ -3,7 +3,62 @@ let serialWriter = null;
 let serialQueue = Promise.resolve();
 let serialReader = null;
 
-function updateBoardStatus(isConnected, portName = "COM9") {
+// Common USB Vendor IDs (hex) for auto-matching boards via port.getInfo()
+const BOARD_VENDOR_MATCHERS = [
+    { name: 'Pico', vendorIds: [0x2E8A] },
+    { name: 'Arduino', vendorIds: [0x2341, 0x2A03, 0x1B4F, 0x1A86] }
+];
+
+function getBoardName(port) {
+    if (!port || typeof port.getInfo !== 'function') return 'SERIAL PORT';
+    const { usbVendorId, usbProductId } = port.getInfo();
+    if (!usbVendorId && !usbProductId) return 'SERIAL PORT';
+
+    for (const entry of BOARD_VENDOR_MATCHERS) {
+        if (usbVendorId && entry.vendorIds.includes(usbVendorId)) {
+            return entry.name;
+        }
+    }
+
+    const vid = usbVendorId ? usbVendorId.toString(16).toUpperCase().padStart(4, '0') : '????';
+    const pid = usbVendorId && usbProductId ? usbProductId.toString(16).toUpperCase().padStart(4, '0') : '????';
+    return `USB ${vid}:${pid}`;
+}
+
+// CHANGED: new helper - true when the port is an Arduino or Pico from BOARD_VENDOR_MATCHERS.
+function isBoardPort(port) {
+    if (!port || typeof port.getInfo !== 'function') return false;
+    const { usbVendorId } = port.getInfo();
+    return !!usbVendorId && BOARD_VENDOR_MATCHERS.some(entry => entry.vendorIds.includes(usbVendorId));
+}
+
+// CHANGED: new helper - filters for the port picker so it only lists Arduino/Pico boards.
+function getBoardPortFilters() {
+    const filters = [];
+    for (const entry of BOARD_VENDOR_MATCHERS) {
+        for (const vid of entry.vendorIds) {
+            filters.push({ usbVendorId: vid });
+        }
+    }
+    return filters;
+}
+
+function findMatchingSerialPort(ports) {
+    if (!Array.isArray(ports) || ports.length === 0) return null;
+
+    for (const entry of BOARD_VENDOR_MATCHERS) {
+        const match = ports.find(p => {
+            if (!p || typeof p.getInfo !== 'function') return false;
+            const { usbVendorId } = p.getInfo();
+            return usbVendorId && entry.vendorIds.includes(usbVendorId);
+        });
+        if (match) return match;
+    }
+
+    return ports[0];
+}
+
+function updateBoardStatus(isConnected, portName = "SERIAL PORT") {
     // Report board state to the server so clients can't insert coins when the kiosk can't accept them.
     if (typeof sendKioskStatus === 'function') sendKioskStatus(isConnected);
 
@@ -60,16 +115,17 @@ async function openSerial(allowPrompt) {
         return false;
     }
     if (serialWriter) {
-        updateBoardStatus(true, "COM9");
+        updateBoardStatus(true, getBoardName(serialPort));
         return true;
     }
 
     if (!serialPort) {
         try {
             const ports = await navigator.serial.getPorts();
-            serialPort = ports[0] || null;
+            serialPort = findMatchingSerialPort(ports);
             if (!serialPort && allowPrompt) {
-                serialPort = await navigator.serial.requestPort();
+                // CHANGED: picker only shows Arduino/Pico boards; the choice is remembered.
+                serialPort = await navigator.serial.requestPort({ filters: getBoardPortFilters() });
             }
         } catch (err) {
             console.warn('Error getting serial ports:', err);
@@ -86,7 +142,7 @@ async function openSerial(allowPrompt) {
         }
         serialWriter = serialPort.writable.getWriter();
         readSerialLoop(serialPort);
-        updateBoardStatus(true, "COM9");
+        updateBoardStatus(true, getBoardName(serialPort));
         return true;
     } catch (err) {
         console.error('Failed to open serial port:', err);
@@ -196,7 +252,10 @@ function syncArduinoState(filteredClientData, selectedIndex, clientData, changer
 }
 
 if ('serial' in navigator) {
-    navigator.serial.addEventListener('disconnect', () => {
+    // CHANGED: receives the event so it can ignore other serial devices.
+    navigator.serial.addEventListener('disconnect', (e) => {
+        // CHANGED: only reset when the board we are using is unplugged.
+        if (serialPort && e.target !== serialPort) return;
         serialWriter = null;
         serialPort = null;
         updateBoardStatus(false);
@@ -205,9 +264,18 @@ if ('serial' in navigator) {
             showPressAnyKey();
         }
     });
-    navigator.serial.addEventListener('connect', () => {
+    // CHANGED: receives the event so it can ignore other serial devices.
+    navigator.serial.addEventListener('connect', (e) => {
         if (window.BNetTabGuard && window.BNetTabGuard.isBlocked()) return;
+        // CHANGED: only react when an Arduino/Pico is plugged in.
+        if (!isBoardPort(e.target)) return;
         // Re-open the board and re-sync lock state; openSerial() reports the real status.
         syncArduinoState(filteredClientData, selectedIndex, clientData, changerDispensing, isModalOpen);
+    });
+
+    // CHANGED: auto-select the already-permitted board as soon as the page loads (no picker).
+    window.addEventListener('load', () => {
+        if (window.BNetTabGuard && window.BNetTabGuard.isBlocked()) return;
+        serialTask(async () => { await openSerial(false); });
     });
 }

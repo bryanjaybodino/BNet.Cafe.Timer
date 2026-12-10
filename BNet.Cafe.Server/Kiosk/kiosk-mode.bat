@@ -1,6 +1,26 @@
 @echo off
 setlocal EnableDelayedExpansion
 
+:: ============================================================
+:: CHANGED: URL moved here (top of file) so the elevated "regonly"
+:: run can build the Web Serial policy from it. Edit the URL HERE.
+:: ============================================================
+set "URL=http://localhost:2000/BNet.Cafe.Server/BNetVendoMachine.aspx"
+
+:: CHANGED: origin (scheme://host:port) taken from URL for the serial policy.
+set "ORIGIN="
+for /f "tokens=1,2 delims=/" %%a in ("%URL%") do set "ORIGIN=%%a//%%b"
+
+:: CHANGED: USB vendor IDs (decimal) allowed to auto-connect over Web Serial (no picker):
+::   9025  = 0x2341 Arduino        10755 = 0x2A03 Arduino.org
+::   11914 = 0x2E8A Raspberry Pi Pico
+::   6987  = 0x1B4F SparkFun       6790  = 0x1A86 CH340 clones
+set "SERIAL_JSON={\"devices\":[{\"vendor_id\":9025},{\"vendor_id\":10755},{\"vendor_id\":11914},{\"vendor_id\":6987},{\"vendor_id\":6790}],\"urls\":[\"!ORIGIN!\"]}"
+
+:: CHANGED: the elevated policy run goes straight to APPLY_POLICY
+:: (so it does not re-check / re-create the scheduled task).
+if /i "%~1"=="regonly" goto APPLY_POLICY
+
 set "TASK_NAME=BNetKiosk"
 set "FROM_TASK=0"
 if /i "%~1"=="/fromtask" set "FROM_TASK=1"
@@ -42,7 +62,8 @@ exit /b
 :TASK_DONE
 
 :: ============================================================
-:: One-time: disable edge-swipe (Task View) and Widgets/News.
+:: One-time: disable edge-swipe (Task View) and Widgets/News,
+:: and grant Web Serial access to the boards.
 :: Asks for administrator ONLY if the policies are missing.
 :: ============================================================
 if /i "%~1"=="regonly" goto APPLY_POLICY
@@ -50,9 +71,17 @@ if /i "%~1"=="regonly" goto APPLY_POLICY
 set "NEED_REG=0"
 reg query "HKLM\SOFTWARE\Policies\Microsoft\Windows\EdgeUI" /v AllowEdgeSwipe 2>nul | find "0x0" >nul || set "NEED_REG=1"
 reg query "HKLM\SOFTWARE\Policies\Microsoft\Dsh" /v AllowNewsAndInterests 2>nul | find "0x0" >nul || set "NEED_REG=1"
+:: CHANGED: serial policy check. "10755" only exists in the new single-entry
+:: format, so PCs with the old two-entry policy are upgraded automatically.
+reg query "HKLM\SOFTWARE\Policies\Microsoft\Edge\SerialAllowUsbDevicesForUrls" /v 1 2>nul | find "10755" >nul || set "NEED_REG=1"
+reg query "HKLM\SOFTWARE\Policies\Google\Chrome\SerialAllowUsbDevicesForUrls" /v 1 2>nul | find "10755" >nul || set "NEED_REG=1"
+:: CHANGED: SparkFun/CH340 added later - upgrade PCs that do not have them yet.
+reg query "HKLM\SOFTWARE\Policies\Microsoft\Edge\SerialAllowUsbDevicesForUrls" /v 1 2>nul | find "6790" >nul || set "NEED_REG=1"
+:: CHANGED: re-apply if the URL/port changed.
+reg query "HKLM\SOFTWARE\Policies\Microsoft\Edge\SerialAllowUsbDevicesForUrls" /v 1 2>nul | find "!ORIGIN!" >nul || set "NEED_REG=1"
 
 if "!NEED_REG!"=="1" (
-    echo Edge-swipe policy missing. Requesting administrator permission once...
+    echo Kiosk policies missing. Requesting administrator permission once...
     powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -ArgumentList 'regonly' -Verb RunAs -Wait" >nul 2>&1
 )
 
@@ -82,6 +111,14 @@ goto POLICY_DONE
 :APPLY_POLICY
 reg add "HKLM\SOFTWARE\Policies\Microsoft\Windows\EdgeUI" /v AllowEdgeSwipe /t REG_DWORD /d 0 /f >nul
 reg add "HKLM\SOFTWARE\Policies\Microsoft\Dsh" /v AllowNewsAndInterests /t REG_DWORD /d 0 /f >nul
+
+:: CHANGED: Web Serial auto-select policy for Edge and Chrome.
+:: Old per-vendor entries (/v 1, /v 2) are removed, then one entry with all boards is written.
+reg delete "HKLM\SOFTWARE\Policies\Microsoft\Edge\SerialAllowUsbDevicesForUrls" /f >nul 2>&1
+reg delete "HKLM\SOFTWARE\Policies\Google\Chrome\SerialAllowUsbDevicesForUrls" /f >nul 2>&1
+reg add "HKLM\SOFTWARE\Policies\Microsoft\Edge\SerialAllowUsbDevicesForUrls" /v 1 /t REG_SZ /d "!SERIAL_JSON!" /f >nul
+reg add "HKLM\SOFTWARE\Policies\Google\Chrome\SerialAllowUsbDevicesForUrls" /v 1 /t REG_SZ /d "!SERIAL_JSON!" /f >nul
+
 netsh interface portproxy reset >nul
 exit /b
 
@@ -90,7 +127,7 @@ exit /b
 :: ============================================================
 :: CONFIG - the only lines you need to edit
 :: ============================================================
-set "URL=http://localhost:2000/BNet.Cafe.Server/BNetVendoMachine.aspx"
+:: CHANGED: URL is now set at the TOP of this file (needed by the serial policy).
 
 :: Force-close every other application before the kiosk starts (1 = yes, 0 = no)
 set "CLOSE_APPS=1"
@@ -149,7 +186,7 @@ taskkill /F /IM firefox.exe /T >nul 2>&1
 if "%CLOSE_APPS%"=="1" (
     echo Force closing all other applications...
     powershell -NoProfile -ExecutionPolicy Bypass -Command "try { (New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.Quit() } } catch {}" >nul 2>&1
-    powershell -NoProfile -ExecutionPolicy Bypass -Command "$keep = $env:PROTECT_APPS -split ','; Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $keep -notcontains $_.ProcessName -and $_.ProcessName -notlike '*BNet*' -and $_.Id -ne $PID } | Stop-Process -Force -ErrorAction SilentlyContinue" >nul 2>&1
+    powershell -NoProfile -ExecutionPolicy Bypass -Command "$keep = $env:PROTECT_APPS -split ','; Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $keep -notcontains $_.ProcessName -and $keep -notlike '*BNet*' -and $_.Id -ne $PID } | Stop-Process -Force -ErrorAction SilentlyContinue" >nul 2>&1
 )
 
 timeout /t 1 /nobreak >nul
@@ -175,6 +212,17 @@ echo Default browser: !APPNAME!
 :: script can wait for it to close.
 set "KIOSK_PROFILE=%LOCALAPPDATA%\BNetKiosk\Profile-!APPNAME!"
 if not exist "!KIOSK_PROFILE!" mkdir "!KIOSK_PROFILE!"
+
+:: CHANGED: fallback only - if the serial policy is still missing and this run is
+:: already elevated (e.g. from the HIGHEST scheduled task), write the new format now.
+reg query "HKLM\SOFTWARE\Policies\Microsoft\Edge\SerialAllowUsbDevicesForUrls" /v 1 >nul 2>&1
+if errorlevel 1 (
+    net session >nul 2>&1
+    if not errorlevel 1 (
+        reg add "HKLM\SOFTWARE\Policies\Microsoft\Edge\SerialAllowUsbDevicesForUrls" /v 1 /t REG_SZ /d "!SERIAL_JSON!" /f >nul 2>&1
+        reg add "HKLM\SOFTWARE\Policies\Google\Chrome\SerialAllowUsbDevicesForUrls" /v 1 /t REG_SZ /d "!SERIAL_JSON!" /f >nul 2>&1
+    )
+)
 
 :: Chromium-based browsers (Chrome, Edge, Brave, ...)
 set "BROWSER_ARGS=--user-data-dir="!KIOSK_PROFILE!" --no-first-run --no-default-browser-check --disable-background-mode --do-not-de-elevate !WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS!"

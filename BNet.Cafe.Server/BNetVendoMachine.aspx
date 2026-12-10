@@ -14,7 +14,7 @@
     <link href="Assets/fontawesome/font-awesome.min.css" rel="stylesheet" />
     <% Response.Write(BNet.Cafe.Server.Services.FileCssHelper.StyleSheetVersion("Assets/Vendo/Style.css")); %>
 </head>
-<body oncontextmenu="return false;">
+<body >
     <!-- Board Status Indicator (Upper Right) -->
     <div id="boardStatusIndicator" class="board-status disconnected">BOARD DISCONNECTED</div>
 

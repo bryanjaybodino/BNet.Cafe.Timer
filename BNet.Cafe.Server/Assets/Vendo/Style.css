@@ -636,7 +636,7 @@ textarea {
     gap: calc(var(--u) * 1.5);
     padding: calc(var(--u) * 0.8) calc(var(--u) * 2.5);
     border: max(0.0625rem, calc(var(--u) * 0.5)) solid var(--pill);
-    border-radius: 999%;
+    border-radius: 10%;
     color: var(--pill);
     font-size: calc(var(--u) * 3.5);
     font-weight: 800;
