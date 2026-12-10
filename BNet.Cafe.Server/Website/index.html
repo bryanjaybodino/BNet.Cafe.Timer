@@ -9,7 +9,7 @@
     <!-- FontAwesome Icons -->
     <link href="./assets/font-awesome.min.css" rel="stylesheet" />
     <!-- Google Fonts -->
-    <link href="./assets/fonts.googleapis.css?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="./assets/fonts.googleapis.com?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 
     <script>
         tailwind.config = {
@@ -628,6 +628,89 @@
                         <p><i class="fa-solid fa-angle-right text-emerald-500 mr-1.5"></i> Follow the pin connections shown</p>
                         <p><i class="fa-solid fa-angle-right text-emerald-500 mr-1.5"></i> Double-check power and ground pins</p>
                     </div>
+                </div>
+            </div>
+
+            <!-- Board Pinout Reference Table -->
+            <div class="mt-10 max-w-6xl mx-auto dark:bg-slate-900 bg-white border dark:border-slate-800 border-slate-200 rounded-2xl p-4 sm:p-8 shadow-sm space-y-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="px-2.5 py-1 rounded text-[10px] font-mono bg-purple-500/10 text-purple-500 font-bold">PINOUT TABLE</span>
+                        <h3 class="text-2xl font-bold dark:text-white text-slate-900 mt-2">Board Pin Assignments</h3>
+                        <p class="text-xs dark:text-slate-400 text-slate-500 mt-1">Coin acceptor, bill acceptor, and hopper pins across supported microcontroller targets.</p>
+                    </div>
+                    <i class="fa-solid fa-table-list text-purple-500 text-xl"></i>
+                </div>
+
+                <div class="overflow-x-auto rounded-xl border dark:border-slate-800 border-slate-200">
+                    <table class="w-full text-left border-collapse font-mono text-xs">
+                        <thead>
+                            <tr class="dark:bg-slate-950/90 bg-slate-100 dark:text-slate-200 text-slate-800 border-b dark:border-slate-800 border-slate-200">
+                                <th class="py-3 px-4 font-bold">Pin Variable</th>
+                                <th class="py-3 px-4 font-bold text-cyan-500">Raspberry Pi Pico<br><span class="font-normal text-[10px] dark:text-slate-400 text-slate-500">GP Pin</span></th>
+                                <th class="py-3 px-4 font-bold text-teal-400">USB AVR<br><span class="font-normal text-[10px] dark:text-slate-400 text-slate-500">Leonardo, Micro, Pro Micro</span></th>
+                                <th class="py-3 px-4 font-bold text-emerald-500">ESP32</th>
+                                <th class="py-3 px-4 font-bold text-amber-500">ESP8266<br><span class="font-normal text-[10px] dark:text-slate-400 text-slate-500">GPIO (Header Label)</span></th>
+                                <th class="py-3 px-4 font-bold text-purple-400">Uno, Nano, Mega &amp; Others</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y dark:divide-slate-800/80 divide-slate-200 dark:text-slate-300 text-slate-700">
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                                <td class="py-3 px-4 font-bold">coinPin</td>
+                                <td class="py-3 px-4">GP1</td>
+                                <td class="py-3 px-4">1</td>
+                                <td class="py-3 px-4">4</td>
+                                <td class="py-3 px-4">14 <span class="text-slate-400">(D5)</span></td>
+                                <td class="py-3 px-4">2 <span class="text-cyan-500 text-[10px]">(INT0)</span></td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                                <td class="py-3 px-4 font-bold">inhibitPin</td>
+                                <td class="py-3 px-4">GP2</td>
+                                <td class="py-3 px-4">2</td>
+                                <td class="py-3 px-4">5</td>
+                                <td class="py-3 px-4">12 <span class="text-slate-400">(D6)</span></td>
+                                <td class="py-3 px-4">4</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                                <td class="py-3 px-4 font-bold">billPin</td>
+                                <td class="py-3 px-4">GP3</td>
+                                <td class="py-3 px-4">3</td>
+                                <td class="py-3 px-4">18</td>
+                                <td class="py-3 px-4">13 <span class="text-slate-400">(D7)</span></td>
+                                <td class="py-3 px-4">3 <span class="text-cyan-500 text-[10px]">(INT1)</span></td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                                <td class="py-3 px-4 font-bold">billInhibitPin</td>
+                                <td class="py-3 px-4">GP4</td>
+                                <td class="py-3 px-4">4</td>
+                                <td class="py-3 px-4">19</td>
+                                <td class="py-3 px-4">5 <span class="text-slate-400">(D1)</span></td>
+                                <td class="py-3 px-4">5</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                                <td class="py-3 px-4 font-bold">HOPPER_COIN_PIN</td>
+                                <td class="py-3 px-4">GP8</td>
+                                <td class="py-3 px-4">8</td>
+                                <td class="py-3 px-4">21</td>
+                                <td class="py-3 px-4">4 <span class="text-slate-400">(D2)</span></td>
+                                <td class="py-3 px-4">8</td>
+                            </tr>
+                            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
+                                <td class="py-3 px-4 font-bold">HOPPER_RELAY_PIN</td>
+                                <td class="py-3 px-4">GP9</td>
+                                <td class="py-3 px-4">9</td>
+                                <td class="py-3 px-4">22</td>
+                                <td class="py-3 px-4">16 <span class="text-slate-400">(D0 - output only)</span></td>
+                                <td class="py-3 px-4">9</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="space-y-1 text-xs font-mono dark:text-slate-400 text-slate-500">
+                    <p><i class="fa-solid fa-angle-right text-purple-500 mr-1.5"></i> Pico and USB AVR keep serial pins free for USB communication</p>
+                    <p><i class="fa-solid fa-angle-right text-purple-500 mr-1.5"></i> ESP8266 pin 16 (D0) is output only and used for the hopper relay</p>
+                    <p><i class="fa-solid fa-angle-right text-purple-500 mr-1.5"></i> Connect a common ground across the board, coin/bill acceptors, and hopper</p>
                 </div>
             </div>
         </div>

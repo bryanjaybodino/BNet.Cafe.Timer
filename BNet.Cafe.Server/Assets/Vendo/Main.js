@@ -141,32 +141,6 @@ document.getElementById('pressAnyKeyScreen').addEventListener('pointerdown', (e)
         });
     }
 });
-// Digits from the acceptor are buffered until Enter (or a short pause) and processed as one amount.
-const DIGIT_FLUSH_MS = 80;
-let digitBuffer = '';
-let digitFlushTimer = null;
-let lastBufferedDigit = '';
-
-function flushDigitBuffer() {
-    if (digitFlushTimer) { clearTimeout(digitFlushTimer); digitFlushTimer = null; }
-    const digits = digitBuffer;
-    digitBuffer = '';
-    lastBufferedDigit = '';
-    if (!digits) return;
-
-    const amount = parseInt(digits, 10) || 0;
-    if (amount <= 0) {                       // "0" = anti-static alert from the Arduino
-        showWarningModal();
-        return;
-    }
-
-    const selectedClient = filteredClientData[selectedIndex];
-    if (typeof canAcceptCreditForClient === 'function' && !canAcceptCreditForClient(selectedClient)) {
-        return;
-    }
-    const currentPcName = selectedClient?.clientName || selectedClient?.ClientName || "PC-01";
-    handleNumberInput(String(amount), currentPcName);
-}
 
 // Keydown listeners
 document.addEventListener('keydown', (e) => {
@@ -205,32 +179,6 @@ document.addEventListener('keydown', (e) => {
         }
         e.preventDefault();
         if (typeof sendSerialCommand === 'function') sendSerialCommand('L');
-        return;
-    }
-
-    // The acceptor sends the amount as digits followed by Enter: "5", "10", "20" (or "0" for the
-    // anti-static alert). Collect the digits and handle them as ONE number; otherwise "10" would
-    // be read as 1 + 0 (0 = warning) and "20" as 2 + 0.
-    if (e.key.length === 1 && e.key >= '0' && e.key <= '9') {
-        e.preventDefault();
-        if (digitBuffer && e.key === lastBufferedDigit) {
-            flushDigitBuffer();
-        }
-        if (digitBuffer.length < 6) {
-            digitBuffer += e.key;
-            lastBufferedDigit = e.key;
-        }
-        if (digitFlushTimer) clearTimeout(digitFlushTimer);
-        digitFlushTimer = setTimeout(flushDigitBuffer, DIGIT_FLUSH_MS);
-        return;
-    }
-
-    if (e.key === 'Enter' && digitBuffer) {
-        e.preventDefault();
-        flushDigitBuffer();
-        if (isModalOpen()) {
-            handleEnterInput(() => syncArduinoState(filteredClientData, selectedIndex, clientData, changerDispensing, isModalOpen));
-        }
         return;
     }
 

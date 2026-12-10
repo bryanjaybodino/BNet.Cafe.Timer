@@ -309,7 +309,34 @@ function finishChangerDispense(message, isError, closeMs) {
 }
 
 function handleArduinoLine(line) {
-    console.log('[Arduino]', line);
+
+    const match = line.match(/^(?:AMOUNT:\s*)?(-?\d+)$/i);
+    if (match) {
+        if (changerDispensing || (typeof isPressAnyKeyVisible === 'function' && isPressAnyKeyVisible())) {
+            return;
+        }
+
+        const amount = parseInt(match[1], 10);
+        if (Number.isNaN(amount) || amount <= 0) {
+            if (typeof showWarningModal === 'function') {
+                showWarningModal();
+            }
+            return;
+        }
+
+        const selectedClient = (typeof filteredClientData !== 'undefined' && Array.isArray(filteredClientData))
+            ? filteredClientData[selectedIndex]
+            : null;
+
+        if (typeof canAcceptCreditForClient === 'function' && !canAcceptCreditForClient(selectedClient)) {
+            return;
+        }
+
+        const currentPcName = selectedClient?.clientName || selectedClient?.ClientName || "PC-01";
+        handleNumberInput(String(amount), currentPcName);
+        return;
+    }
+
     if (!changerDispensing) return;
     armChangerAckTimer();
 

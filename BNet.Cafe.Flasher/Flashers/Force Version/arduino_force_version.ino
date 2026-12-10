@@ -1,52 +1,117 @@
-#include <Keyboard.h>
+// =====================================================================
+//  COIN ACCEPTOR + BILL ACCEPTOR + COIN HOPPER  -  Serial output version (no Keyboard library)
+// =====================================================================
+// Output to the PC is now plain text over the serial port (115200 baud):
+//   coin accepted      ->  "<value>\r\n"   e.g. "5"
+//   bill accepted      ->  "10\r\n" lines, one per BILL_CHUNK (e.g. 50 -> five "10" lines)
+//   anti-static alert  ->  "0\r\n"
+//   debug lines        ->  start with "LOG "  (set DEBUG = false to silence them)
+// Credit/alert lines are the ONLY lines that contain just a number. Hopper messages
+// ("Dispense ...", "STOP: ...", "Hopper Coin ...") are unchanged text lines.
+//
+// Serial commands:
+//   Instant single chars:  L = lock, U = unlock
+//   Lines (end with \n, or just stop sending for 30 ms):
+//     D<amount> = dispense change    s = stop hopper    t = show ms/coin
+//     d = toggle hopper diagnostic   x = test anti-static alert    i = print diagnostics
+//
+// Compiles on any Arduino-compatible board (Uno, Nano, Mega, Leonardo, Micro,
+// Pico/RP2040, ESP32, ESP8266, SAMD, STM32, ...).
+// Check your board's logic level: Pico/ESP32/ESP8266 = 3.3V ONLY, Uno/Leonardo = 5V.
+//
+// If billPin has no hardware interrupt it is polled instead (automatic):
+// from a 1 kHz timer on AVR boards, from loop() on other boards.
+// The coin hopper is polled from loop(), so it works on any pin.
+
 #if defined(ARDUINO_ARCH_RP2040)
   #include "hardware/watchdog.h"   // scratch registers survive a reset (cleared only on full power-on)
 #endif
 
-// Portable fast pin read: Pico SDK on RP2040, standard Arduino elsewhere (Leonardo/AVR)
+// Portable fast pin read: Pico SDK on RP2040, standard Arduino elsewhere
 #if defined(ARDUINO_ARCH_RP2040)
   #define readPin(p) gpio_get(p)
 #else
   #define readPin(p) digitalRead(p)
 #endif
 
-// Works on any board with native USB keyboard support (Leonardo, Micro, Pro Micro, Pico, ...).
-// Check your board's logic level: Pico = 3.3V ONLY, Leonardo = 5V.
+// ESP32 / ESP8266 need interrupt code placed in IRAM, other boards ignore this
+#if defined(ESP32) || defined(ESP8266)
+  #define ISR_ATTR IRAM_ATTR
+#else
+  #define ISR_ATTR
+#endif
+
+#ifndef NOT_AN_INTERRUPT
+  #define NOT_AN_INTERRUPT -1
+#endif
+
+// ---- Pins (picked per board) ----
+// Same wiring for ALL versions (V1, V2, V3, Force), so you can swap sketches
+// without rewiring.
 //
-// Leonardo only has external interrupts on pins 0,1,2,3,7. Pin 4 (bill) has none,
-// so it is read by a 1 kHz timer poll instead (automatic, see below).
-// The coin hopper is polled from loop(), so it works on any pin.
-// ---- Coin acceptor: pin 1 (coinPin), pin 2 (inhibitPin) ----
-const int coinPin    = 1;
-const int inhibitPin = 2;
+// WIRING (signal -> what to connect):
+//   coinPin          -> coin acceptor COIN / signal wire     (input, pulled up)
+//   inhibitPin       -> coin acceptor relay module IN        (output)
+//   billPin          -> bill acceptor pulse / signal wire    (input, pulled up)
+//   billInhibitPin   -> bill acceptor relay module IN        (output)
+//   HOPPER_COIN_PIN  -> hopper coin-count switch / sensor    (input, pulled up)
+//   HOPPER_RELAY_PIN -> hopper motor relay module IN         (output)
+//   GND of the board -> GND of every acceptor, hopper and relay module (common ground)
+//
+// coinPin MUST be interrupt-capable. Pins 0/1 are the serial TX/RX on boards
+// without native USB (Uno, Nano, Mega, ESP...), so those boards use other pins.
+#if defined(ARDUINO_ARCH_RP2040) || (defined(ARDUINO_ARCH_AVR) && defined(USBCON))
+  // Pico, Leonardo, Micro, Pro Micro: USB serial, pins 0/1 are free (original wiring)
+  const int     coinPin          = 1;
+  const int     inhibitPin       = 2;
+  const int     billPin          = 3;
+  const int     billInhibitPin   = 4;
+  const uint8_t HOPPER_COIN_PIN  = 8;
+  const uint8_t HOPPER_RELAY_PIN = 9;
+#elif defined(ESP32)
+  const int     coinPin          = 4;
+  const int     inhibitPin       = 5;
+  const int     billPin          = 18;
+  const int     billInhibitPin   = 19;
+  const uint8_t HOPPER_COIN_PIN  = 21;
+  const uint8_t HOPPER_RELAY_PIN = 22;
+#elif defined(ESP8266)
+  const int     coinPin          = 14;   // D5
+  const int     inhibitPin       = 12;   // D6
+  const int     billPin          = 13;   // D7
+  const int     billInhibitPin   = 5;    // D1
+  const uint8_t HOPPER_COIN_PIN  = 4;    // D2
+  const uint8_t HOPPER_RELAY_PIN = 16;   // D0 (output only, fine for the relay)
+#else
+  // Uno, Nano, Mega and others: pin 2 = INT0, pin 3 = INT1
+  const int     coinPin          = 2;
+  const int     inhibitPin       = 4;
+  const int     billPin          = 3;
+  const int     billInhibitPin   = 5;
+  const uint8_t HOPPER_COIN_PIN  = 8;
+  const uint8_t HOPPER_RELAY_PIN = 9;
+#endif
+
+// ---- Coin acceptor inhibit ----
 const bool INHIBIT_ACTIVE_LOW = true;   // only used when COIN_USE_RELAY = false (direct wire to acceptor)
 
+// A relay module needs the pin DRIVEN (HIGH or LOW). A floating (INPUT) pin can never switch a relay.
+const bool COIN_USE_RELAY              = true;  // true = inhibitPin goes to a relay module
+const bool COIN_RELAY_ACTIVE_LOW       = false; // REVERSED: relay clicks ON when pin is HIGH
+                                                // (true = relay clicks ON when pin is LOW)
+const bool COIN_RELAY_ON_WHEN_UNLOCKED = true;  // true = 'U' turns relay ON, 'L' turns it OFF
+                                                // false = reverse (relay ON while locked)
 
-// A relay module needs the pin DRIVEN (HIGH or LOW). The old code left pin 2 floating
-// (INPUT) on 'U', which can never switch a relay.
-const bool COIN_USE_RELAY            = true;  // true = pin 2 goes to a relay module
-const bool COIN_RELAY_ACTIVE_LOW     = false; // REVERSED: relay clicks ON when pin is HIGH
-                                              // (true = relay clicks ON when pin is LOW)
-const bool COIN_RELAY_ON_WHEN_UNLOCKED = true; // true = 'U' turns relay ON, 'L' turns it OFF
-                                               // false = reverse (relay ON while locked)
-// ---- Bill acceptor: pin 4 (billPin), pin 5 (billInhibitPin) ----
-const int billPin         = 3;
-const int billInhibitPin  = 4;
+// ---- Bill acceptor inhibit ----
 const bool BILL_INHIBIT_ACTIVE_LOW = true;   // only used when BILL_USE_RELAY = false (direct wire)
 
-
-const bool BILL_USE_RELAY              = true;  // true = pin 5 goes to a relay module
-const bool BILL_RELAY_ACTIVE_LOW       = true; // false = relay ON when pin is HIGH (same as coin relay)
+const bool BILL_USE_RELAY              = true;  // true = billInhibitPin goes to a relay module
+const bool BILL_RELAY_ACTIVE_LOW       = true;  // false = relay ON when pin is HIGH
                                                 // true  = relay ON when pin is LOW
 const bool BILL_RELAY_ON_WHEN_UNLOCKED = true;  // true = 'U' turns relay ON, 'L' turns it OFF
 
-// ---- Coin Hopper Dispenser: pin 8 (coin pulse in), pin 9 (relay out) ----
-const uint8_t HOPPER_COIN_PIN  = 8;
-const uint8_t HOPPER_RELAY_PIN = 9;
-
-
 // ---- Settings ----
-const bool DEBUG = true;
+const bool DEBUG = true;   // false = only credit values, "0" alerts and command replies are printed
 
 // Coin Hopper Dispenser Settings
 #define RELAY_ACTIVE_LEVEL  HIGH     // LOW if relay board is active-LOW
@@ -77,89 +142,11 @@ const unsigned long billDebounceUs   = 2000UL;   // ignore edges < 2ms after the
 const int           BILL_CHUNK       = 10;       // bill credit is sent in steps of 10
 const unsigned long BILL_SEND_GAP_MS = 100;      // pause between each "10" so the PC can keep up
 
-// ---- Anti-static alert (sends "0" + Enter to the PC when a spark/ESD is detected) ----
-const unsigned long STATIC_SEND_GAP_MS  = 100;   // pause between each anti-static "0"+Enter
+// ---- Anti-static alert (prints "0" to the PC when a spark/ESD is detected) ----
+const unsigned long STATIC_SEND_GAP_MS  = 100;   // pause between each anti-static "0"
 const uint8_t       STATIC_PENDING_MAX  = 10;    // cap so a long static burst can't flood the PC
 const unsigned long STATIC_COALESCE_MS  = 30;    // one spark = a burst of spikes -> count it once (0 = off)
-const unsigned long BOOT_ALERT_DELAY_MS = 3000;  // wait for the USB keyboard to re-enumerate on the PC
-
-// ---- Frame markers: F23 / F24 (HID usage 0x72 / 0x73) ----
-// Every key sent to the PC is wrapped as [F23] key [F24] so the PC side can recognise it.
-// F23/F24 do not exist on real keyboards, so they do not trigger anything on the PC.
-// Older Keyboard libraries may not define these names, so define them if missing.
-#ifndef KEY_F23
-#define KEY_F23 0xFA
-#endif
-#ifndef KEY_F24
-#define KEY_F24 0xFB
-#endif
-const int TAP_MS = 12;   // how long a key is held
-const int GAP_MS = 12;   // pause between keys inside a frame
-
-// Keys are QUEUED here and sent by pumpKeys() from loop() without ever blocking.
-// (A blocking delay() here would stall loop(), so coin pulses piled up into counts like
-//  2, 3, 4 that evaluateCoin() rejects -> coins were lost.)
-const uint8_t KEYQ_SIZE = 128;
-uint8_t keyQ[KEYQ_SIZE];
-uint8_t keyQHead = 0, keyQTail = 0;
-
-// Free slots left in the key queue (used so the bill sender never overflows it)
-uint8_t keyQFree() {
-  return (uint8_t)((keyQTail + KEYQ_SIZE - keyQHead - 1) % KEYQ_SIZE);
-}
-
-// Queue one complete frame: [F23] key [F24]  (expanded by pumpKeys)
-void sendFrame(uint8_t key) {
-  uint8_t next = (keyQHead + 1) % KEYQ_SIZE;
-  if (next == keyQTail) return;          // queue full: drop (very unlikely)
-  keyQ[keyQHead] = key;
-  keyQHead = next;
-}
-
-void sendDigit(char d) {   // d = '0' .. '9'
-  if (d >= '0' && d <= '9') sendFrame((uint8_t)d);
-}
-
-void sendNumber(int n) {   // replaces Keyboard.print(n): one framed digit per character
-  char buf[12];
-  snprintf(buf, sizeof(buf), "%d", n);
-  for (char *c = buf; *c; c++) sendDigit(*c);
-}
-
-void sendEnter() {
-  sendFrame(KEY_RETURN);
-}
-
-// Non-blocking key sender. Call every loop(). Sends F23, key, F24 for each queued frame,
-// holding each key TAP_MS and pausing GAP_MS between keys, using millis() only.
-void pumpKeys() {
-  static uint8_t step = 0;          // 0 = F23, 1 = key, 2 = F24
-  static bool down = false;
-  static uint8_t cur = 0;
-  static unsigned long t = 0;
-  unsigned long now = millis();
-
-  if (down) {
-    if (now - t < (unsigned long)TAP_MS) return;
-    Keyboard.release(cur);
-    down = false;
-    t = now;
-    if (++step >= 3) {                       // frame finished
-      step = 0;
-      keyQTail = (keyQTail + 1) % KEYQ_SIZE;
-    }
-    return;
-  }
-
-  if (keyQHead == keyQTail) return;          // nothing to send
-  if (now - t < (unsigned long)GAP_MS) return;
-
-  uint8_t key = keyQ[keyQTail];
-  cur = (step == 0) ? KEY_F23 : (step == 1) ? key : KEY_F24;
-  Keyboard.press(cur);
-  down = true;
-  t = now;
-}
+const unsigned long BOOT_ALERT_DELAY_MS = 3000;  // wait for the PC to reopen the serial port
 
 // ---- Coin shared with ISR ----
 volatile int pulseCount = 0;
@@ -169,7 +156,7 @@ volatile unsigned long fallUs = 0;
 volatile bool pulseActive = false;
 volatile bool lockedISR = true;
 
-// Alert counter set by the ISR, consumed by loop(). Independent of DEBUG and Serial.
+// Alert counter set by the ISR, consumed by loop(). Independent of DEBUG.
 volatile uint8_t staticPending = 0;
 volatile unsigned long lastStaticQueueMs = 0;
 bool abnormalBoot = false;                 // Pico: restarted without losing power (static/ESD reset)
@@ -202,6 +189,16 @@ uint32_t activeSince = 0;
 uint32_t pulseStartMs = 0;
 uint32_t lastPulseEndMs = 0;
 
+// ---- Free space in the serial TX buffer, on any core ----
+// Uses availableForWrite() when the board's Serial has it, otherwise assumes there is room.
+// Kept inside a struct so the Arduino IDE's auto-prototype step doesn't break it.
+struct SerialRoom {
+  template <typename T>
+  static auto get(T& s, int) -> decltype(s.availableForWrite()) { return s.availableForWrite(); }
+  template <typename T>
+  static int get(T&, long) { return 64; }
+};
+
 // ---- Event log ring buffer ----
 enum EvType : uint8_t {
   EV_FALL, EV_ACCEPT, EV_REJ_SHORT, EV_REJ_LOCKED, EV_REJ_SETTLE, EV_REJ_GAP,
@@ -212,7 +209,7 @@ const uint8_t LOG_SIZE = 32;
 volatile Event logBuf[LOG_SIZE];
 volatile uint8_t logHead = 0, logTail = 0;
 
-void logEvent(uint8_t type, unsigned long widthUs) {
+void ISR_ATTR logEvent(uint8_t type, unsigned long widthUs) {
   uint8_t next = (logHead + 1) % LOG_SIZE;
   if (next == logTail) return;
   logBuf[logHead].type = type;
@@ -222,8 +219,8 @@ void logEvent(uint8_t type, unsigned long widthUs) {
 }
 
 // Called from the ISR when an anti-static condition is detected.
-// Does NOT depend on DEBUG, the log buffer, or the serial port.
-inline void queueStaticAlert() {
+// Does NOT depend on DEBUG or the log buffer.
+void ISR_ATTR queueStaticAlert() {
   unsigned long now = millis();
   if (now - lastStaticQueueMs < STATIC_COALESCE_MS) return;   // same spark, already queued
   lastStaticQueueMs = now;
@@ -231,9 +228,9 @@ inline void queueStaticAlert() {
 }
 
 void flushLog() {
-  // Always pop events so the ring buffer can never get stuck full. On Leonardo/AVR,
-  // Serial.print BLOCKS when the PC isn't reading the port, so only print when there
-  // is room (otherwise the log line is dropped). Keyboard output is NOT done here.
+  // Always pop events so the ring buffer can never get stuck full. Only print when
+  // the TX buffer has room (otherwise the log line is dropped) so debug output can
+  // never delay the credit values, alerts or the hopper.
   while (logTail != logHead) {
     Event e;
     e.type = logBuf[logTail].type;
@@ -241,7 +238,7 @@ void flushLog() {
     e.widthUs = logBuf[logTail].widthUs;
     logTail = (logTail + 1) % LOG_SIZE;
 
-    if (Serial.availableForWrite() < 48) continue;   // drop log line, keep draining
+    if (SerialRoom::get(Serial, 0) < 48) continue;   // drop log line, keep draining
 
     Serial.print(F("LOG "));
     Serial.print(e.ms);
@@ -291,7 +288,7 @@ void applyLockState() {
       Serial.println(relayOn ? F(" (relay ON)") : F(" (relay OFF)"));
     }
   } else {
-    // Original direct-wire behavior (acceptor inhibit wire straight to pin 2)
+    // Direct-wire behavior (acceptor inhibit wire straight to inhibitPin)
     bool pinHigh = INHIBIT_ACTIVE_LOW ? !locked : locked;
     if (pinHigh) {
       pinMode(inhibitPin, INPUT);
@@ -315,7 +312,7 @@ void applyLockState() {
       Serial.println(billRelayOn ? F(" (relay ON)") : F(" (relay OFF)"));
     }
   } else {
-    // Original direct-wire behavior (acceptor inhibit wire straight to pin 5)
+    // Direct-wire behavior (acceptor inhibit wire straight to billInhibitPin)
     bool billPinHigh = BILL_INHIBIT_ACTIVE_LOW ? !locked : locked;
     if (billPinHigh) {
       pinMode(billInhibitPin, INPUT);
@@ -342,7 +339,7 @@ void applyLockState() {
 }
 
 // ---- Coin ISR: fires on both edges. Pulse = LOW period; width checked on RISING. ----
-void coinISR() {
+void ISR_ATTR coinISR() {
   unsigned long nowUs = micros();
   bool level = readPin(coinPin);
   isrCalls++;
@@ -359,7 +356,7 @@ void coinISR() {
   if (!pulseActive) {
     // The pin already went LOW->HIGH before this ISR could read it, so the falling edge
     // was never seen. A real coin pulse is ms long and is never missed, so this is a
-    // static spike. The old code silently ignored it (root cause of "no keys sent").
+    // static spike.
     if (nowMs >= ignoreUntil) {          // skip the relay-click window after lock/unlock
       glitchCount++;
       queueStaticAlert();
@@ -382,7 +379,7 @@ void coinISR() {
 }
 
 // ---- Bill ISR: debounced, counts every valid pulse (even while locked) ----
-void billISR() {
+void ISR_ATTR billISR() {
   unsigned long nowUs = micros();
   if (nowUs - billLastEdgeUs < billDebounceUs) return;   // bounce / glitch
   bool level = readPin(billPin);
@@ -432,7 +429,7 @@ int evaluateBill(int pulses) {
   }
 }
 
-// ---- Pin polling for pins without a hardware interrupt (e.g. Leonardo pin 4) ----
+// ---- Pin polling for billPin if it has no hardware interrupt ----
 // Edge-detects the pin and calls the same ISR logic. Runs from a 1 kHz timer on AVR,
 // or from loop() on other boards.
 bool billPolled = false;
@@ -449,13 +446,13 @@ void pollInputs() {
 SIGNAL(TIMER0_COMPA_vect) { pollInputs(); }   // piggy-back on Arduino's Timer0 (~1 kHz)
 #endif
 
-// ---- Hopper Dispenser Functions (polled, works on Leonardo and Pico) ----
+// ---- Hopper Dispenser Functions (polled from loop, works on any board) ----
 void relayOn()  { digitalWrite(HOPPER_RELAY_PIN, RELAY_ACTIVE_LEVEL); }
 void relayOff() { digitalWrite(HOPPER_RELAY_PIN, !RELAY_ACTIVE_LEVEL); }
 
-// Don't let a Serial.print stall the loop while the hopper is running (Leonardo blocks
-// when the PC isn't reading the port). Missing a coin pulse would over-dispense.
-bool canPrint() { return Serial.availableForWrite() >= 48; }
+// Don't let a Serial.print stall the loop while the hopper is running (USB serial can
+// block when the PC isn't reading the port). Missing a coin pulse would over-dispense.
+bool canPrint() { return SerialRoom::get(Serial, 0) >= 48; }
 
 void readHopperCoin() {
   uint32_t now = millis();
@@ -530,7 +527,7 @@ void stopDispense(const __FlashStringHelper* reason) {
   dispensing = false;
 
   uint32_t t = millis();
-  while (millis() - t < 300) { readHopperCoin(); pumpKeys(); }   // catch coins still falling after relay off (keep queued keys flowing)
+  while (millis() - t < 300) readHopperCoin();   // catch coins still falling after relay off
 
   uint32_t finalCount = hopperCoinCount;
   uint32_t elapsed = millis() - startMs - 300;
@@ -578,13 +575,15 @@ void handleCommand(char *line) {
     Serial.print(F("ms/coin: ")); Serial.println(msPerCoin, 1);
     Serial.print(F("coins/sec: ")); Serial.println(1000.0 / msPerCoin, 2);
   } else if (!strcmp(line, "x") || !strcmp(line, "X")) {
-    queueStaticAlert();                       // test: keyboard path only, no pin needed
-    Serial.println(F("TEST: static alert queued"));
+    queueStaticAlert();                       // test: alert path only, no pin needed
+    Serial.println(F("LOG TEST: static alert queued"));
   } else if (!strcmp(line, "i") || !strcmp(line, "I")) {
     Serial.print(F("coin ISR calls: ")); Serial.println(isrCalls);
     Serial.print(F("fast glitches : ")); Serial.println(glitchCount);
     Serial.print(F("alerts sent   : ")); Serial.println(staticSent);
     Serial.print(F("coin pin now  : ")); Serial.println(digitalRead(coinPin) ? F("HIGH") : F("LOW"));
+    Serial.print(F("bill pin now  : ")); Serial.println(digitalRead(billPin) ? F("HIGH") : F("LOW"));
+    Serial.print(F("bill input    : ")); Serial.println(billPolled ? F("polled") : F("interrupt"));
   } else if (!strcmp(line, "d")) {
     diagMode = diagMode ? 0 : 1; relayOff();
     Serial.println(diagMode ? F("DIAG ON (relay OFF). Test by hand.") : F("DIAG OFF"));
@@ -637,7 +636,7 @@ void handleSerial() {
 
 void attachInput(int pin, void (*isr)(), bool &polled) {
   if (digitalPinToInterrupt(pin) != NOT_AN_INTERRUPT) {
-    attachInterrupt(digitalPinToInterrupt(pin), isr, CHANGE);   // CHANGE used directly: its type differs per core (int on AVR, PinStatus on Pico)
+    attachInterrupt(digitalPinToInterrupt(pin), isr, CHANGE);   // CHANGE used directly: its type differs per core
   } else {
     polled = true;
   }
@@ -652,9 +651,10 @@ void setup() {
     watchdog_hw->scratch[0] = BOOT_MAGIC;
   #endif
   Serial.begin(115200);
-  Keyboard.begin();
-  pinMode(LED_BUILTIN, OUTPUT);
-  digitalWrite(LED_BUILTIN, HIGH);
+  #ifdef LED_BUILTIN
+    pinMode(LED_BUILTIN, OUTPUT);
+    digitalWrite(LED_BUILTIN, HIGH);
+  #endif
   pinMode(coinPin, INPUT_PULLUP);
   pinMode(billPin, INPUT_PULLUP);
   pinMode(HOPPER_RELAY_PIN, OUTPUT);
@@ -662,17 +662,19 @@ void setup() {
   pinMode(HOPPER_COIN_PIN, COIN_PIN_MODE);
 
   unsigned long t0 = millis();
-  while (!Serial && millis() - t0 < 2000) delay(10);
+  while (!Serial && millis() - t0 < 2000) delay(10);   // native-USB boards: wait briefly for the PC
 
-  applyLockState();                 // boots LOCKED -> coin relay set to its "locked" state
+  applyLockState();                 // boots LOCKED -> coin and bill relays set to their "locked" state
   billLastLevel = digitalRead(billPin);
   bool coinPolled = false;
-  attachInput(coinPin, coinISR,   coinPolled);   // must be interrupt-capable (Leonardo pin 1 is)
-  if (coinPolled) Serial.println(F("WARNING: coinPin has no hardware interrupt on this board!"));
+  attachInput(coinPin, coinISR,   coinPolled);   // must be interrupt-capable
+  if (coinPolled) Serial.println(F("LOG WARNING: coinPin has no hardware interrupt on this board!"));
   attachInput(billPin, billISR,   billPolled);
   #if defined(ARDUINO_ARCH_AVR)
-    OCR0A = 0x80;
-    TIMSK0 |= _BV(OCIE0A);       // enable Timer0 compare-A interrupt for polling
+    if (billPolled) {
+      OCR0A = 0x80;
+      TIMSK0 |= _BV(OCIE0A);       // enable Timer0 compare-A interrupt for polling
+    }
   #endif
   if (DEBUG) {
     Serial.println(F("LOG ready"));
@@ -682,7 +684,6 @@ void setup() {
 
 void loop() {
   handleSerial();
-  pumpKeys();                       // non-blocking F23/F24-framed key sender
 
   #if !defined(ARDUINO_ARCH_AVR)
     pollInputs();
@@ -701,15 +702,14 @@ void loop() {
     queueStaticAlert();
   }
 
-  // ---- Anti-static alert -> "0" + Enter to the PC ----
-  // Runs every loop, no dependency on DEBUG / Serial / log buffer.
+  // ---- Anti-static alert -> "0" line to the PC ----
+  // Runs every loop, no dependency on DEBUG / log buffer.
   static unsigned long lastStaticSendMs = 0;
   if (staticPending > 0 && millis() - lastStaticSendMs >= STATIC_SEND_GAP_MS) {
     noInterrupts();
     if (staticPending > 0) staticPending--;
     interrupts();
-    sendDigit('0');
-    sendEnter();
+    Serial.println(0);
     staticSent++;
     lastStaticSendMs = millis();
   }
@@ -732,8 +732,7 @@ void loop() {
       Serial.println(value);
     }
     if (value > 0 && !locked) {
-      sendNumber(value);
-      sendEnter();
+      Serial.println(value);   // e.g. "5\r\n"
     }
   }
 
@@ -757,7 +756,7 @@ void loop() {
       Serial.println(billValue);
     }
     if (billValue == 0) {
-      Serial.print(F("WARNING: unknown bill pulse count ("));
+      Serial.print(F("LOG WARNING: unknown bill pulse count ("));
       Serial.print(billCount);
       Serial.println(F(") - check mapping/noise/wiring!"));
     } else {
@@ -767,11 +766,9 @@ void loop() {
 
   // Send bill credit in steps of 10 (e.g. 50 -> 10,10,10,10,10), one per BILL_SEND_GAP_MS
   static unsigned long lastBillSendMs = 0;
-  // keyQFree() >= 8: only queue a chunk when the key queue has room, so nothing is ever dropped
-  if (pendingBillValue > 0 && !locked && millis() - lastBillSendMs >= BILL_SEND_GAP_MS && keyQFree() >= 8) {
+  if (pendingBillValue > 0 && !locked && millis() - lastBillSendMs >= BILL_SEND_GAP_MS) {
     int chunk = (pendingBillValue < BILL_CHUNK) ? pendingBillValue : BILL_CHUNK;
-    sendNumber(chunk);
-    sendEnter();
+    Serial.println(chunk);     // e.g. "10\r\n"
     pendingBillValue -= chunk;
     lastBillSendMs = millis();
   }
