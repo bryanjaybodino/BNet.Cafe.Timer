@@ -332,6 +332,7 @@
                     <div class="form-group" style="margin-bottom: 20px;">
                         <label for="<%= DropDownList_KioskType.ClientID %>">Kiosk Type</label>
                         <asp:DropDownList ID="DropDownList_KioskType" runat="server" CssClass="form-control bnet-select">
+                            <asp:ListItem Value="NO COINSLOT" Text="NO COINSLOT"></asp:ListItem>
                             <asp:ListItem Value="WITH MONITOR" Text="WITH MONITOR"></asp:ListItem>
                             <asp:ListItem Value="WITHOUT MONITOR" Text="WITHOUT MONITOR"></asp:ListItem>
                         </asp:DropDownList>
