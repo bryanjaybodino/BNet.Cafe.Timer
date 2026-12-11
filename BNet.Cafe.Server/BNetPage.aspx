@@ -25,7 +25,7 @@
     <link href="Assets/fontawesome/font-awesome.min.css" rel="stylesheet" />
     <% Response.Write(BNet.Cafe.Server.Services.FileCssHelper.StyleSheetVersion("Assets/bundle.min.css")); %>
 </head>
-<body>
+<body oncontextmenu="return false;">
     <div id="pageLoadingOverlay" class="loading-overlay">
         <div class="loading-spinner"></div>
     </div>

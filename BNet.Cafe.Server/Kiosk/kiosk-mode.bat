@@ -12,10 +12,12 @@ set "ORIGIN="
 for /f "tokens=1,2 delims=/" %%a in ("%URL%") do set "ORIGIN=%%a//%%b"
 
 :: CHANGED: USB vendor IDs (decimal) allowed to auto-connect over Web Serial (no picker):
-::   9025  = 0x2341 Arduino        10755 = 0x2A03 Arduino.org
-::   11914 = 0x2E8A Raspberry Pi Pico
-::   6987  = 0x1B4F SparkFun       6790  = 0x1A86 CH340 clones
-set "SERIAL_JSON={\"devices\":[{\"vendor_id\":9025},{\"vendor_id\":10755},{\"vendor_id\":11914},{\"vendor_id\":6987},{\"vendor_id\":6790}],\"urls\":[\"!ORIGIN!\"]}"
+::   9025  = 0x2341 Arduino            10755 = 0x2A03 Arduino.org
+::   11914 = 0x2E8A Raspberry Pi Pico  6987  = 0x1B4F SparkFun (Pro Micro)
+::   6790  = 0x1A86 CH340/CH9102       4292  = 0x10C4 CP210x (ESP32/ESP8266)
+::   1027  = 0x0403 FTDI               12346 = 0x303A Espressif native USB
+::   1659  = 0x067B Prolific PL2303
+set "SERIAL_JSON={\"devices\":[{\"vendor_id\":9025},{\"vendor_id\":10755},{\"vendor_id\":11914},{\"vendor_id\":6987},{\"vendor_id\":6790},{\"vendor_id\":4292},{\"vendor_id\":1027},{\"vendor_id\":12346},{\"vendor_id\":1659}],\"urls\":[\"!ORIGIN!\"]}"
 
 :: CHANGED: the elevated policy run goes straight to APPLY_POLICY
 :: (so it does not re-check / re-create the scheduled task).
@@ -77,6 +79,16 @@ reg query "HKLM\SOFTWARE\Policies\Microsoft\Edge\SerialAllowUsbDevicesForUrls" /
 reg query "HKLM\SOFTWARE\Policies\Google\Chrome\SerialAllowUsbDevicesForUrls" /v 1 2>nul | find "10755" >nul || set "NEED_REG=1"
 :: CHANGED: SparkFun/CH340 added later - upgrade PCs that do not have them yet.
 reg query "HKLM\SOFTWARE\Policies\Microsoft\Edge\SerialAllowUsbDevicesForUrls" /v 1 2>nul | find "6790" >nul || set "NEED_REG=1"
+:: CHANGED: CP210x (4292), FTDI (1027), Espressif native USB (12346), Prolific (1659).
+:: ":NNNN}" only matches a vendor_id entry (each ends with "}"), never a port number.
+reg query "HKLM\SOFTWARE\Policies\Microsoft\Edge\SerialAllowUsbDevicesForUrls" /v 1 2>nul | find ":4292}" >nul || set "NEED_REG=1"
+reg query "HKLM\SOFTWARE\Policies\Microsoft\Edge\SerialAllowUsbDevicesForUrls" /v 1 2>nul | find ":1027}" >nul || set "NEED_REG=1"
+reg query "HKLM\SOFTWARE\Policies\Microsoft\Edge\SerialAllowUsbDevicesForUrls" /v 1 2>nul | find ":12346}" >nul || set "NEED_REG=1"
+reg query "HKLM\SOFTWARE\Policies\Microsoft\Edge\SerialAllowUsbDevicesForUrls" /v 1 2>nul | find ":1659}" >nul || set "NEED_REG=1"
+reg query "HKLM\SOFTWARE\Policies\Google\Chrome\SerialAllowUsbDevicesForUrls" /v 1 2>nul | find ":4292}" >nul || set "NEED_REG=1"
+reg query "HKLM\SOFTWARE\Policies\Google\Chrome\SerialAllowUsbDevicesForUrls" /v 1 2>nul | find ":1027}" >nul || set "NEED_REG=1"
+reg query "HKLM\SOFTWARE\Policies\Google\Chrome\SerialAllowUsbDevicesForUrls" /v 1 2>nul | find ":12346}" >nul || set "NEED_REG=1"
+reg query "HKLM\SOFTWARE\Policies\Google\Chrome\SerialAllowUsbDevicesForUrls" /v 1 2>nul | find ":1659}" >nul || set "NEED_REG=1"
 :: CHANGED: re-apply if the URL/port changed.
 reg query "HKLM\SOFTWARE\Policies\Microsoft\Edge\SerialAllowUsbDevicesForUrls" /v 1 2>nul | find "!ORIGIN!" >nul || set "NEED_REG=1"
 

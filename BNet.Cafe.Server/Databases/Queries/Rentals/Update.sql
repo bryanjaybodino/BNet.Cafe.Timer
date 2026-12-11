@@ -5,5 +5,6 @@ SET
 	`DBCreatedById` = '{DBCreatedById}',
 	`DBDuration` = '{DBDuration}',
 	`DBFreeTime` = '{DBFreeTime}',
-	`DBAmount` = '{DBAmount}'
+	`DBAmount` = '{DBAmount}',
+	`DBId` = '{DBId}'
 WHERE `DBId` = '{DBId}'

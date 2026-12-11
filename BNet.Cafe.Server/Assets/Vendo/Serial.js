@@ -3,10 +3,19 @@ let serialWriter = null;
 let serialQueue = Promise.resolve();
 let serialReader = null;
 
+// CHANGED: baud rate used when a board has no baudRate of its own below.
+const DEFAULT_BAUD_RATE = 9600;
+
 // Common USB Vendor IDs (hex) for auto-matching boards via port.getInfo()
+// CHANGED: baudRate per board - must match Serial.begin(...) in that board's sketch.
 const BOARD_VENDOR_MATCHERS = [
-    { name: 'Pico', vendorIds: [0x2E8A] },
-    { name: 'Arduino', vendorIds: [0x2341, 0x2A03, 0x1B4F, 0x1A86] }
+    { name: 'Pico', vendorIds: [0x2E8A], baudRate: 9600 },
+    { name: 'Arduino', vendorIds: [0x2341, 0x2A03, 0x1B4F, 0x1A86], baudRate: 9600 },
+    // CHANGED: ESP32/ESP8266 (CP210x 0x10C4, native USB 0x303A), FTDI (0x0403), Prolific PL2303 (0x067B).
+    // Must match the vendor IDs in SERIAL_JSON of kiosk-mode.bat.
+    { name: 'ESP32', vendorIds: [0x10C4, 0x303A], baudRate: 115200 },
+    { name: 'FTDI', vendorIds: [0x0403], baudRate: 9600 },
+    { name: 'Prolific', vendorIds: [0x067B], baudRate: 9600 }
 ];
 
 function getBoardName(port) {
@@ -41,6 +50,14 @@ function getBoardPortFilters() {
         }
     }
     return filters;
+}
+
+// CHANGED: new helper - baud rate for the connected board (falls back to DEFAULT_BAUD_RATE).
+function getBoardBaudRate(port) {
+    if (!port || typeof port.getInfo !== 'function') return DEFAULT_BAUD_RATE;
+    const { usbVendorId } = port.getInfo();
+    const entry = BOARD_VENDOR_MATCHERS.find(e => usbVendorId && e.vendorIds.includes(usbVendorId));
+    return (entry && entry.baudRate) || DEFAULT_BAUD_RATE;
 }
 
 function findMatchingSerialPort(ports) {
@@ -138,7 +155,7 @@ async function openSerial(allowPrompt) {
 
     try {
         if (!serialPort.writable) {
-            await serialPort.open({ baudRate: 9600 });
+            await serialPort.open({ baudRate: getBoardBaudRate(serialPort) }); // CHANGED: per-board baud rate
         }
         serialWriter = serialPort.writable.getWriter();
         readSerialLoop(serialPort);
