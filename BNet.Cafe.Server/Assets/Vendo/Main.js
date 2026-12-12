@@ -236,13 +236,13 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-//window.addEventListener('blur', () => {
-//    if (hasActiveInsertSession()) return;
-//    forceLockSystem(sendSerialCommand);
-//});
-//document.addEventListener('visibilitychange', () => {
-//    if (document.hidden) {
-//        if (hasActiveInsertSession()) return;
-//        forceLockSystem(sendSerialCommand);
-//    }
-//});
+window.addEventListener('blur', () => {
+    if (hasActiveInsertSession()) return;
+    forceLockSystem(sendSerialCommand);
+});
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        if (hasActiveInsertSession()) return;
+        forceLockSystem(sendSerialCommand);
+    }
+});
