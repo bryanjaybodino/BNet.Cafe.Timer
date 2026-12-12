@@ -199,6 +199,7 @@ function updateRunningTimers() {
 syncServerTime();
 setInterval(updateRunningTimers, 1000);
 
+// 1. Wait until the window load completes completely
 function buildSseUrl() {
     const { protocol, hostname, host } = window.location;
     const isLocalOrIp = hostname === 'localhost'
@@ -211,29 +212,27 @@ window.addEventListener('load', function () {
     const endpoint = buildSseUrl();
     let evtSource = null;
 
-    const connectionTimeout = setTimeout(function () {
-        if (evtSource && evtSource.readyState === EventSource.CONNECTING) {
-            console.warn('SSE connection timed out. Closing source to prevent page lag.');
-            evtSource.close();
-        }
-    }, 5000);
 
     try {
         evtSource = new EventSource(endpoint);
 
         evtSource.onopen = function () {
+            // Clear connection timeout once successfully connected
             clearTimeout(connectionTimeout);
         };
 
-        evtSource.onmessage = function (event) {
-            const LinkButton_Refresh = document.querySelector('[id$="LinkButton_Refresh"]');
-            if (LinkButton_Refresh) {
-                LinkButton_Refresh.click();
-            }
-        };
+        ['trigger', 'client-connected', 'client-disconnected'].forEach(function (eventName) {
+            evtSource.addEventListener(eventName, function () {
+                const linkButtonRefresh = document.querySelector('[id$="LinkButton_Refresh"]');
+                if (linkButtonRefresh) {
+                    linkButtonRefresh.click();
+                }
+            });
+        });
 
         evtSource.onerror = function (err) {
             clearTimeout(connectionTimeout);
+            // Close immediately on error to stop infinite reconnection attempts
             console.error('SSE Error/Down. Aborting connection:', err);
             evtSource.close();
         };
@@ -242,7 +241,6 @@ window.addEventListener('load', function () {
         console.error('Failed to initialize SSE:', e);
     }
 });
-
 // ==========================================
 // SEATMAP INITIALIZATION & LIFECYCLE
 // ==========================================

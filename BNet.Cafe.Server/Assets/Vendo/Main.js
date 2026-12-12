@@ -69,6 +69,12 @@ function buildSseUrl() {
     return protocol + '//' + (isLocalOrIp ? hostname + ':2050' : host) + '/sse';
 }
 
+function handleSseRefresh() {
+    fetchClientData();
+    const LinkButton_Refresh = document.querySelector('[id$="LinkButton_Refresh"]');
+    if (LinkButton_Refresh) LinkButton_Refresh.click();
+}
+
 // ---------------------------------------------------------------------------
 // Keyboard focus helper
 // A page can only receive key presses when its OS window is the foreground
@@ -104,14 +110,28 @@ window.addEventListener('focus', grabKeyboardFocus);
 window.addEventListener('load', function () {
     ensureKeyboardFocus();
     const endpoint = buildSseUrl();
+    let evtSource = null;
+
     try {
-        const evtSource = new EventSource(endpoint);
-        evtSource.onmessage = function () {
-            fetchClientData();
-            const LinkButton_Refresh = document.querySelector('[id$="LinkButton_Refresh"]');
-            if (LinkButton_Refresh) LinkButton_Refresh.click();
+        evtSource = new EventSource(endpoint);
+
+        evtSource.onopen = function () {
+            clearTimeout(connectionTimeout);
+        };
+
+        ['trigger', 'client-connected', 'client-disconnected'].forEach(function (eventName) {
+            evtSource.addEventListener(eventName, function () {
+                handleSseRefresh();
+            });
+        });
+
+        evtSource.onerror = function (err) {
+            clearTimeout(connectionTimeout);
+            console.error('SSE Error/Down. Aborting connection:', err);
+            evtSource.close();
         };
     } catch (e) {
+        clearTimeout(connectionTimeout);
         console.error('Failed to initialize SSE:', e);
     }
     resetIdleTimer(isModalOpen, changerDispensing, updateCarouselPosition);

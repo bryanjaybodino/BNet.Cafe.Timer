@@ -99,13 +99,6 @@
         const endpoint = buildSseUrl();
         let evtSource = null;
 
-        // 3. Set a connection timeout (5 seconds after initiating connection)
-        const connectionTimeout = setTimeout(function () {
-            if (evtSource && evtSource.readyState === EventSource.CONNECTING) {
-                console.warn('SSE connection timed out. Closing source to prevent page lag.');
-                evtSource.close();
-            }
-        }, 5000);
 
         try {
             evtSource = new EventSource(endpoint);
@@ -115,12 +108,14 @@
                 clearTimeout(connectionTimeout);
             };
 
-            evtSource.onmessage = function (event) {
-                const LinkButton_Refresh = document.querySelector('[id$="LinkButton_Refresh"]');
-                if (LinkButton_Refresh) {
-                    LinkButton_Refresh.click();
-                }
-            };
+            ['trigger', 'client-connected', 'client-disconnected'].forEach(function (eventName) {
+                evtSource.addEventListener(eventName, function () {
+                    const linkButtonRefresh = document.querySelector('[id$="LinkButton_Refresh"]');
+                    if (linkButtonRefresh) {
+                        linkButtonRefresh.click();
+                    }
+                });
+            });
 
             evtSource.onerror = function (err) {
                 clearTimeout(connectionTimeout);
