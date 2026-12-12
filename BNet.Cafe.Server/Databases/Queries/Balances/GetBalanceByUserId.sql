@@ -26,6 +26,7 @@
 FROM balances b
 LEFT JOIN users u ON b.DBUserId = u.DBId
 WHERE 1=1
+  AND b.DBUserId NOT IN ('ADMIN')
   AND b.DBIsDeleted = 'FALSE'
   AND b.DBUserId = '{DBUserId}'
 GROUP BY b.DBUserId, u.DBEmail, u.DBRole

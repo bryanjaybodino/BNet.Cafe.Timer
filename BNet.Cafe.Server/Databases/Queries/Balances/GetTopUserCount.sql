@@ -7,6 +7,7 @@
     FROM balances
     WHERE DBIsDeleted = 'FALSE'
       AND DBDescription = 'TOP-UP LOAD CREDIT'
+      AND DBUserId NOT IN ('ADMIN')
       AND DBUserId REGEXP '^[0-9]+$'
       AND DBAmount > 0
       AND DBDateCreated BETWEEN '{DBDateStart}' AND '{DBDateEnd}'
@@ -20,6 +21,7 @@ ren AS (
         SUM(DBAmount) AS TotalAmount
     FROM rentals
     WHERE DBIsDeleted = 'FALSE'
+      AND DBUserId NOT IN ('ADMIN')
       AND DBUserId REGEXP '^[0-9]+$'
       AND DBAmount > 0
       AND DBDateCreated BETWEEN '{DBDateStart}' AND '{DBDateEnd}'

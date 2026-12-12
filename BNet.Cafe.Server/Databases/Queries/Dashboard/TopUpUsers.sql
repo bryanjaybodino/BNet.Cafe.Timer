@@ -8,6 +8,7 @@
     WHERE DBIsDeleted = '{DBIsDeleted}'
       AND DBIsCollected = '{DBIsCollected}'
       AND DBDescription = 'TOP-UP LOAD CREDIT'
+      AND DBUserId NOT IN ('ADMIN')
       AND DBUserId REGEXP '^[0-9]+$'
       AND DBAmount > 0
       AND (DBDateCreated BETWEEN '{DBDateStart}' AND '{DBDateEnd}' OR '{DBDateStart}' = '')
@@ -22,6 +23,7 @@ ren AS (
     FROM rentals
     WHERE DBIsDeleted = '{DBIsDeleted}'
       AND DBIsCollected = '{DBIsCollected}'
+      AND DBUserId NOT IN ('ADMIN')
       AND DBUserId REGEXP '^[0-9]+$'
       AND DBAmount > 0
       AND (DBDateCreated BETWEEN '{DBDateStart}' AND '{DBDateEnd}' OR '{DBDateStart}' = '')

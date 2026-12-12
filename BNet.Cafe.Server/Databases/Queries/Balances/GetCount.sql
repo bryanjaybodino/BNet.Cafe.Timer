@@ -26,6 +26,7 @@
 FROM balances b
 LEFT JOIN users u ON b.DBUserId = u.DBId
 WHERE 1 = 1 
+  AND b.DBUserId NOT IN ('ADMIN')
   AND b.DBIsDeleted = '{DBIsDeleted}'
   AND b.DBIsCollected = '{DBIsCollected}'
   AND b.DBUserId = '{DBUserId}'

@@ -4,6 +4,7 @@
 FROM rentals r
 LEFT JOIN computers c ON r.DBComputerId = c.DBId
 WHERE 1 = 1
+  AND r.DBUserId NOT IN ('ADMIN')
   AND r.DBIsDeleted = '{DBIsDeleted}'
   AND r.DBIsCollected = '{DBIsCollected}'
   AND r.DBDateCreated BETWEEN '{DBDateStart}' AND '{DBDateEnd}'
