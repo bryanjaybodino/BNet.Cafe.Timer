@@ -111,8 +111,8 @@ c60e8ca19054fe7fb3234d369bfd4fc2a188ed51	Assets/Shop/Style.css
 11d39ce9679df4638b01cd2ba733da2c76144bbf	Assets/Vendo/Carousel.js
 40edcbff958e3d2490a0ff40013bb826f1bd577b	Assets/Vendo/Clients.js
 7a5842dfde81f033dae5d4056c773e15907869ae	Assets/Vendo/Idle.js
-49da45eb2a18e0780af1b9906a9778e34463e649	Assets/Vendo/Main - copy & paste.js
-bde1f43429b091bbbc917b00ee463aca1e8bb501	Assets/Vendo/Main.js
+6834cc33a0abad26a92918994703d6a1fecc8483	Assets/Vendo/Main - copy & paste.js
+89d18122a763c26bab207835f9cce25f7f783c39	Assets/Vendo/Main.js
 7237962cdbe1eef8fb1f5710debeb068aec5f07f	Assets/Vendo/Modals.js
 6933a5e88f124fb16babcfc7b7ddd30e64909529	Assets/Vendo/Serial.js
 ceea7ff734c44d348b7786e4a8f0d442df5ba478	Assets/Vendo/Style.css
@@ -361,8 +361,8 @@ d7c3c7b9ef705a56b62e998686f58bbb49978bf4	Website/assets/wiring-raspberry-pi-pico
 4ff46a19aea882da5b6107cc5a2eb948e029b54d	Website/index.html
 039acba0f41cd26dc44c378d8b1de62112b5dd12	XamppGuide.aspx
 1663ce648f0e7c37fe681795de1fa6865d618bb1	auto-set-ip.bat
-12dbcf55e8ed8063ddd1a2aa91a6db12746bd876	bin/BNet.Cafe.Server.dll
-5bcc754321208ea564389f20d299e61400124d68	bin/BNet.Cafe.Server.pdb
+52e27772b1549dfe75e446c0028475e8f9e4dbed	bin/BNet.Cafe.Server.dll
+36860292bbce110f97cbed37653b5c442492d7fc	bin/BNet.Cafe.Server.pdb
 29e274a4ba3f5bee93dde655ffb90074e9cc188b	bin/BNet.Cafe.Websocket.exe
 bf6b486e28a75019c389f4be7ffd98d311640896	bin/BNet.Cafe.Websocket.exe.config
 3aa8631196db4b60c760208a7c5d10d4b097b405	bin/BNet.Cafe.Websocket.pdb
