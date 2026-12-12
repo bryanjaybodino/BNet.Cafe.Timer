@@ -2,6 +2,7 @@
 SET 
     DBTimeZone = '{DBTimeZone}',
     DBAccountCreationAllowed = '{DBAccountCreationAllowed}',
+    DBAdminAutoLogout = '{DBAdminAutoLogout}',
     DBAutoShutDownInterval = '{DBAutoShutDownInterval}',
     DBMinimumLoginTime = '{DBMinimumLoginTime}',
     DBMinimumTransferTime = '{DBMinimumTransferTime}',

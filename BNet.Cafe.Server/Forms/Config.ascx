@@ -81,6 +81,19 @@
                     </div>
 
                     <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="<%= CheckBox_AdminAutoLogout.ClientID %>" class="toggle-label">
+                            <div class="toggle-text">
+                                <span class="toggle-title">Admin Auto Logout</span>
+                                <span class="toggle-desc">Automatically log out admin sessions when idle or inactive.</span>
+                            </div>
+                            <label class="switch">
+                                <asp:CheckBox ID="CheckBox_AdminAutoLogout" runat="server" />
+                                <span class="slider round"></span>
+                            </label>
+                        </label>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 20px;">
                         <label for="<%= DropDownList_TimeZone.ClientID %>">Server/Client Time Zone <span class="required">*</span></label>
                         <asp:DropDownList ID="DropDownList_TimeZone" runat="server" CssClass="form-control bnet-select" />
                     </div>

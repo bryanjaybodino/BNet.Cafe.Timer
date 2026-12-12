@@ -1,6 +1,7 @@
 ﻿INSERT INTO client_config (
     DBTimeZone,
     DBAccountCreationAllowed,
+    DBAdminAutoLogout,
     DBAutoShutDownInterval,
     DBMinimumLoginTime,
     DBMinimumTransferTime,
@@ -36,6 +37,7 @@
 VALUES (
     '{DBTimeZone}',
     '{DBAccountCreationAllowed}',
+    '{DBAdminAutoLogout}',
     '{DBAutoShutDownInterval}',
     '{DBMinimumLoginTime}',
     '{DBMinimumTransferTime}',
