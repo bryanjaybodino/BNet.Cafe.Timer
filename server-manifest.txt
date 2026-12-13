@@ -61,7 +61,7 @@ f865416affed632171885e72e041667f8c468a43	Assets/Login/Script.js
 bec050b79072d95dc6b31455ee9a6634b870a804	Assets/Login/Style.css
 d56366f74c372ca9e0799462fa052b266399bf1a	Assets/Pages/AutoCreditSettings.js
 fd4a9191a29dbd2409a301575121242805b3fcd0	Assets/Pages/ComputerManage.js
-6b861ff3e3c3fcd19c3fca7a0a005d0e2a0ba2d2	Assets/Pages/Computers.js
+81ac0453060ff5a69cc1917813dc8a1838e79ea0	Assets/Pages/Computers.js
 ea95f8bb560d8df1d36f1a966f3748371908f39a	Assets/Pages/Config.css
 a4442ff11baeec895e3dc3d81b1a353e24259470	Assets/Pages/Config.js
 7d839974d65e06fe36525419de5920f0ebe48658	Assets/Pages/Dashboard.css
@@ -88,7 +88,7 @@ abcbc20a941f4669dee4d3cbc968ad1c9533d502	Assets/Pages/RentalManage.css
 e01ab74262a97ba7262ff4f95eb9004072317825	Assets/Pages/RentalManage.js
 113df5a2b263ad0261c5e5f61523e28550dda84f	Assets/Pages/Script.js
 e7def31df0140baf75d7c3c13bfc352e8ba01199	Assets/Pages/SeatMap.css
-f17d7d3737680b609563fdf32e2961de88a1c6dd	Assets/Pages/SeatMap.js
+14d2dfc7b02cfb1acc501a5e98480927676c95ea	Assets/Pages/SeatMap.js
 73601f83f3622859092db566ad57ea222c2b193c	Assets/Pages/SpinWheel.css
 68f9a881df1f59d2ed93064eb4a8c0e5069dba90	Assets/Pages/SpinWheel.js
 eed45846e20873c995f4bbd909706e34cdf2afe8	Assets/Pages/StockIn.css
@@ -109,15 +109,15 @@ ebf4b023fda28b7299ecb0c58cc98834ec9bbafd	Assets/Portal/Script.js
 d614f3cbd2c23e543dc3281d87c4aaf16318cb61	Assets/Shop/Script.js
 c60e8ca19054fe7fb3234d369bfd4fc2a188ed51	Assets/Shop/Style.css
 11d39ce9679df4638b01cd2ba733da2c76144bbf	Assets/Vendo/Carousel.js
-40edcbff958e3d2490a0ff40013bb826f1bd577b	Assets/Vendo/Clients.js
+0f4188859f07f07f0aa447aefa3c39fe0e1fd920	Assets/Vendo/Clients.js
 7a5842dfde81f033dae5d4056c773e15907869ae	Assets/Vendo/Idle.js
-6834cc33a0abad26a92918994703d6a1fecc8483	Assets/Vendo/Main - copy & paste.js
-89d18122a763c26bab207835f9cce25f7f783c39	Assets/Vendo/Main.js
+08aa8fc098392fdf9995fd8c6a0736f019d9e48f	Assets/Vendo/Main - copy & paste.js
+c445ff1434d3cfb09b6bab3a660053734e246779	Assets/Vendo/Main.js
 7237962cdbe1eef8fb1f5710debeb068aec5f07f	Assets/Vendo/Modals.js
-6933a5e88f124fb16babcfc7b7ddd30e64909529	Assets/Vendo/Serial.js
+c904c31bc97b71ad13cad09f1fa566b3e5060ed4	Assets/Vendo/Serial.js
 ceea7ff734c44d348b7786e4a8f0d442df5ba478	Assets/Vendo/Style.css
 733a3ded9e85bfe821f728a21f723974ba6610f2	Assets/Vendo/TabGuard.js
-8efd2040e3615ef13c7ec66110256bdee3f78e62	Assets/Vendo/Utils.js
+c1ea3b46680d743f86453f65f5d7b574785c6347	Assets/Vendo/Utils.js
 7a4d96f20d4148d7120156eece51f9eb1b0db0e9	Assets/Vendo/Wallpapers.js
 b1c6f644c3d79cb01fbef0329446994e10d9ac75	Assets/WebPush/Script.js
 cb73628d3babcd10230eb33ea606b6d24a60cb0c	Assets/WebPush/service-worker.js
@@ -361,8 +361,8 @@ d7c3c7b9ef705a56b62e998686f58bbb49978bf4	Website/assets/wiring-raspberry-pi-pico
 4ff46a19aea882da5b6107cc5a2eb948e029b54d	Website/index.html
 039acba0f41cd26dc44c378d8b1de62112b5dd12	XamppGuide.aspx
 1663ce648f0e7c37fe681795de1fa6865d618bb1	auto-set-ip.bat
-19f3b57b83f2a935aa88f8bffb1df4fda419fb99	bin/BNet.Cafe.Server.dll
-6f423d89563a11d71f47c9bddaebcced387e50b7	bin/BNet.Cafe.Server.pdb
+851963f40791b645aaa1f032efd079885118819f	bin/BNet.Cafe.Server.dll
+e71ebad5ad40cbabc3dc63a75f737dd0c626de78	bin/BNet.Cafe.Server.pdb
 29e274a4ba3f5bee93dde655ffb90074e9cc188b	bin/BNet.Cafe.Websocket.exe
 bf6b486e28a75019c389f4be7ffd98d311640896	bin/BNet.Cafe.Websocket.exe.config
 3aa8631196db4b60c760208a7c5d10d4b097b405	bin/BNet.Cafe.Websocket.pdb
