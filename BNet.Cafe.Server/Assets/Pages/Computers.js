@@ -105,7 +105,9 @@
 
             evtSource.onopen = function () {
                 // Clear connection timeout once successfully connected
-                clearTimeout(connectionTimeout);
+                if (typeof connectionTimeout !== 'undefined' && connectionTimeout) {
+                    clearTimeout(connectionTimeout);
+                }
             };
 
             ['trigger', 'client-connected', 'client-disconnected'].forEach(function (eventName) {
@@ -118,13 +120,17 @@
             });
 
             evtSource.onerror = function (err) {
-                clearTimeout(connectionTimeout);
+                if (typeof connectionTimeout !== 'undefined' && connectionTimeout) {
+                    clearTimeout(connectionTimeout);
+                }
                 // Close immediately on error to stop infinite reconnection attempts
                 console.error('SSE Error/Down. Aborting connection:', err);
                 evtSource.close();
             };
         } catch (e) {
-            clearTimeout(connectionTimeout);
+            if (typeof connectionTimeout !== 'undefined' && connectionTimeout) {
+                clearTimeout(connectionTimeout);
+            }
             console.error('Failed to initialize SSE:', e);
         }
     });

@@ -116,7 +116,9 @@ window.addEventListener('load', function () {
         evtSource = new EventSource(endpoint);
 
         evtSource.onopen = function () {
-            clearTimeout(connectionTimeout);
+            if (typeof connectionTimeout !== 'undefined' && connectionTimeout) {
+                clearTimeout(connectionTimeout);
+            }
         };
 
         ['trigger', 'client-connected', 'client-disconnected'].forEach(function (eventName) {
@@ -126,12 +128,16 @@ window.addEventListener('load', function () {
         });
 
         evtSource.onerror = function (err) {
-            clearTimeout(connectionTimeout);
+            if (typeof connectionTimeout !== 'undefined' && connectionTimeout) {
+                clearTimeout(connectionTimeout);
+            }
             console.error('SSE Error/Down. Aborting connection:', err);
             evtSource.close();
         };
     } catch (e) {
-        clearTimeout(connectionTimeout);
+        if (typeof connectionTimeout !== 'undefined' && connectionTimeout) {
+            clearTimeout(connectionTimeout);
+        }
         console.error('Failed to initialize SSE:', e);
     }
     resetIdleTimer(isModalOpen, changerDispensing, updateCarouselPosition);

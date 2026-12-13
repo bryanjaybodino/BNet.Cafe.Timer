@@ -233,14 +233,19 @@ async function fetchServerTime() {
 async function syncServerTime() {
     try {
         const serverNow = await fetchServerTime();
-        serverTimeOffset = serverNow - (performance.timeOrigin + performance.now());
+        const localPerfNow = performance.timeOrigin + performance.now();
+        serverTimeOffset = serverNow - localPerfNow;
     } catch (err) {
         console.warn('Failed to sync server time:', err);
     }
 }
 
 function getServerNow() {
-    return performance.timeOrigin + performance.now() + (serverTimeOffset || 0);
+    const localPerfNow = performance.timeOrigin + performance.now();
+    if (serverTimeOffset === null || isNaN(serverTimeOffset)) {
+        return Date.now();
+    }
+    return localPerfNow + serverTimeOffset;
 }
 
 function getRemainingSeconds(client) {

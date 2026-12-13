@@ -221,6 +221,7 @@ async function releaseSerialPort() {
 }
 
 function sendSerialCommand(command) {
+    console.log('sendSerialCommand:', command);
     if (window.BNetTabGuard && window.BNetTabGuard.isBlocked()) return;
     serialTask(async () => {
         if (window.BNetTabGuard && window.BNetTabGuard.isBlocked()) return;
@@ -233,6 +234,12 @@ function sendSerialCommand(command) {
 const LOCK_WHILE_MODAL_OPEN = false;
 const CHANGER_IGNORES_PC_LOCK = true;
 
+function isOpenTimeClient(client) {
+    if (!client) return false;
+    const endStr = client.TimeEnd ?? client.timeEnd ?? '';
+    return !endStr || String(endStr).includes('9999') || String(endStr).trim() === '';
+}
+
 function shouldLock(filteredClientData, selectedIndex, clientData, changerDispensing, isModalOpen) {
     if (isPressAnyKeyVisible()) return true;
     if (changerDispensing) return true;
@@ -243,7 +250,11 @@ function shouldLock(filteredClientData, selectedIndex, clientData, changerDispen
         if (!selectedClient) return true;
         if (selectedClient.isCoinChanger && CHANGER_IGNORES_PC_LOCK) return false;
         const status = getClientStatus(selectedClient);
+
         if (status === "Offline" || status === "Administrator" || status === "Paused") {
+            return true;
+        }
+        if (status === "Occupied" && isOpenTimeClient(selectedClient)) {
             return true;
         }
         return false;
