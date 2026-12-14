@@ -81,9 +81,9 @@ c5314578be591062830214730d154ef4da85c0fb	Assets/Pages/Performance.js
 ab91d00cccfeec4d9a0600fa57ab1474885a3ce3	Assets/Pages/PointsSettings.js
 6138face52d7003a663659c6ded7229a6f4cadfe	Assets/Pages/PricingSettings.css
 72667e4d91fb5b995031be2941ac8c5175ef8584	Assets/Pages/PricingSettings.js
-3368e374e8d7b4933819b63a0ee5ff529b26fe5b	Assets/Pages/Remote.css
-5c7c51f348ed6e5c93b5491dfede9aea3abea5b7	Assets/Pages/Remote.js
-a71aecbacd0e9192b5bf09295bbb8619e2c79152	Assets/Pages/RemoteMessaging.js
+522b3e459a7c70c224e04fdb0936c6489b8daf32	Assets/Pages/Remote.css
+62c16ef4559972bf989681f29911870d02493c3c	Assets/Pages/Remote.js
+3f0f47c7a96ec9385d7163d8df01060e4b833ce2	Assets/Pages/RemoteMessaging.js
 abcbc20a941f4669dee4d3cbc968ad1c9533d502	Assets/Pages/RentalManage.css
 e01ab74262a97ba7262ff4f95eb9004072317825	Assets/Pages/RentalManage.js
 113df5a2b263ad0261c5e5f61523e28550dda84f	Assets/Pages/Script.js
@@ -106,7 +106,7 @@ ebf4b023fda28b7299ecb0c58cc98834ec9bbafd	Assets/Portal/Script.js
 7e4ed21775ffd763fe34e874ca7cc86a55eba492	Assets/Portal/Style.css
 0dd5a0fa3a0317d5ecc4e5d24798650caceafa55	Assets/ResetPassword/Script.js
 05040ff052bbca19b0988c4a9dc88bec34a2d91e	Assets/ResetPassword/Style.css
-d614f3cbd2c23e543dc3281d87c4aaf16318cb61	Assets/Shop/Script.js
+e7184ae4c37de6977376b7cf095f1e010d354dc0	Assets/Shop/Script.js
 c60e8ca19054fe7fb3234d369bfd4fc2a188ed51	Assets/Shop/Style.css
 11d39ce9679df4638b01cd2ba733da2c76144bbf	Assets/Vendo/Carousel.js
 0f4188859f07f07f0aa447aefa3c39fe0e1fd920	Assets/Vendo/Clients.js
@@ -297,7 +297,7 @@ ae7e2793b0897258c96743bffa01b12309fe82f6	Forms/Modals/UserDelete.ascx
 ca8e90d064ca93ef86d30cc6a486c96975f9d0af	Forms/Points.ascx
 c69f3e245c2f51a99e0c128f4ac2467dc39144e4	Forms/PointsSettings.ascx
 4f5d57623ad1502d9bedaec71b41c88d78d56c7a	Forms/PricingSettings.ascx
-7a91fcea5a843e226e1f7641be2b9d2062af2031	Forms/Remote.ascx
+9ce2c2938361ad888ef564736ac4e3df5170218e	Forms/Remote.ascx
 372674550825b2f7d7419b3f26297b880a830a52	Forms/RentalManage.ascx
 37bb2d8352a7582296dc26d67f4cfe3e05fc43d9	Forms/Rentals.ascx
 88b8e3dd0575e313ca18fb0b26486ff9076436e9	Forms/Sales.ascx
@@ -361,11 +361,11 @@ d7c3c7b9ef705a56b62e998686f58bbb49978bf4	Website/assets/wiring-raspberry-pi-pico
 4ff46a19aea882da5b6107cc5a2eb948e029b54d	Website/index.html
 039acba0f41cd26dc44c378d8b1de62112b5dd12	XamppGuide.aspx
 1663ce648f0e7c37fe681795de1fa6865d618bb1	auto-set-ip.bat
-851963f40791b645aaa1f032efd079885118819f	bin/BNet.Cafe.Server.dll
-e71ebad5ad40cbabc3dc63a75f737dd0c626de78	bin/BNet.Cafe.Server.pdb
-29e274a4ba3f5bee93dde655ffb90074e9cc188b	bin/BNet.Cafe.Websocket.exe
+a95fdf39fbaf7419c38818c24b9a0f97dd55f2b0	bin/BNet.Cafe.Server.dll
+fecd479a4ca15f9aba82a19693d4e1e82983e50e	bin/BNet.Cafe.Server.pdb
+026f7a65f61b5eb34d84a2b4563247b95f615c39	bin/BNet.Cafe.Websocket.exe
 bf6b486e28a75019c389f4be7ffd98d311640896	bin/BNet.Cafe.Websocket.exe.config
-3aa8631196db4b60c760208a7c5d10d4b097b405	bin/BNet.Cafe.Websocket.pdb
+5833f28fc8a83383fdaf48b2ced52c71cee5fce4	bin/BNet.Cafe.Websocket.pdb
 0fd4bf6141810a8c3dd2fc76e2be94fdd572e82e	bin/BNet.FTPServer.dll
 0a8cf64239cca7dc6d1e400b259f507fb9aef6db	bin/BouncyCastle.Crypto.dll
 568affa207aa5ca0c60a379ac508912699ce4908	bin/Microsoft.Bcl.AsyncInterfaces.dll
