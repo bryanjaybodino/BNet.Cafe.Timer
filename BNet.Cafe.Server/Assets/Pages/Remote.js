@@ -13,6 +13,9 @@ let lastListJson = '';            // skip re-processing when the client list did
 let sortDir = 'asc';              // 'asc' | 'desc' - PCs are sorted by name (natural order: PC2 before PC10)
 let filterText = '';              // search box text (lower-case)
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
+let sseSource = null;
+let sseReconnectTimer = null;
+let refreshClientsTimer = null;
 
 // WebSocket URL builder: localhost / IP address -> port 2050, domain -> same host as the page.
 // Uses wss:// automatically when the page is served over HTTPS.
@@ -23,6 +26,68 @@ function buildWsUrl(path) {
         || /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname)   // IPv4, e.g. 192.168.1.10
         || hostname.startsWith('[');                    // IPv6, e.g. [::1]
     return proto + (isLocalOrIp ? hostname + ':2050' : host) + path;
+}
+
+function buildSseUrl() {
+    const { protocol, hostname, host } = window.location;
+    const isLocalOrIp = hostname === 'localhost'
+        || /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname)
+        || hostname.startsWith('[');
+    return protocol + '//' + (isLocalOrIp ? hostname + ':2050' : host) + '/sse';
+}
+
+function buildClientListUrl() {
+    const { protocol, hostname, host } = window.location;
+    const isLocalOrIp = hostname === 'localhost'
+        || /^\d{1,3}(\.\d{1,3}){3}$/.test(hostname)
+        || hostname.startsWith('[');
+    return protocol + '//' + (isLocalOrIp ? hostname + ':2050' : host) + '/text';
+}
+
+async function refreshClientListFromServer() {
+    try {
+        const res = await fetch(buildClientListUrl(), { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (Array.isArray(data)) {
+            handleClientListUpdate(data);
+        }
+    } catch (err) {
+        console.warn('Failed to refresh client list:', err);
+    }
+}
+
+function scheduleClientListRefresh(delayMs = 150) {
+    clearTimeout(refreshClientsTimer);
+    refreshClientsTimer = setTimeout(refreshClientListFromServer, delayMs);
+}
+
+function connectSse() {
+    if (sseSource) {
+        try { sseSource.close(); } catch { }
+        sseSource = null;
+    }
+
+    try {
+        sseSource = new EventSource(buildSseUrl());
+
+        ['client-connected', 'client-disconnected'].forEach((eventName) => {
+            sseSource.addEventListener(eventName, () => {
+                scheduleClientListRefresh(150);
+            });
+        });
+
+        sseSource.onerror = () => {
+            try { sseSource.close(); } catch { }
+            sseSource = null;
+            clearTimeout(sseReconnectTimer);
+            sseReconnectTimer = setTimeout(connectSse, 3000);
+        };
+    } catch (err) {
+        console.warn('Failed to initialize SSE:', err);
+        clearTimeout(sseReconnectTimer);
+        sseReconnectTimer = setTimeout(connectSse, 3000);
+    }
 }
 
 // UI & Clock Helpers
@@ -355,8 +420,12 @@ function handleClientListUpdate(clients) {
     renderDevices(clients); // updates cards in place, canvases are kept
     syncThumbStreams([...clientDataMap.keys()]);
 
-    if (currentClient && clientDataMap.has(currentClient)) {
-        selectDevice(currentClient);
+    if (currentClient) {
+        if (clientDataMap.has(currentClient)) {
+            selectDevice(currentClient);
+        } else {
+            deselectDevice();
+        }
     }
 }
 
@@ -366,6 +435,10 @@ function handleActivityUpdate(activity) {
     const accountKey = name.toUpperCase();
 
     clientActivityMap.set(accountKey, activity);
+
+    if (!clientDataMap.has(accountKey)) {
+        scheduleClientListRefresh(150);
+    }
 
     const subEl = getEl(`sub-${accountKey}`);
     if (subEl) subEl.textContent = activity.windowTitle || activity.appName || 'Online';
@@ -564,4 +637,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') deselectDevice(); });
     connectWebSocket();
+    connectSse();
+    refreshClientListFromServer();
 });
