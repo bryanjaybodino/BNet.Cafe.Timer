@@ -395,6 +395,60 @@
         color: var(--primary);
     }
 
+/* ── Remote Volume Control Section ── */
+.volume-control-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--bg-light-tertiary);
+    border: 1px solid var(--border-light);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.volume-control-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.volume-value-badge {
+    font-size: 11px;
+    font-family: monospace;
+    font-weight: 700;
+    color: var(--text-light);
+}
+
+.volume-slider {
+    width: 100%;
+    cursor: pointer;
+    accent-color: var(--primary);
+}
+
+.volume-btn-row {
+    display: flex;
+    gap: 6px;
+}
+
+.btn-volume-action {
+    flex: 1;
+    padding: 7px 8px;
+    border-radius: 6px;
+    background: var(--bg-light-secondary);
+    color: var(--text-light);
+    border: 1px solid var(--border-light);
+    font-size: 11px;
+    font-family: monospace;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+    .btn-volume-action:hover {
+        border-color: var(--primary);
+        color: var(--primary);
+    }
+
 /* ── Sidebar Actions Section ── */
 .sidebar-actions {
     display: flex;

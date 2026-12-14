@@ -286,6 +286,17 @@ function sendTextMessageToPC(targetClient, messageContent) {
     return true;
 }
 
+function sendVolumeCommandToPC(targetClient, action) {
+    if (!targetClient || !action) return false;
+    return sendTextMessageToPC(targetClient, `VOLUME:${String(action).toUpperCase()}`);
+}
+
+function sendVolumeLevelToPC(targetClient, percent) {
+    if (!targetClient) return false;
+    const clamped = Math.max(0, Math.min(100, parseInt(percent, 10) || 0));
+    return sendTextMessageToPC(targetClient, `VOLUME_SET:${clamped}`);
+}
+
 // Kiosk: report the running amount so the client PC can display it live (opcode 0x06 -> server relays 0x52)
 function sendInsertAmountToPC(targetClient, amount) {
     if (!targetClient) return false;

@@ -47,6 +47,9 @@ function updateInfo(data = {}) {
     };
 
     const name = getVal('clientName', 'ClientName');
+    const rawVol = getVal('volumePercent', 'VolumePercent');
+    const volText = rawVol !== '—' ? `${rawVol}%` : '—';
+
     const fields = {
         Username: name !== '—' ? name.toUpperCase() : '—',
         MachineName: getVal('machineName', 'MachineName'),
@@ -58,6 +61,7 @@ function updateInfo(data = {}) {
         SerialNumber: getVal('serialNumber', 'SerialNumber'),
         ProcessorCount: getVal('processorCount', 'ProcessorCount'),
         ScreenCount: getVal('screenCount', 'ScreenCount'),
+        VolumePercent: volText,
         ActiveWindow: getVal('windowTitle', 'WindowTitle')
     };
 
@@ -65,6 +69,35 @@ function updateInfo(data = {}) {
         const el = getEl(id);
         if (el) el.textContent = val;
     });
+
+    const volLabel = getEl('remoteVolumeLabel');
+    const volSlider = getEl('remoteVolumeSlider');
+    if (volLabel) volLabel.textContent = volText;
+    if (volSlider && rawVol !== '—' && document.activeElement !== volSlider) {
+        const numVol = Math.max(0, Math.min(100, Math.round(Number(rawVol))));
+        if (!Number.isNaN(numVol)) volSlider.value = String(numVol);
+    }
+}
+
+function remoteSetVolumeAction(action) {
+    if (!currentClient) return;
+    if (typeof sendVolumeCommandToPC === 'function') {
+        sendVolumeCommandToPC(currentClient, action);
+    } else if (typeof sendTextMessageToPC === 'function') {
+        sendTextMessageToPC(currentClient, `VOLUME:${action}`);
+    }
+}
+
+function remoteSetVolumeLevel(level) {
+    if (!currentClient) return;
+    const clamped = Math.max(0, Math.min(100, parseInt(level, 10) || 0));
+    const volLabel = getEl('remoteVolumeLabel');
+    if (volLabel) volLabel.textContent = `${clamped}%`;
+    if (typeof sendVolumeLevelToPC === 'function') {
+        sendVolumeLevelToPC(currentClient, clamped);
+    } else if (typeof sendTextMessageToPC === 'function') {
+        sendTextMessageToPC(currentClient, `VOLUME_SET:${clamped}`);
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -519,6 +552,16 @@ document.addEventListener('DOMContentLoaded', () => {
         filterText = e.target.value.trim().toLowerCase();
         organizeDevices();
     });
+    const volSlider = getEl('remoteVolumeSlider');
+    if (volSlider) {
+        volSlider.addEventListener('input', (e) => {
+            const lbl = getEl('remoteVolumeLabel');
+            if (lbl) lbl.textContent = `${e.target.value}%`;
+        });
+        volSlider.addEventListener('change', (e) => {
+            remoteSetVolumeLevel(e.target.value);
+        });
+    }
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') deselectDevice(); });
     connectWebSocket();
 });

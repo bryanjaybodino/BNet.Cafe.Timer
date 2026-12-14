@@ -54,42 +54,25 @@
                     <div class="info-val" id="Username">—</div>
                 </div>
                 <div class="info-row">
-                    <div class="info-key">Machine Name</div>
-                    <div class="info-val" id="MachineName">—</div>
-                </div>
-                <div class="info-row">
-                    <div class="info-key">Workgroup</div>
-                    <div class="info-val" id="Workgroup">—</div>
-                </div>
-                <div class="info-row">
-                    <div class="info-key">Windows</div>
-                    <div class="info-val" id="Windows">—</div>
-                </div>
-                <div class="info-row">
-                    <div class="info-key">Windows Version</div>
-                    <div class="info-val" id="WindowsVersion">—</div>
-                </div>
-                <div class="info-row">
-                    <div class="info-key">OS Version</div>
-                    <div class="info-val" id="OSVersion">—</div>
-                </div>
-                <div class="info-row">
-                    <div class="info-key">Architecture</div>
-                    <div class="info-val" id="OSArchitecture">—</div>
-                </div>
-                <div class="info-row">
-                    <div class="info-key">Serial Number</div>
-                    <div class="info-val" id="SerialNumber">—</div>
-                </div>
-                <div class="info-row">
-                    <div class="info-key">Processor Count</div>
-                    <div class="info-val" id="ProcessorCount">—</div>
-                </div>
-                <div class="info-row">
                     <div class="info-key">Screen Count</div>
                     <div class="info-val" id="ScreenCount">—</div>
                 </div>
             </div>
+
+            <!-- Remote Volume Control Section -->
+            <div class="volume-control-box" id="volumeControlBox">
+                <div class="volume-control-header">
+                    <span class="info-key">Remote Volume</span>
+                    <span class="volume-value-badge" id="remoteVolumeLabel">—</span>
+                </div>
+                <input type="range" class="volume-slider" id="remoteVolumeSlider" min="0" max="100" step="1" value="50" />
+                <div class="volume-btn-row">
+                    <button type="button" class="btn-volume-action" id="btnVolumeMute" onclick="remoteSetVolumeAction('MUTE')">🔇 Mute</button>
+                    <button type="button" class="btn-volume-action" id="btnVolumeRestore" onclick="remoteSetVolumeAction('RESTORE')">🔊 Restore</button>
+                    <button type="button" class="btn-volume-action" id="btnVolumeMax" onclick="remoteSetVolumeAction('MAX')">📢 100%</button>
+                </div>
+            </div>
+
             <!-- Action Buttons Layout -->
             <div class="sidebar-actions">
                 <a class="remote-launch-btn" id="remoteLaunchBtn" href="#">🖥 Launch Full Screen View</a>

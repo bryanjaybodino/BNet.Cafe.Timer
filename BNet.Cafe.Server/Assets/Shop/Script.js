@@ -13,16 +13,8 @@ const encoder = new TextEncoder();
 let agentWs = null;
 
 function connectAgentWS() {
-    agentWs = new WebSocket(`ws://${window.location.hostname}:2050/ws/agent`);
+    agentWs = new WebSocket(`ws://${window.location.hostname}:2050/ws/agent?ClientName=${encodeURIComponent(clientName)}&type=chat`);
     agentWs.binaryType = 'arraybuffer';
-
-    agentWs.onopen = () => {
-        sendPayload(0x03, {
-            ClientName: clientName,
-            windowTitle: "Kiosk Store Online"
-        });
-    };
-
     agentWs.onclose = () => {
         setTimeout(connectAgentWS, 3000);
     };
