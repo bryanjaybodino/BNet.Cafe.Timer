@@ -82,7 +82,7 @@ ab91d00cccfeec4d9a0600fa57ab1474885a3ce3	Assets/Pages/PointsSettings.js
 6138face52d7003a663659c6ded7229a6f4cadfe	Assets/Pages/PricingSettings.css
 72667e4d91fb5b995031be2941ac8c5175ef8584	Assets/Pages/PricingSettings.js
 522b3e459a7c70c224e04fdb0936c6489b8daf32	Assets/Pages/Remote.css
-62c16ef4559972bf989681f29911870d02493c3c	Assets/Pages/Remote.js
+42abfea94cde6de1cfd6194493ae428ba2f543c9	Assets/Pages/Remote.js
 3f0f47c7a96ec9385d7163d8df01060e4b833ce2	Assets/Pages/RemoteMessaging.js
 abcbc20a941f4669dee4d3cbc968ad1c9533d502	Assets/Pages/RentalManage.css
 e01ab74262a97ba7262ff4f95eb9004072317825	Assets/Pages/RentalManage.js
@@ -361,8 +361,8 @@ d7c3c7b9ef705a56b62e998686f58bbb49978bf4	Website/assets/wiring-raspberry-pi-pico
 4ff46a19aea882da5b6107cc5a2eb948e029b54d	Website/index.html
 039acba0f41cd26dc44c378d8b1de62112b5dd12	XamppGuide.aspx
 1663ce648f0e7c37fe681795de1fa6865d618bb1	auto-set-ip.bat
-a95fdf39fbaf7419c38818c24b9a0f97dd55f2b0	bin/BNet.Cafe.Server.dll
-fecd479a4ca15f9aba82a19693d4e1e82983e50e	bin/BNet.Cafe.Server.pdb
+ea1ff04da319506220ff7e27099beb038179cfed	bin/BNet.Cafe.Server.dll
+130ee441adb4432f10f16485472f5980bb30644d	bin/BNet.Cafe.Server.pdb
 026f7a65f61b5eb34d84a2b4563247b95f615c39	bin/BNet.Cafe.Websocket.exe
 bf6b486e28a75019c389f4be7ffd98d311640896	bin/BNet.Cafe.Websocket.exe.config
 5833f28fc8a83383fdaf48b2ced52c71cee5fce4	bin/BNet.Cafe.Websocket.pdb
