@@ -5,6 +5,7 @@
 <%@ Register Src="~/Forms/Modals/RemoteTimePause.ascx" TagPrefix="uc1" TagName="RemoteTimePause" %>
 <%@ Register Src="~/Forms/Modals/RemoteShutdown.ascx" TagPrefix="uc1" TagName="RemoteShutdown" %>
 <%@ Register Src="~/Forms/Modals/RemoteRestart.ascx" TagPrefix="uc1" TagName="RemoteRestart" %>
+<%@ Register Src="~/Forms/Modals/RemoteCleanUp.ascx" TagPrefix="uc1" TagName="RemoteCleanUp" %>
 <%@ Register Src="~/Forms/Modals/RemoteWakeUp.ascx" TagPrefix="uc1" TagName="RemoteWakeUp" %>
 <%@ Register Src="~/Forms/Modals/RemoteAnnouncements.ascx" TagPrefix="uc1" TagName="RemoteAnnouncements" %>
 
@@ -181,6 +182,12 @@
                                                 <i class="fa-solid fa-rotate-right"></i>Restart
                                             </a>
                                         </asp:Panel>
+                                        <asp:Panel ID="Panel_CleanUp" Visible='<%# Eval("IsCleanUpVisible") %>' runat="server">
+                                            <a class="bnet-dropdown-item"
+                                                onclick="openCleanUpModal('<%# Eval("DBId") %>', '<%# Eval("DBComputerName") %>')">
+                                                <i class="fa-solid fa-broom"></i>Clean Up
+                                            </a>
+                                        </asp:Panel>
                                         <div class="bnet-dropdown-divider"></div>
                                         <span class="bnet-dropdown-item text-danger" onclick="openDeleteModal('<%# Eval("DBId") %>', '<%# Eval("DBComputerName") %>')">
                                             <i class="fa-solid fa-trash-can"></i>Delete Computer
@@ -267,6 +274,7 @@
         <uc1:RemoteTimePause runat="server" ID="RemoteTimePause" />
         <uc1:RemoteShutdown runat="server" ID="RemoteShutdown" />
         <uc1:RemoteRestart runat="server" ID="RemoteRestart" />
+        <uc1:RemoteCleanUp runat="server" ID="RemoteCleanUp" />
         <uc1:RemoteWakeUp runat="server" ID="RemoteWakeUp" />
         <uc1:RemoteAnnouncements runat="server" ID="RemoteAnnouncements" />
     </ContentTemplate>
