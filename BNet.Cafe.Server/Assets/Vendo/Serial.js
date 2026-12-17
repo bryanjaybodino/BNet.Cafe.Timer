@@ -268,13 +268,24 @@ function shouldLock(filteredClientData, selectedIndex, clientData, changerDispen
     return !hasValidPc;
 }
 
+function updateLockIndicator(isLocked) {
+    const el = document.getElementById('lockStatusIndicator');
+    if (!el) return;
+    const lockedState = !!isLocked;
+    el.className = lockedState ? 'lock-status locked' : 'lock-status unlocked';
+    el.innerHTML = lockedState
+        ? '<i class="fas fa-lock"></i><span>LOCKED</span>'
+        : '<i class="fas fa-unlock"></i><span>UNLOCKED</span>';
+}
+
 function syncArduinoState(filteredClientData, selectedIndex, clientData, changerDispensing, isModalOpen) {
     if (window.BNetTabGuard && window.BNetTabGuard.isBlocked()) return;
     const shouldBeLocked = shouldLock(filteredClientData, selectedIndex, clientData, changerDispensing, isModalOpen);
+    updateLockIndicator(shouldBeLocked);
     sendSerialCommand(shouldBeLocked ? 'L' : 'U');
 
-    // Kiosk is locked -> close the Insert Coin modal on the client PC that asked for it.
-    if (shouldBeLocked && typeof closeInsertCoinModalOnClient === 'function') {
+    // Only close the client's Insert Coin modal when no kiosk insert/dispense modal is actively running.
+    if (shouldBeLocked && !changerDispensing && !(typeof isModalOpen === 'function' && isModalOpen()) && typeof closeInsertCoinModalOnClient === 'function') {
         closeInsertCoinModalOnClient();
     }
 }

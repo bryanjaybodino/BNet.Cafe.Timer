@@ -89,7 +89,7 @@ function triggerProcessVendoOnce(amount, computerName) {
 
     const now = Date.now();
     const key = `${cleanName.toLowerCase()}|${cleanAmount}`;
-    if (isProcessingVendoSubmit || (lastSubmittedVendoKey === key && (now - lastSubmittedVendoAt) < 1500)) {
+    if (isProcessingVendoSubmit) {
         return;
     }
 

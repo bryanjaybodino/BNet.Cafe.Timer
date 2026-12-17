@@ -471,6 +471,12 @@ function setClientInsertOverlay(clientName) {
         overlay.style.display = 'flex';
     } else {
         overlay.style.display = 'none';
+        if (typeof sendSerialCommand === 'function') {
+            sendSerialCommand('L');
+        }
+        if (typeof updateLockIndicator === 'function') {
+            updateLockIndicator(true);
+        }
     }
 }
 

@@ -361,6 +361,9 @@ function connectCoinslotWebSocket() {
         if (coinslotWsRemoteMessaging === ws) coinslotWsRemoteMessaging = null;
         lastKioskReadySent = null;
         lastKioskBusySent = null;
+        if (typeof updateBoardStatus === 'function') {
+            kioskReady = false;
+        }
         setTimeout(connectCoinslotWebSocket, 3000);
     };
 }

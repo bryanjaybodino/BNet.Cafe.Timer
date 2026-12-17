@@ -192,6 +192,7 @@
                             <asp:ListItem Value="CAROUSEL" Text="Carousel"></asp:ListItem>
                             <asp:ListItem Value="ICON" Text="Icon"></asp:ListItem>
                             <asp:ListItem Value="CIRCLE" Text="Circle"></asp:ListItem>
+                            <asp:ListItem Value="LIST" Text="List"></asp:ListItem>
                         </asp:DropDownList>
                     </div>
 

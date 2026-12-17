@@ -103,6 +103,9 @@
                         <asp:HyperLink ID="HyperLink_Transactions" runat="server" ToolTip="Transactions" onclick="navigateTo('?Form=Transactions'); return false;">
                             <i class="fas fa-file-invoice"></i><span>Transactions</span>
                         </asp:HyperLink>
+                        <asp:HyperLink ID="HyperLink_Logs" runat="server" ToolTip="Logs" onclick="navigateTo('?Form=Logs'); return false;">
+                            <i class="fa-solid fa-list-check"></i><span>Logs</span>
+                        </asp:HyperLink>
                     </div>
                 </details>
 

@@ -17,7 +17,7 @@
 <body oncontextmenu="return false;">
     <!-- Board Status Indicator (Upper Right) -->
     <div id="boardStatusIndicator" class="board-status disconnected">BOARD DISCONNECTED</div>
-
+    <div id="lockStatusIndicator" class="lock-status locked"><i class="fas fa-lock"></i><span>LOCKED</span></div>
     <!-- Shared Comshop Name Header (Visible on both lock and unlock screens) -->
     <div class="attract-header">
         <span class="attract-brand">

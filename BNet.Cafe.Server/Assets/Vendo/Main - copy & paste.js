@@ -35,7 +35,7 @@ async function fetchClientData() {
             ? window.location.pathname.replace(/[^\/]+\.aspx$/i, 'Ashx/GetComputerHandler.ashx')
             : window.location.pathname.replace(/[^\/]+$/i, 'Ashx/GetComputerHandler.ashx');
 
-        const response = await fetch(endpoint);
+        const response = await fetch(endpoint, { cache: 'no-store' });
         const data = await response.json();
 
         if (Array.isArray(data)) {
@@ -111,35 +111,58 @@ window.addEventListener('load', function () {
     ensureKeyboardFocus();
     const endpoint = buildSseUrl();
     let evtSource = null;
+    let sseReconnectTimer = null;
 
-    try {
-        evtSource = new EventSource(endpoint);
-
-        evtSource.onopen = function () {
-            if (typeof connectionTimeout !== 'undefined' && connectionTimeout) {
-                clearTimeout(connectionTimeout);
-            }
-        };
-
-        ['trigger', 'client-connected', 'client-disconnected'].forEach(function (eventName) {
-            evtSource.addEventListener(eventName, function () {
-                handleSseRefresh();
-            });
-        });
-
-        evtSource.onerror = function (err) {
-            if (typeof connectionTimeout !== 'undefined' && connectionTimeout) {
-                clearTimeout(connectionTimeout);
-            }
-            console.error('SSE Error/Down. Aborting connection:', err);
-            evtSource.close();
-        };
-    } catch (e) {
-        if (typeof connectionTimeout !== 'undefined' && connectionTimeout) {
-            clearTimeout(connectionTimeout);
+    function connectSseStream() {
+        if (sseReconnectTimer) {
+            clearTimeout(sseReconnectTimer);
+            sseReconnectTimer = null;
         }
-        console.error('Failed to initialize SSE:', e);
+        if (evtSource) {
+            try { evtSource.close(); } catch (e) { }
+            evtSource = null;
+        }
+
+        try {
+            evtSource = new EventSource(endpoint);
+
+            evtSource.onopen = function () {
+                if (typeof connectionTimeout !== 'undefined' && connectionTimeout) {
+                    clearTimeout(connectionTimeout);
+                }
+                fetchClientData();
+            };
+
+            ['trigger', 'client-connected', 'client-disconnected'].forEach(function (eventName) {
+                evtSource.addEventListener(eventName, function () {
+                    handleSseRefresh();
+                });
+            });
+
+            evtSource.onerror = function (err) {
+                if (typeof connectionTimeout !== 'undefined' && connectionTimeout) {
+                    clearTimeout(connectionTimeout);
+                }
+                console.warn('SSE connection interrupted. Reconnecting in 3s...', err);
+                try { evtSource.close(); } catch (e) { }
+                evtSource = null;
+                if (!sseReconnectTimer) {
+                    sseReconnectTimer = setTimeout(connectSseStream, 3000);
+                }
+            };
+        } catch (e) {
+            if (typeof connectionTimeout !== 'undefined' && connectionTimeout) {
+                clearTimeout(connectionTimeout);
+            }
+            console.error('Failed to initialize SSE:', e);
+            if (!sseReconnectTimer) {
+                sseReconnectTimer = setTimeout(connectSseStream, 3000);
+            }
+        }
     }
+
+    connectSseStream();
+
     resetIdleTimer(isModalOpen, changerDispensing, updateCarouselPosition);
     showPressAnyKey();
     fetchClientConfig();
@@ -239,16 +262,5 @@ document.addEventListener('keydown', (e) => {
             selectedIndex--;
             updateCarouselPosition(0, () => syncArduinoState(filteredClientData, selectedIndex, clientData, changerDispensing, isModalOpen));
         }
-    }
-});
-
-window.addEventListener('blur', () => {
-    if (hasActiveInsertSession()) return;
-    forceLockSystem(sendSerialCommand);
-});
-document.addEventListener('visibilitychange', () => {
-    if (document.hidden) {
-        if (hasActiveInsertSession()) return;
-        forceLockSystem(sendSerialCommand);
     }
 });
