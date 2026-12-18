@@ -230,33 +230,22 @@ async function sendSerialCommand(command) {
         return false;
     }
 
+    if (command === 'L') {
+        updateLockIndicator(true);
+    } else if (command === 'U') {
+        updateLockIndicator(false);
+    }
+
     console.log('sendSerialCommand:', command);
 
     try {
-        const sent = await serialTask(async () => {
-            if (window.BNetTabGuard && window.BNetTabGuard.isBlocked()) {
-                return false;
+        await serialTask(async () => {
+            if (window.BNetTabGuard && window.BNetTabGuard.isBlocked()) return;
+            if (await openSerial(false) && serialWriter) {
+                await serialWriter.write(new TextEncoder().encode(command));
             }
-
-            const isOpen = await openSerial(false);
-            if (!isOpen || !serialWriter) {
-                return false;
-            }
-
-            const payload = new TextEncoder().encode(command);
-            await serialWriter.write(payload);
-            return true;
         });
-
-        if (sent) {
-            if (command === 'L') {
-                updateLockIndicator(true);
-            } else if (command === 'U') {
-                updateLockIndicator(false);
-            }
-        }
-
-        return Boolean(sent);
+        return true;
     } catch (err) {
         console.error('sendSerialCommand failed:', err);
         return false;
