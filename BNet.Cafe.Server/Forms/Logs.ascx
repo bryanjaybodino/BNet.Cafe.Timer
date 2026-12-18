@@ -76,7 +76,7 @@
                     </div>
                     <div class="search-box" style="min-width: 170px!important">
                         <asp:DropDownList ID="DropDownList_Source" AutoPostBack="true" OnSelectedIndexChanged="Filter_Changed" runat="server" CssClass="form-control bnet-select">
-                            <asp:ListItem Text="ALL LOGS" Value=""></asp:ListItem>
+                            <asp:ListItem Text="ALL LOGS" Value=" "></asp:ListItem>
                             <asp:ListItem Text="BALANCE" Value="BALANCE"></asp:ListItem>
                             <asp:ListItem Text="RENTAL" Value="RENTAL"></asp:ListItem>
                         </asp:DropDownList>

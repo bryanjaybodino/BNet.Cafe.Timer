@@ -1,7 +1,7 @@
-﻿<%@ Control Language="C#" AutoEventWireup="true" CodeBehind="TransactionReset.ascx.cs" Inherits="BNet.Cafe.Server.Forms.Modals.TransactionReset" %>
+﻿<%@ Control Language="C#" AutoEventWireup="true" CodeBehind="CollectionReset.ascx.cs" Inherits="BNet.Cafe.Server.Forms.Modals.CollectionReset" %>
 <asp:HiddenField ID="HiddenField_ResetToken" runat="server" />
 
-<div id="resetTransactionModal" class="bnet-modal-overlay">
+<div id="resetCollectionModal" class="bnet-modal-overlay">
     <div class="bnet-modal-container">
         <div class="bnet-modal-header">
             <h3 class="bnet-modal-title">Confirm Collection Reset</h3>
@@ -19,26 +19,26 @@
 </div>
 
 <script type="text/javascript">
-    let resetTransactionModalInstance = null;
+    let resetCollectionModalInstance = null;
 
-    function getResetTransactionModal() {
-        if (!resetTransactionModalInstance) {
-            resetTransactionModalInstance = new BNetModal('#resetTransactionModal');
+    function getResetCollectionModal() {
+        if (!resetCollectionModalInstance) {
+            resetCollectionModalInstance = new BNetModal('#resetCollectionModal');
         }
-        return resetTransactionModalInstance;
+        return resetCollectionModalInstance;
     }
 
     function openResetModal() {
-        getResetTransactionModal().open();
+        getResetCollectionModal().open();
     }
 
     function closeResetModal() {
-        getResetTransactionModal().close();
+        getResetCollectionModal().close();
     }
 
     if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
         Sys.WebForms.PageRequestManager.getInstance().add_endRequest(function () {
-            resetTransactionModalInstance = new BNetModal('#resetTransactionModal');
+            resetCollectionModalInstance = new BNetModal('#resetCollectionModal');
         });
     }
 

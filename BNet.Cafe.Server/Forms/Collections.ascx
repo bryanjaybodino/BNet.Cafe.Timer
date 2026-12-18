@@ -1,5 +1,5 @@
-﻿<%@ Control Language="C#" AutoEventWireup="true" CodeBehind="Transactions.ascx.cs" Inherits="BNet.Cafe.Server.Forms.Transactions" %>
-<%@ Register Src="~/Forms/Modals/TransactionReset.ascx" TagPrefix="uc" TagName="TransactionReset" %>
+﻿<%@ Control Language="C#" AutoEventWireup="true" CodeBehind="Collections.ascx.cs" Inherits="BNet.Cafe.Server.Forms.Collections" %>
+<%@ Register Src="~/Forms/Modals/CollectionReset.ascx" TagPrefix="uc" TagName="CollectionReset" %>
 
 <asp:UpdatePanel ID="UpdatePanel1" runat="server">
     <ContentTemplate>
@@ -7,7 +7,7 @@
             <div class="content-header" style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
                 <div>
                     <h1 style="font-size: 20px; display: flex; align-items: center; gap: 8px;">
-                        Transaction Management
+                        Collection Management
                     </h1>
                     <p>Manage current and previous collections</p>
                 </div>
@@ -88,6 +88,6 @@
             </div>
         </div>
 
-        <uc:TransactionReset runat="server" ID="TransactionResetModal" />
+        <uc:CollectionReset runat="server" ID="CollectionResetModal" />
     </ContentTemplate>
 </asp:UpdatePanel>
