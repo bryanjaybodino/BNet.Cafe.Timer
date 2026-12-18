@@ -220,15 +220,47 @@ async function releaseSerialPort() {
     updateBoardStatus(false);
 }
 
-function sendSerialCommand(command) {
+async function sendSerialCommand(command) {
+    if (typeof command !== 'string' || command.length === 0) {
+        console.warn('sendSerialCommand: invalid command', command);
+        return false;
+    }
+
+    if (window.BNetTabGuard && window.BNetTabGuard.isBlocked()) {
+        return false;
+    }
+
     console.log('sendSerialCommand:', command);
-    if (window.BNetTabGuard && window.BNetTabGuard.isBlocked()) return;
-    serialTask(async () => {
-        if (window.BNetTabGuard && window.BNetTabGuard.isBlocked()) return;
-        if (await openSerial(false)) {
-            await serialWriter.write(new TextEncoder().encode(command));
+
+    try {
+        const sent = await serialTask(async () => {
+            if (window.BNetTabGuard && window.BNetTabGuard.isBlocked()) {
+                return false;
+            }
+
+            const isOpen = await openSerial(false);
+            if (!isOpen || !serialWriter) {
+                return false;
+            }
+
+            const payload = new TextEncoder().encode(command);
+            await serialWriter.write(payload);
+            return true;
+        });
+
+        if (sent) {
+            if (command === 'L') {
+                updateLockIndicator(true);
+            } else if (command === 'U') {
+                updateLockIndicator(false);
+            }
         }
-    });
+
+        return Boolean(sent);
+    } catch (err) {
+        console.error('sendSerialCommand failed:', err);
+        return false;
+    }
 }
 
 const LOCK_WHILE_MODAL_OPEN = false;
@@ -281,7 +313,6 @@ function updateLockIndicator(isLocked) {
 function syncArduinoState(filteredClientData, selectedIndex, clientData, changerDispensing, isModalOpen) {
     if (window.BNetTabGuard && window.BNetTabGuard.isBlocked()) return;
     const shouldBeLocked = shouldLock(filteredClientData, selectedIndex, clientData, changerDispensing, isModalOpen);
-    updateLockIndicator(shouldBeLocked);
     sendSerialCommand(shouldBeLocked ? 'L' : 'U');
 
     // Only close the client's Insert Coin modal when no kiosk insert/dispense modal is actively running.

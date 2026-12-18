@@ -474,9 +474,6 @@ function setClientInsertOverlay(clientName) {
         if (typeof sendSerialCommand === 'function') {
             sendSerialCommand('L');
         }
-        if (typeof updateLockIndicator === 'function') {
-            updateLockIndicator(true);
-        }
     }
 }
 
