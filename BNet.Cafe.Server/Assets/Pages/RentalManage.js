@@ -356,8 +356,144 @@ function resetDuration() {
     if (amountBreakdown) amountBreakdown.style.display = 'none';
 }
 
+var rentalWsCheckCompleted = false;
+var rentalWsConnected = true;
+var rentalWsBoundClient = '';
+var rentalWsFallbackTimer = null;
+
+function clearRentalWsFallbackTimer() {
+    if (rentalWsFallbackTimer) {
+        clearTimeout(rentalWsFallbackTimer);
+        rentalWsFallbackTimer = null;
+    }
+}
+
+function resetRentalWsBlockerState() {
+    clearRentalWsFallbackTimer();
+    rentalWsCheckCompleted = false;
+    rentalWsConnected = true;
+    setRentalWsBlocker(false, '');
+}
+
+function setRentalWsBlocker(blocked, clientName) {
+    var blocker = document.getElementById('rentalWsBlocker');
+    var msg = document.getElementById('rentalWsBlockerMsg');
+    var submitBtn = document.querySelector('[id$="LinkButton_Submit"]');
+
+    if (msg && clientName) {
+        msg.textContent = clientName + ' is not connected to the WebSocket server. Adding time is locked to prevent recording a rental without reaching the PC.';
+    }
+
+    if (blocker) {
+        if (blocked) blocker.classList.add('is-locked');
+        else blocker.classList.remove('is-locked');
+    }
+
+    if (submitBtn) {
+        submitBtn.classList.toggle('disabled', !!blocked);
+        submitBtn.setAttribute('aria-disabled', blocked ? 'true' : 'false');
+    }
+}
+
+function evaluateRentalWsBlocker() {
+    var clientName = getClientName();
+    if (!clientName) {
+        setRentalWsBlocker(false, '');
+        return;
+    }
+
+    if (!rentalWsCheckCompleted) {
+        setRentalWsBlocker(false, clientName);
+        return;
+    }
+
+    setRentalWsBlocker(!rentalWsConnected, clientName);
+}
+
+function refreshRentalWsStatus() {
+    var clientName = getClientName();
+    if (!clientName) {
+        clearRentalWsFallbackTimer();
+        rentalWsCheckCompleted = true;
+        rentalWsConnected = true;
+        evaluateRentalWsBlocker();
+        return;
+    }
+
+    if (typeof fetchOnlineWsClients === 'function') {
+        fetchOnlineWsClients().then(function () {
+            clearRentalWsFallbackTimer();
+            var currentClient = getClientName();
+            if (!currentClient) return;
+
+            rentalWsCheckCompleted = true;
+            rentalWsConnected = typeof isClientWsConnected === 'function'
+                ? isClientWsConnected(currentClient)
+                : false;
+            evaluateRentalWsBlocker();
+        });
+    }
+}
+
+function bindRentalWsBlocker() {
+    var clientName = getClientName();
+    if (!clientName) {
+        rentalWsBoundClient = '';
+        resetRentalWsBlockerState();
+        return;
+    }
+
+    if (rentalWsBoundClient !== clientName) {
+        rentalWsBoundClient = clientName;
+        resetRentalWsBlockerState();
+    }
+
+    if (typeof onWsClientStatusChange === 'function' && !window._rentalWsStatusBound) {
+        window._rentalWsStatusBound = true;
+        onWsClientStatusChange(function () {
+            if (!rentalWsCheckCompleted) return;
+
+            var currentClient = getClientName();
+            if (!currentClient) return;
+
+            rentalWsConnected = typeof isClientWsConnected === 'function'
+                ? isClientWsConnected(currentClient)
+                : false;
+            evaluateRentalWsBlocker();
+        });
+    }
+
+    clearRentalWsFallbackTimer();
+    if (!rentalWsCheckCompleted) {
+        rentalWsFallbackTimer = setTimeout(function () {
+            var currentClient = getClientName();
+            if (!currentClient || rentalWsCheckCompleted) return;
+
+            rentalWsCheckCompleted = true;
+            rentalWsConnected = typeof isClientWsConnected === 'function'
+                ? isClientWsConnected(currentClient)
+                : false;
+            evaluateRentalWsBlocker();
+        }, 2500);
+    }
+
+    refreshRentalWsStatus();
+}
+
 // Client validation before submission
 function Validate() {
+    var clientName = getClientName();
+    if (clientName && rentalWsCheckCompleted && !rentalWsConnected) {
+        setRentalWsBlocker(true, clientName);
+        var errorsWs = [clientName + ' is not connected to the WebSocket server.'];
+        if (typeof ShowAlert === 'function') {
+            ShowAlert(errorsWs);
+        } else {
+            alert(errorsWs.join('\n'));
+        }
+        return false;
+    }
+
     var totalDurationField = document.querySelector('[id$="TextBox_TotalDuration"]');
     var totalAmountField = document.querySelector('[id$="TextBox_TotalAmount"]');
     var freeTimeMinutes = getFreeTimeMinutes();
@@ -430,6 +566,9 @@ function initRentalForm() {
 
     if (displayTime) displayTime.innerText = formatTime(initialMinutes);
     if (displayAmount) displayAmount.innerText = '₱ ' + initialAmount.toFixed(2);
+
+    resetRentalWsBlockerState();
+    bindRentalWsBlocker();
 }
 
 if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
@@ -450,6 +589,7 @@ if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManage
             btn.style.pointerEvents = 'auto';
             btn.innerHTML = '<i class="fa fa-save"></i>Add Rental';
         }
+        bindRentalWsBlocker();
     });
 }
 

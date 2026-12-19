@@ -91,6 +91,9 @@ reg query "HKLM\SOFTWARE\Policies\Google\Chrome\SerialAllowUsbDevicesForUrls" /v
 reg query "HKLM\SOFTWARE\Policies\Google\Chrome\SerialAllowUsbDevicesForUrls" /v 1 2>nul | find ":1659}" >nul || set "NEED_REG=1"
 :: CHANGED: re-apply if the URL/port changed.
 reg query "HKLM\SOFTWARE\Policies\Microsoft\Edge\SerialAllowUsbDevicesForUrls" /v 1 2>nul | find "!ORIGIN!" >nul || set "NEED_REG=1"
+:: CHANGED (autoplay): autoplay policy check for Edge and Chrome.
+reg query "HKLM\SOFTWARE\Policies\Microsoft\Edge" /v AutoplayAllowed 2>nul | find "0x1" >nul || set "NEED_REG=1"
+reg query "HKLM\SOFTWARE\Policies\Google\Chrome" /v AutoplayAllowed 2>nul | find "0x1" >nul || set "NEED_REG=1"
 
 if "!NEED_REG!"=="1" (
     echo Kiosk policies missing. Requesting administrator permission once...
@@ -130,6 +133,10 @@ reg delete "HKLM\SOFTWARE\Policies\Microsoft\Edge\SerialAllowUsbDevicesForUrls" 
 reg delete "HKLM\SOFTWARE\Policies\Google\Chrome\SerialAllowUsbDevicesForUrls" /f >nul 2>&1
 reg add "HKLM\SOFTWARE\Policies\Microsoft\Edge\SerialAllowUsbDevicesForUrls" /v 1 /t REG_SZ /d "!SERIAL_JSON!" /f >nul
 reg add "HKLM\SOFTWARE\Policies\Google\Chrome\SerialAllowUsbDevicesForUrls" /v 1 /t REG_SZ /d "!SERIAL_JSON!" /f >nul
+
+:: CHANGED (autoplay): allow sound / text-to-speech without a click in Edge and Chrome.
+reg add "HKLM\SOFTWARE\Policies\Microsoft\Edge" /v AutoplayAllowed /t REG_DWORD /d 1 /f >nul
+reg add "HKLM\SOFTWARE\Policies\Google\Chrome" /v AutoplayAllowed /t REG_DWORD /d 1 /f >nul
 
 netsh interface portproxy reset >nul
 exit /b
@@ -175,12 +182,15 @@ set "WEBVIEW2_USER_DATA_FOLDER=%LOCALAPPDATA%\BNetBrowser\WebView2"
 if not exist "%WEBVIEW2_USER_DATA_FOLDER%" mkdir "%WEBVIEW2_USER_DATA_FOLDER%"
 
 :: Picked up by any WebView2-based app (BNetBrowser.exe) at startup.
-set "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--unsafely-treat-insecure-origin-as-secure=!ORIGIN! --enable-features=SerialPortProtocolDeviceAccess"
+:: CHANGED (autoplay): added --autoplay-policy=no-user-gesture-required. This variable is also
+:: reused in BROWSER_ARGS below, so it applies to Chrome, Edge, Brave and any other Chromium browser.
+set "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--unsafely-treat-insecure-origin-as-secure=!ORIGIN! --enable-features=SerialPortProtocolDeviceAccess --autoplay-policy=no-user-gesture-required"
 :: Software rendering makes animations lag, so it is only used when DISABLE_GPU=1.
 if "%DISABLE_GPU%"=="1" set "WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=!WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS! --disable-gpu"
 
 :: Same flag for Chromium/Electron/CEF-based wrappers (some read this env var too).
-set "CHROMIUM_FLAGS=--unsafely-treat-insecure-origin-as-secure=!ORIGIN!"
+:: CHANGED (autoplay): autoplay flag added here too.
+set "CHROMIUM_FLAGS=--unsafely-treat-insecure-origin-as-secure=!ORIGIN! --autoplay-policy=no-user-gesture-required"
 
 :: ============================================================
 :: Close existing browsers (they use a lot of RAM)
@@ -241,6 +251,9 @@ set "BROWSER_ARGS=--user-data-dir="!KIOSK_PROFILE!" --no-first-run --no-default-
 if /i "!APPNAME!"=="msedge.exe" set "BROWSER_ARGS=!BROWSER_ARGS! --edge-kiosk-type=fullscreen"
 :: Firefox uses different switches
 if /i "!APPNAME!"=="firefox.exe" set "BROWSER_ARGS=-wait-for-browser -no-remote -profile "!KIOSK_PROFILE!""
+:: CHANGED (autoplay): Firefox does not know the Chromium flag, so allow autoplay through its profile instead.
+if /i "!APPNAME!"=="firefox.exe" >"!KIOSK_PROFILE!\user.js" echo user_pref("media.autoplay.default", 0^);
+if /i "!APPNAME!"=="firefox.exe" >>"!KIOSK_PROFILE!\user.js" echo user_pref("media.autoplay.blocking_policy", 0^);
 
 :: ============================================================
 :: Main loop: helper + browser. Never exits on its own, because
