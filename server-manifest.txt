@@ -114,7 +114,7 @@ c60e8ca19054fe7fb3234d369bfd4fc2a188ed51	Assets/Shop/Style.css
 e5ac119dac5714cfb9106ebe8d93275b4d4387a6	Assets/Vendo/Main - copy & paste.js
 0d01d3cb5d3c9999902f3976bb941690ae97dbe1	Assets/Vendo/Main.js
 43e3866a1f56d7f81c4c7fddd0c58c6a1633bda1	Assets/Vendo/Modals.js
-6247529f377f98375e2b7aec01b0ed93fef3b294	Assets/Vendo/Serial.js
+c4f16b8336869f0494c3183f0cd1e44087dda0e8	Assets/Vendo/Serial.js
 9028f517c7156056242d43be5509b73ff7939bcc	Assets/Vendo/Style.css
 733a3ded9e85bfe821f728a21f723974ba6610f2	Assets/Vendo/TabGuard.js
 c1ea3b46680d743f86453f65f5d7b574785c6347	Assets/Vendo/Utils.js
@@ -365,8 +365,8 @@ d7c3c7b9ef705a56b62e998686f58bbb49978bf4	Website/assets/wiring-raspberry-pi-pico
 4ff46a19aea882da5b6107cc5a2eb948e029b54d	Website/index.html
 039acba0f41cd26dc44c378d8b1de62112b5dd12	XamppGuide.aspx
 1663ce648f0e7c37fe681795de1fa6865d618bb1	auto-set-ip.bat
-57e1d54715865aebedd8bd0b6215270dbc67c760	bin/BNet.Cafe.Server.dll
-43a43474f1cbb8358af4846cd077a911b538c3ec	bin/BNet.Cafe.Server.pdb
+34fdc057a069b26a69c3216f2773adc1dd3b0435	bin/BNet.Cafe.Server.dll
+2604ea2bc4823c20b4edd5b6d938ff6ae2d75942	bin/BNet.Cafe.Server.pdb
 026f7a65f61b5eb34d84a2b4563247b95f615c39	bin/BNet.Cafe.Websocket.exe
 bf6b486e28a75019c389f4be7ffd98d311640896	bin/BNet.Cafe.Websocket.exe.config
 5833f28fc8a83383fdaf48b2ced52c71cee5fce4	bin/BNet.Cafe.Websocket.pdb
