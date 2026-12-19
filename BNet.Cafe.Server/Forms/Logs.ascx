@@ -50,29 +50,13 @@
                 </div>
                 <span class="bnet-badge-status blue">PC Sessions</span>
             </div>
-
-            <!-- Combined Income Card -->
-            <div class="card card-compact">
-                <div class="card-inline-content">
-                    <div class="card-icon-sm">
-                        <i class="fa-solid fa-peso-sign"></i>
-                    </div>
-                    <div class="card-details">
-                        <span class="card-title-sm">Total Income</span>
-                        <span class="card-value-sm">
-                            <asp:Label ID="Label_Income" runat="server" Text="₱0.00"></asp:Label>
-                        </span>
-                    </div>
-                </div>
-                <span class="bnet-badge-status yellow">Revenue</span>
-            </div>
         </div>
 
         <div class="bnet-table-wrapper">
             <div class="bnet-table-toolbar">
                 <div class="toolbar-filters">
                     <div class="search-box">
-                        <asp:TextBox ID="TextBox_Search" runat="server" CssClass="search-input" AutoPostBack="True" OnTextChanged="TextBox_Search_TextChanged" placeholder="Search computer, customer, or description..." />
+                        <asp:TextBox ID="TextBox_Search" runat="server" CssClass="search-input" AutoPostBack="True" OnTextChanged="TextBox_Search_TextChanged" placeholder="Search computer, customer, or summary..." />
                     </div>
                     <div class="search-box" style="min-width: 170px!important">
                         <asp:DropDownList ID="DropDownList_Source" AutoPostBack="true" OnSelectedIndexChanged="Filter_Changed" runat="server" CssClass="form-control bnet-select">
@@ -87,7 +71,7 @@
                             <asp:ListItem Text="COLLECTED" Value="TRUE"></asp:ListItem>
                         </asp:DropDownList>
                     </div>
-                    <div class="search-box" style="min-width: 150px!important">
+                    <div class="search-box" style="min-width: 150px!important; display: none">
                         <asp:DropDownList ID="DropDownList_IsDeleted" AutoPostBack="true" OnSelectedIndexChanged="Filter_Changed" runat="server" CssClass="form-control bnet-select">
                             <asp:ListItem Text="ACTIVE" Value="FALSE"></asp:ListItem>
                             <asp:ListItem Text="DELETED" Value="TRUE"></asp:ListItem>
@@ -113,11 +97,17 @@
                             </ItemTemplate>
                         </asp:TemplateField>
 
-                        <asp:TemplateField HeaderText="Source" ItemStyle-Width="130px">
+                        <asp:TemplateField HeaderText="Category" ItemStyle-Width="130px">
                             <ItemTemplate>
                                 <span class='<%# Eval("DBSource").ToString() == "BALANCE" ? "bnet-badge-status green" : "bnet-badge-status blue" %>'>
                                     <asp:Label ID="Label_DBSource" runat="server" Text='<%# Eval("DBSource") %>'></asp:Label>
                                 </span>
+                            </ItemTemplate>
+                        </asp:TemplateField>
+
+                        <asp:TemplateField HeaderText="Action" ItemStyle-Width="140px">
+                            <ItemTemplate>
+                                <asp:Label ID="Label_DBAction" runat="server" Text='<%# Eval("DBAction") %>'></asp:Label>
                             </ItemTemplate>
                         </asp:TemplateField>
 
@@ -143,35 +133,17 @@
                             </ItemTemplate>
                         </asp:TemplateField>
 
-                        <asp:TemplateField HeaderText="Description" ItemStyle-Width="220px">
+                        <asp:TemplateField HeaderText="Summary" ItemStyle-Width="220px">
                             <ItemTemplate>
                                 <asp:Label ID="Label_DBDescription" runat="server" Text='<%# Eval("DBDescription") %>'></asp:Label>
                             </ItemTemplate>
                         </asp:TemplateField>
 
-                        <asp:TemplateField HeaderText="Duration" ItemStyle-Width="140px">
+                        <asp:TemplateField HeaderText="Change" ItemStyle-Width="260px">
                             <ItemTemplate>
-                                <asp:Label ID="Label_DBFormattedDuration" runat="server" Text='<%# Eval("DBFormattedDuration") %>'></asp:Label>
-                            </ItemTemplate>
-                        </asp:TemplateField>
-                        <asp:TemplateField HeaderText="Before" ItemStyle-Width="130px">
-                            <ItemTemplate>
-                                <span class="bnet-badge-status blue">
-                                    <asp:Label ID="Label_DBFormattedBefore" runat="server" Text='<%# Eval("DBFormattedBefore") %>'></asp:Label>
+                                <span class='<%# Eval("DBFormattedChange").ToString().Contains("-") ? "bnet-badge-status red" : "bnet-badge-status green" %>'>
+                                    <asp:Label ID="Label_DBFormattedChange" runat="server" Text='<%# Eval("DBFormattedChange") %>'></asp:Label>
                                 </span>
-                            </ItemTemplate>
-                        </asp:TemplateField>
-
-                        <asp:TemplateField HeaderText="After" ItemStyle-Width="130px">
-                            <ItemTemplate>
-                                <span class='<%# Eval("DBFormattedAfter").ToString().StartsWith("-") ? "bnet-badge-status red" : "bnet-badge-status green" %>'>
-                                    <asp:Label ID="Label_DBFormattedAfter" runat="server" Text='<%# Eval("DBFormattedAfter") %>'></asp:Label>
-                                </span>
-                            </ItemTemplate>
-                        </asp:TemplateField>
-                        <asp:TemplateField HeaderText="Free Time" ItemStyle-Width="130px">
-                            <ItemTemplate>
-                                <asp:Label ID="Label_DBFormattedFreeTime" runat="server" Text='<%# Eval("DBFormattedFreeTime") %>'></asp:Label>
                             </ItemTemplate>
                         </asp:TemplateField>
 

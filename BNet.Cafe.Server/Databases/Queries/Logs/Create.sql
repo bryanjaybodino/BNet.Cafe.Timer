@@ -1,0 +1,32 @@
+﻿INSERT INTO `logs`
+(
+	DBCategory,
+	DBAction,
+	DBComputerId,
+	DBUserId,
+	DBSummary,
+	DBMinutesChange,
+	DBBonusMinutes,
+	DBAmount,
+	DBCreatedById,
+	DBIsCollected,
+	DBDateCreated,
+	DBTimeCreated,
+	DBIsDeleted
+)
+VALUES
+(
+	'{DBCategory}',
+	'{DBAction}',
+	'{DBComputerId}',
+	'{DBUserId}',
+	'{DBSummary}',
+	'{DBMinutesChange}',
+	'{DBBonusMinutes}',
+	'{DBAmount}',
+	'{DBCreatedById}',
+	'{DBIsCollected}',
+	'{DBDateCreated}',
+	'{DBTimeCreated}',
+	'{DBIsDeleted}'
+)
