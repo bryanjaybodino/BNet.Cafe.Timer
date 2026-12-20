@@ -168,7 +168,7 @@ function calculateRentalPriceBackend(totalMinutes) {
     var displayAmount = document.getElementById('display_TotalAmount');
 
     var initialMinutes = initialDurationInput ? (parseInt(initialDurationInput.value, 10) || 0) : 0;
-    var initialAmount = initialAmountInput ? (parseFloat(initialAmountInput.value) || 0) : 0;
+    var initialAmount = initialAmountInput ? (parseFloat(initialAmountInput.value, 10) || 0) : 0;
 
     var extraMinutes = totalMinutes;
     var finalMinutes = initialMinutes + extraMinutes;
@@ -356,23 +356,20 @@ function resetDuration() {
     if (amountBreakdown) amountBreakdown.style.display = 'none';
 }
 
-var rentalWsCheckCompleted = false;
 var rentalWsConnected = true;
 var rentalWsBoundClient = '';
-var rentalWsFallbackTimer = null;
+var rentalSseSource = null;
 
-function clearRentalWsFallbackTimer() {
-    if (rentalWsFallbackTimer) {
-        clearTimeout(rentalWsFallbackTimer);
-        rentalWsFallbackTimer = null;
-    }
+function buildRentalServiceBaseUrl() {
+    var loc = window.location;
+    var isLocalOrIp = loc.hostname === 'localhost'
+        || /^\d{1,3}(\.\d{1,3}){3}$/.test(loc.hostname)
+        || loc.hostname.indexOf('[') === 0;
+    return loc.protocol + '//' + (isLocalOrIp ? loc.hostname + ':2050' : loc.host);
 }
 
-function resetRentalWsBlockerState() {
-    clearRentalWsFallbackTimer();
-    rentalWsCheckCompleted = false;
-    rentalWsConnected = true;
-    setRentalWsBlocker(false, '');
+function buildRentalSseUrl() {
+    return buildRentalServiceBaseUrl() + '/sse';
 }
 
 function setRentalWsBlocker(blocked, clientName) {
@@ -395,43 +392,150 @@ function setRentalWsBlocker(blocked, clientName) {
     }
 }
 
-function evaluateRentalWsBlocker() {
+function checkClientInWsCache(clientName) {
+    if (typeof isClientWsConnected !== 'function') return false;
+    var trimmed = clientName.trim();
+    if (isClientWsConnected(trimmed)) return true;
+    return isClientWsConnected(trimmed.toLowerCase()) || isClientWsConnected(trimmed.toUpperCase());
+}
+
+function isBNetStatusOccupied() {
+    var statusEl = document.querySelector('[id$="BNet_Label_Status"]');
+    if (!statusEl) return false;
+    return (statusEl.textContent || '').trim().toLowerCase() === 'occupied';
+}
+
+function maybeRefreshForEmptySessionWhenOccupied(client, clientName) {
+    if (!client || !isBNetStatusOccupied()) return;
+
+    var timeStart = String(client.TimeStart || '').trim();
+    var timeEnd = String(client.TimeEnd || '').trim();
+    if (timeStart !== '' || timeEnd !== '') return;
+
+    var guardKey = 'rental_refresh_' + clientName.trim().toLowerCase();
+    try {
+        if (sessionStorage.getItem(guardKey) === '1') return;
+        sessionStorage.setItem(guardKey, '1');
+    } catch (e) {
+        // Ignore storage errors and still attempt reload once per page lifecycle
+        if (window._rentalEmptySessionReloaded) return;
+        window._rentalEmptySessionReloaded = true;
+    }
+
+    window.location.reload();
+}
+
+function fetchClientStateFromTextEndpoint(clientName) {
+    var target = clientName.trim().toLowerCase();
+    if (!target) return Promise.resolve({ connected: false, client: null });
+
+    return fetch(buildRentalServiceBaseUrl() + '/text', { cache: 'no-store' })
+        .then(function (res) {
+            if (!res.ok) return { connected: false, client: null };
+            return res.json();
+        })
+        .then(function (data) {
+            if (!Array.isArray(data)) return { connected: false, client: null };
+            var matched = null;
+            var connected = data.some(function (client) {
+                if (!client || typeof client !== 'object') return false;
+                var name = String(client.ClientName || '').trim().toLowerCase();
+                if (name === target) {
+                    matched = client;
+                    return true;
+                }
+                return false;
+            });
+            return { connected: connected, client: matched };
+        })
+        .catch(function () {
+            return { connected: false, client: null };
+        });
+}
+
+function syncRentalWsBlockerFromCache() {
     var clientName = getClientName();
     if (!clientName) {
+        rentalWsConnected = true;
         setRentalWsBlocker(false, '');
         return;
     }
 
-    if (!rentalWsCheckCompleted) {
-        setRentalWsBlocker(false, clientName);
-        return;
-    }
+    var cachedConnected = checkClientInWsCache(clientName);
 
-    setRentalWsBlocker(!rentalWsConnected, clientName);
+    fetchClientStateFromTextEndpoint(clientName).then(function (result) {
+        // Re-read current client in case it changed during the request
+        var currentClient = getClientName();
+        if (currentClient !== clientName) return;
+
+        if (result.client) {
+            maybeRefreshForEmptySessionWhenOccupied(result.client, clientName);
+        }
+
+        var connected = cachedConnected || result.connected;
+        rentalWsConnected = connected;
+        setRentalWsBlocker(!connected, clientName);
+    });
 }
 
-function refreshRentalWsStatus() {
+function seedRentalWsStatusOnce() {
     var clientName = getClientName();
     if (!clientName) {
-        clearRentalWsFallbackTimer();
-        rentalWsCheckCompleted = true;
         rentalWsConnected = true;
-        evaluateRentalWsBlocker();
+        setRentalWsBlocker(false, '');
         return;
     }
 
     if (typeof fetchOnlineWsClients === 'function') {
-        fetchOnlineWsClients().then(function () {
-            clearRentalWsFallbackTimer();
-            var currentClient = getClientName();
-            if (!currentClient) return;
+        fetchOnlineWsClients()
+            .then(function () {
+                syncRentalWsBlockerFromCache();
+            })
+            .catch(function () {
+                syncRentalWsBlockerFromCache();
+            });
+    } else {
+        syncRentalWsBlockerFromCache();
+    }
+}
 
-            rentalWsCheckCompleted = true;
-            rentalWsConnected = typeof isClientWsConnected === 'function'
-                ? isClientWsConnected(currentClient)
-                : false;
-            evaluateRentalWsBlocker();
+function initRentalSse() {
+    if (rentalSseSource || typeof EventSource === 'undefined') return;
+
+    var endpoint = buildRentalSseUrl();
+    try {
+        var evtSource = new EventSource(endpoint);
+        rentalSseSource = evtSource;
+
+        evtSource.onopen = function () {
+            if (typeof connectionTimeout !== 'undefined' && connectionTimeout) {
+                clearTimeout(connectionTimeout);
+            }
+            seedRentalWsStatusOnce();
+        };
+
+        ['trigger', 'client-connected', 'client-disconnected'].forEach(function (eventName) {
+            evtSource.addEventListener(eventName, function () {
+                seedRentalWsStatusOnce();
+            });
         });
+
+        evtSource.onerror = function (err) {
+            if (typeof connectionTimeout !== 'undefined' && connectionTimeout) {
+                clearTimeout(connectionTimeout);
+            }
+            console.error('SSE Error/Down. Aborting connection:', err);
+            evtSource.close();
+            rentalSseSource = null;
+            // Still verify via cache / /text fallback so blocker doesn't stay stuck
+            syncRentalWsBlockerFromCache();
+        };
+    } catch (e) {
+        if (typeof connectionTimeout !== 'undefined' && connectionTimeout) {
+            clearTimeout(connectionTimeout);
+        }
+        console.error('Failed to initialize SSE:', e);
+        syncRentalWsBlockerFromCache();
     }
 }
 
@@ -439,51 +543,29 @@ function bindRentalWsBlocker() {
     var clientName = getClientName();
     if (!clientName) {
         rentalWsBoundClient = '';
-        resetRentalWsBlockerState();
+        rentalWsConnected = true;
+        setRentalWsBlocker(false, '');
         return;
     }
 
     if (rentalWsBoundClient !== clientName) {
         rentalWsBoundClient = clientName;
-        resetRentalWsBlockerState();
     }
 
     if (typeof onWsClientStatusChange === 'function' && !window._rentalWsStatusBound) {
         window._rentalWsStatusBound = true;
         onWsClientStatusChange(function () {
-            if (!rentalWsCheckCompleted) return;
-
-            var currentClient = getClientName();
-            if (!currentClient) return;
-
-            rentalWsConnected = typeof isClientWsConnected === 'function'
-                ? isClientWsConnected(currentClient)
-                : false;
-            evaluateRentalWsBlocker();
+            syncRentalWsBlockerFromCache();
         });
     }
 
-    clearRentalWsFallbackTimer();
-    if (!rentalWsCheckCompleted) {
-        rentalWsFallbackTimer = setTimeout(function () {
-            var currentClient = getClientName();
-            if (!currentClient || rentalWsCheckCompleted) return;
-
-            rentalWsCheckCompleted = true;
-            rentalWsConnected = typeof isClientWsConnected === 'function'
-                ? isClientWsConnected(currentClient)
-                : false;
-            evaluateRentalWsBlocker();
-        }, 2500);
-    }
-
-    refreshRentalWsStatus();
+    syncRentalWsBlockerFromCache();
 }
 
 // Client validation before submission
 function Validate() {
     var clientName = getClientName();
-    if (clientName && rentalWsCheckCompleted && !rentalWsConnected) {
+    if (clientName && !rentalWsConnected && !checkClientInWsCache(clientName)) {
         setRentalWsBlocker(true, clientName);
         var errorsWs = [clientName + ' is not connected to the WebSocket server.'];
         if (typeof ShowAlert === 'function') {
@@ -567,8 +649,8 @@ function initRentalForm() {
     if (displayTime) displayTime.innerText = formatTime(initialMinutes);
     if (displayAmount) displayAmount.innerText = '₱ ' + initialAmount.toFixed(2);
 
-    resetRentalWsBlockerState();
     bindRentalWsBlocker();
+    seedRentalWsStatusOnce();
 }
 
 if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
@@ -590,6 +672,7 @@ if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManage
             btn.innerHTML = '<i class="fa fa-save"></i>Add Rental';
         }
         bindRentalWsBlocker();
+        seedRentalWsStatusOnce();
     });
 }
 
@@ -597,7 +680,9 @@ document.addEventListener('DOMContentLoaded', () => {
     initRentalForm();
 });
 
-
+window.addEventListener('load', function () {
+    initRentalSse();
+});
 
 function getFreeTimeMinutes() {
     var freeTimeInput = document.querySelector('[id$="TextBox_FreeTime"]');

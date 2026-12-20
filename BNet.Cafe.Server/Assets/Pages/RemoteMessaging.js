@@ -12,9 +12,6 @@ let lastKioskReadySent = null;
 let kioskBusy = false;            // kiosk number modal (modalNumberDisplay) is open
 let lastKioskBusySent = null;
 let kioskBusyTarget = '';   // PC selected on the kiosk while the modal is open
-let connectedWsClientsSet = new Set();
-let wsClientStatusListeners = [];
-let onlineClientsPollTimer = null;
 
 // Only the kiosk page has the "press any key" lock screen.
 function isKioskPage() {
@@ -262,62 +259,6 @@ function buildWsUrl(path) {
     return proto + (isLocalOrIp ? hostname + ':2050' : host) + path;
 }
 
-function notifyWsClientStatusChange() {
-    const snapshot = Array.from(connectedWsClientsSet);
-    wsClientStatusListeners.forEach(fn => {
-        try { fn(snapshot); } catch (e) { console.error(e); }
-    });
-}
-
-function onWsClientStatusChange(callback) {
-    if (typeof callback === 'function') {
-        wsClientStatusListeners.push(callback);
-        callback(Array.from(connectedWsClientsSet));
-    }
-}
-
-function isClientWsConnected(clientName) {
-    if (!clientName) return false;
-    return connectedWsClientsSet.has(String(clientName).trim().toUpperCase());
-}
-
-function fetchOnlineWsClients() {
-    const wsUrl = buildWsUrl('/online-clients');
-    const httpUrl = wsUrl.replace(/^wss:\/\//i, 'https://').replace(/^ws:\/\//i, 'http://');
-
-    return fetch(httpUrl, { cache: 'no-store' })
-        .then(res => {
-            if (!res.ok) throw new Error('Failed to fetch online WS clients');
-            return res.json();
-        })
-        .then(data => {
-            const nextSet = new Set(
-                Array.isArray(data && data.clients)
-                    ? data.clients.map(c => String(c || '').trim().toUpperCase()).filter(Boolean)
-                    : []
-            );
-            let changed = nextSet.size !== connectedWsClientsSet.size;
-            if (!changed) {
-                for (const name of nextSet) {
-                    if (!connectedWsClientsSet.has(name)) {
-                        changed = true;
-                        break;
-                    }
-                }
-            }
-            connectedWsClientsSet = nextSet;
-            if (changed) notifyWsClientStatusChange();
-            return Array.from(connectedWsClientsSet);
-        })
-        .catch(() => {
-            if (connectedWsClientsSet.size > 0) {
-                connectedWsClientsSet = new Set();
-                notifyWsClientStatusChange();
-            }
-            return [];
-        });
-}
-
 function flushPendingServerWsMessages() {
     if (!serverWsRemoteMessaging || serverWsRemoteMessaging.readyState !== WebSocket.OPEN) return;
     while (pendingServerWsMessages.length > 0) {
@@ -471,11 +412,6 @@ function connectGlobalBrowserWebSocket() {
                 const clientName = data.ClientName || data.clientName || data.TargetClient || data.targetClient;
                 const chatMessage = data.ChatMessage || data.chatMessage || data.Message || data.message;
 
-                if (clientName) {
-                    connectedWsClientsSet.add(String(clientName).trim().toUpperCase());
-                    notifyWsClientStatusChange();
-                }
-
                 if (clientName && typeof chatMessage === 'string' && chatMessage.trim() !== '') {
                     // Fetch notifications and request sound playback if count > 0
                     setTimeout(() => {
@@ -584,11 +520,6 @@ function initRemoteMessaging() {
     bindNotificationEvents();
 
     fetchAndRenderNotifications();
-    fetchOnlineWsClients();
-
-    if (!onlineClientsPollTimer) {
-        onlineClientsPollTimer = setInterval(fetchOnlineWsClients, 3000);
-    }
 }
 
 if (document.readyState === 'loading') {
@@ -601,6 +532,5 @@ if (document.readyState === 'loading') {
 if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
     Sys.WebForms.PageRequestManager.getInstance().add_endRequest(() => {
         bindNotificationEvents();
-        fetchOnlineWsClients();
     });
 }
