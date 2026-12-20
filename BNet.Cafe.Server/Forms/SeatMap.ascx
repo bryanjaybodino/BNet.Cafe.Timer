@@ -259,7 +259,11 @@
                             </div>
 
                             <div class="seat-live-strip">
-                                <span class="seat-timer running-timer" data-start-time='<%# Eval("RawTimeStart") %>'><%# Eval("RunningTime") %></span>
+                                <span class="seat-timer running-timer"
+                                    data-start-time='<%# Eval("RawTimeStart") %>'
+                                    data-paused='<%# Eval("IsPausedAttr") %>'
+                                    data-open-time='<%# Eval("IsOpenTimeAttr") %>'
+                                    data-remaining-seconds='<%# Eval("RemainingSecondsAttr") %>'><%# Eval("RunningTime") %></span>
                                 <span class="seat-billing"><%# Eval("Billing") %></span>
                             </div>
 

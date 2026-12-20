@@ -53,16 +53,19 @@
 
                     const anchorMs = parseFloat(el.getAttribute('data-anchor-ms') || String(nowMs));
                     const elapsedSec = Math.max(0, (nowMs - anchorMs) / 1000);
+                    const isOvertime = !isOpenTime && baseSec < 0;
                     const currentSec = isOpenTime
                         ? Math.max(0, baseSec + elapsedSec)
-                        : Math.max(0, baseSec - elapsedSec);
+                        : isOvertime
+                            ? Math.abs(baseSec) + elapsedSec
+                            : Math.max(0, baseSec - elapsedSec);
 
                     const totalSeconds = Math.floor(currentSec);
                     const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
                     const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
                     const secs = String(totalSeconds % 60).padStart(2, '0');
 
-                    el.textContent = `${hrs}:${mins}:${secs}`;
+                    el.textContent = isOvertime ? `+${hrs}:${mins}:${secs}` : `${hrs}:${mins}:${secs}`;
                     return;
                 }
             }

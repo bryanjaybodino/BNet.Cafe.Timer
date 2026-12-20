@@ -174,17 +174,53 @@ function syncServerTime() {
 }
 
 function updateRunningTimers() {
-    const timerElements = document.querySelectorAll('.running-timer[data-start-time]');
+    const timerElements = document.querySelectorAll('.running-timer');
+    const nowMs = new Date().getTime() + serverTimeOffset;
 
     timerElements.forEach(el => {
+        if (el.getAttribute('data-paused') === 'true') return;
+
+        const isOpenTime = el.getAttribute('data-open-time') === 'true';
+        const remAttr = el.getAttribute('data-remaining-seconds');
+
+        if (remAttr !== null && remAttr !== '') {
+            const baseSec = parseFloat(remAttr);
+            if (!isNaN(baseSec)) {
+                const lastBase = el.getAttribute('data-last-base');
+                const lastOpen = el.getAttribute('data-last-open');
+
+                if (lastBase !== remAttr || lastOpen !== String(isOpenTime)) {
+                    el.setAttribute('data-last-base', remAttr);
+                    el.setAttribute('data-last-open', String(isOpenTime));
+                    el.setAttribute('data-anchor-ms', String(nowMs));
+                }
+
+                const anchorMs = parseFloat(el.getAttribute('data-anchor-ms') || String(nowMs));
+                const elapsedSec = Math.max(0, (nowMs - anchorMs) / 1000);
+                const isOvertime = !isOpenTime && baseSec < 0;
+                const currentSec = isOpenTime
+                    ? Math.max(0, baseSec + elapsedSec)
+                    : isOvertime
+                        ? Math.abs(baseSec) + elapsedSec
+                        : Math.max(0, baseSec - elapsedSec);
+
+                const totalSeconds = Math.floor(currentSec);
+                const hrs = String(Math.floor(totalSeconds / 3600)).padStart(2, '0');
+                const mins = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, '0');
+                const secs = String(totalSeconds % 60).padStart(2, '0');
+
+                el.textContent = isOvertime ? `+${hrs}:${mins}:${secs}` : `${hrs}:${mins}:${secs}`;
+                return;
+            }
+        }
+
         const rawStart = el.getAttribute('data-start-time');
         if (!rawStart || rawStart === '-' || rawStart === '--') return;
 
         const startTime = new Date(rawStart);
         if (isNaN(startTime.getTime())) return;
 
-        const synchronizedNow = new Date(new Date().getTime() + serverTimeOffset);
-        let diffMs = synchronizedNow - startTime;
+        let diffMs = nowMs - startTime;
         if (diffMs < 0) diffMs = 0;
 
         const totalSeconds = Math.floor(diffMs / 1000);
