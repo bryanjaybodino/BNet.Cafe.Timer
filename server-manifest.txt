@@ -61,7 +61,7 @@ f865416affed632171885e72e041667f8c468a43	Assets/Login/Script.js
 bec050b79072d95dc6b31455ee9a6634b870a804	Assets/Login/Style.css
 d56366f74c372ca9e0799462fa052b266399bf1a	Assets/Pages/AutoCreditSettings.js
 fd4a9191a29dbd2409a301575121242805b3fcd0	Assets/Pages/ComputerManage.js
-81ac0453060ff5a69cc1917813dc8a1838e79ea0	Assets/Pages/Computers.js
+b2387b1f117f948e2fe9c06738766af631879626	Assets/Pages/Computers.js
 ea95f8bb560d8df1d36f1a966f3748371908f39a	Assets/Pages/Config.css
 a4442ff11baeec895e3dc3d81b1a353e24259470	Assets/Pages/Config.js
 7d839974d65e06fe36525419de5920f0ebe48658	Assets/Pages/Dashboard.css
@@ -88,7 +88,7 @@ da78c34365dae3a3f520fdd9b37ddc15486ed7eb	Assets/Pages/RemoteMessaging.js
 eef1c3c35f905e92e4afd8815a0ef73f9983d78c	Assets/Pages/RentalManage.js
 113df5a2b263ad0261c5e5f61523e28550dda84f	Assets/Pages/Script.js
 e7def31df0140baf75d7c3c13bfc352e8ba01199	Assets/Pages/SeatMap.css
-14d2dfc7b02cfb1acc501a5e98480927676c95ea	Assets/Pages/SeatMap.js
+511d83675f0aabf6a3e14c06f7234e178cbfef75	Assets/Pages/SeatMap.js
 73601f83f3622859092db566ad57ea222c2b193c	Assets/Pages/SpinWheel.css
 68f9a881df1f59d2ed93064eb4a8c0e5069dba90	Assets/Pages/SpinWheel.js
 eed45846e20873c995f4bbd909706e34cdf2afe8	Assets/Pages/StockIn.css
@@ -308,7 +308,7 @@ c69f3e245c2f51a99e0c128f4ac2467dc39144e4	Forms/PointsSettings.ascx
 2786ae569c7053b7a9c5bb3becf066ece06b6458	Forms/RentalManage.ascx
 37bb2d8352a7582296dc26d67f4cfe3e05fc43d9	Forms/Rentals.ascx
 88b8e3dd0575e313ca18fb0b26486ff9076436e9	Forms/Sales.ascx
-83ef524cafc3312b20b4475c7cbe4fe7a45489a4	Forms/SeatMap.ascx
+5051fcf898560ee91b750c910d1811c97bd25479	Forms/SeatMap.ascx
 7473d1eae69395ac07a2e2d7ccf07065e7f7ab76	Forms/SpinWheel.ascx
 8886bfdd0b89f0de254e3881384b812c32a8dfa3	Forms/SportTimer.ascx
 a8528d81645d79dc333cbb4f7b9b8c79d2b9680a	Forms/StockIn.ascx
@@ -367,8 +367,8 @@ d7c3c7b9ef705a56b62e998686f58bbb49978bf4	Website/assets/wiring-raspberry-pi-pico
 4ff46a19aea882da5b6107cc5a2eb948e029b54d	Website/index.html
 039acba0f41cd26dc44c378d8b1de62112b5dd12	XamppGuide.aspx
 1663ce648f0e7c37fe681795de1fa6865d618bb1	auto-set-ip.bat
-f4f4642f1e2c365b1b6e3c666cf1e38a51b173ef	bin/BNet.Cafe.Server.dll
-ca98b52cc15bf09a1ea20e826d34cd3567fbc1eb	bin/BNet.Cafe.Server.pdb
+4394f83705749864a4f274aa84d41a01a013bb0d	bin/BNet.Cafe.Server.dll
+45de6e35186a132040a4914d52db35ec07ecd296	bin/BNet.Cafe.Server.pdb
 026f7a65f61b5eb34d84a2b4563247b95f615c39	bin/BNet.Cafe.Websocket.exe
 bf6b486e28a75019c389f4be7ffd98d311640896	bin/BNet.Cafe.Websocket.exe.config
 5833f28fc8a83383fdaf48b2ced52c71cee5fce4	bin/BNet.Cafe.Websocket.pdb
