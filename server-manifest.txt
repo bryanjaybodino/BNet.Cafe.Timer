@@ -44,6 +44,8 @@ cab2cec287320c5f773cb0837826ad3baf3306a2	Assets/BNetChart/BNetDonutChart.js
 a1f122a7fb90cfac5a6b1c381011ebcc1e82bd8e	Assets/BNetChart/BNetLineChart.js
 06fa31bcb4803b78efe24633b6b6856a8a64f930	Assets/BNetChart/Style.css
 d17ccaebe0bd5d9d55252d78e357ed5961744e0d	Assets/BNetCheckbox/Style.css
+622404e69359235b2980a4b2311b34ad94247ac3	Assets/BNetConfetti/Script.js
+bf17e78634671d41919177bcd8fbe2496ed287ab	Assets/BNetConfetti/Style.css
 1bb5574499aeebdd8bd610d594e318dfc52247a3	Assets/BNetDatePicker/Script.js
 17f8398e0adedba07bb01ea35de0ccadbd06842d	Assets/BNetDatePicker/Style.css
 407b9686d222aa2231daabcda1e0410419718448	Assets/BNetDropdown/Script.js
@@ -71,7 +73,7 @@ a4442ff11baeec895e3dc3d81b1a353e24259470	Assets/Pages/Config.js
 7f95570971559e2a12abc068a2a0269d665a5266	Assets/Pages/DownloadApp.css
 a0847ba35bd6914501dc0f8413da4d32bb1a0005	Assets/Pages/DownloadApp.js
 1cd5ea28b365ac4132c9919aa7919aa62eadedda	Assets/Pages/HowToUse.css
-ac627eb9cd16358596c7ba3822883fac3094a441	Assets/Pages/HowToUse.js
+9166e09ecea3ab38c8054620f8be39c0fcec7a88	Assets/Pages/HowToUse.js
 25bb15909c57b88a07375a3b07cac8d410ac9c3a	Assets/Pages/InventoryManage.css
 788c6dab0ab02fa2de3f2f825048761287d961ec	Assets/Pages/InventoryManage.js
 ba9ec5ba78ec38dd8961110825e713baade78325	Assets/Pages/POS.css
@@ -103,7 +105,7 @@ ea0e5fa91e1b9d7e088dfe21bbeb991fea45a4f9	Assets/Pages/VoucherManage.js
 0cd04b52977a391a684afa57d989a217244e760a	Assets/Pages/Wallpaper.css
 b994cde110b32f2b4a295b10ae46c2b15d971874	Assets/Pages/Wallpaper.js
 ebf4b023fda28b7299ecb0c58cc98834ec9bbafd	Assets/Portal/Script.js
-7e4ed21775ffd763fe34e874ca7cc86a55eba492	Assets/Portal/Style.css
+05eb16dbb0321784974213beec297c51d037baff	Assets/Portal/Style.css
 0dd5a0fa3a0317d5ecc4e5d24798650caceafa55	Assets/ResetPassword/Script.js
 05040ff052bbca19b0988c4a9dc88bec34a2d91e	Assets/ResetPassword/Style.css
 e7184ae4c37de6977376b7cf095f1e010d354dc0	Assets/Shop/Script.js
@@ -335,7 +337,7 @@ ffa8071eae175693ee10b586cf5874ec4cd3ac77	Kiosk/kiosk-uninstall.bat
 4ea1f432bcb368de87ba8e8d98d87cfdea411357	LicenseBackupCode.aspx
 129b838dee5d7e9e134ad2e08757d5462b3d2143	Login.aspx
 253230fcbe9e7923b913711766fdacd130051ce5	Mailer/Template.html
-2114cd6b9eb5c07f174a45eb08e5dd53b1d2e2c7	Portal.aspx
+aac87e3915cd239bc7a50d7d56627ea56ef3665b	Portal.aspx
 d42a546e28ca321606f6e2c20afb2ed80e08fc1a	Print.aspx
 d05b48efaba44c7230a04707964e353235a0915f	Remote.html
 05b019913ff615f415fbd4162d5965d6578f02a8	Reports/DataSet1.xsc
@@ -367,8 +369,8 @@ d7c3c7b9ef705a56b62e998686f58bbb49978bf4	Website/assets/wiring-raspberry-pi-pico
 4ff46a19aea882da5b6107cc5a2eb948e029b54d	Website/index.html
 039acba0f41cd26dc44c378d8b1de62112b5dd12	XamppGuide.aspx
 1663ce648f0e7c37fe681795de1fa6865d618bb1	auto-set-ip.bat
-4394f83705749864a4f274aa84d41a01a013bb0d	bin/BNet.Cafe.Server.dll
-45de6e35186a132040a4914d52db35ec07ecd296	bin/BNet.Cafe.Server.pdb
+483299e1e335efe931ad19137d8193c89cb63c66	bin/BNet.Cafe.Server.dll
+22e3697b025904507208b26fdbda72091c79f7e9	bin/BNet.Cafe.Server.pdb
 026f7a65f61b5eb34d84a2b4563247b95f615c39	bin/BNet.Cafe.Websocket.exe
 bf6b486e28a75019c389f4be7ffd98d311640896	bin/BNet.Cafe.Websocket.exe.config
 5833f28fc8a83383fdaf48b2ced52c71cee5fce4	bin/BNet.Cafe.Websocket.pdb
