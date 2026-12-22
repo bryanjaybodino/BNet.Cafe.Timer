@@ -23,7 +23,7 @@
         },
         {
             title: "TAGALOG - BNet Cafe Game Menu Tutorial",
-            url: "https://www.youtube.com/watch?v=fdFyozXMbss",
+            url: "https://www.youtube.com/watch?v=EdEXyich1sA",
             notes: "Light Weight Game Menu integrated to BNet Timer it can track the most popular application on your shop"
         },
         {

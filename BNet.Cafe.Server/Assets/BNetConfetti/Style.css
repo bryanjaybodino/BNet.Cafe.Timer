@@ -1,0 +1,67 @@
+﻿/* ==========================================
+   BNetConfetti Overlay Canvas
+   ========================================== */
+.bnet-confetti-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 9998; /* Below BNetAlert backdrop (9999) and box (10000) */
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+
+    .bnet-confetti-canvas.show {
+        opacity: 1;
+    }
+
+/* ==========================================
+   BNetConfetti Bottom Moving Label
+   ========================================== */
+.bnet-confetti-banner {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    z-index: 9998; /* Below BNetAlert backdrop (9999) and box (10000) */
+    pointer-events: none;
+    overflow: hidden;
+    overflow-clip-margin: 0;
+    contain: layout style paint;
+    opacity: 0;
+    transform: translateY(100%);
+    transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+    .bnet-confetti-banner.show {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+.bnet-confetti-banner-track {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    padding: 4px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    line-height: 1.35;
+    background-color: var(--bg-light-secondary, #ffffff);
+    color: var(--text-light, #1e293b);
+    border-top: 1px solid var(--border-light, #e2e8f0);
+    will-change: transform;
+    animation: bnetConfettiMarquee var(--banner-duration, 16s) linear infinite;
+}
+
+@keyframes bnetConfettiMarquee {
+    0% {
+        transform: translate3d(100vw, 0, 0);
+    }
+
+    100% {
+        transform: translate3d(-100%, 0, 0);
+    }
+}
