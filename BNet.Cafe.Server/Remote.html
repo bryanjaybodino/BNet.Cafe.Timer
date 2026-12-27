@@ -133,6 +133,50 @@
             background: #ffffff;
             cursor: default;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: filter 0.15s ease;
+        }
+
+        .stream-area.is-excluded #screen {
+            filter: blur(22px) brightness(0.35);
+        }
+
+        .screen-block-overlay {
+            display: none;
+            position: absolute;
+            inset: 0;
+            z-index: 20;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 24px;
+            text-align: center;
+            background: rgba(15, 23, 42, 0.78);
+            color: #f8fafc;
+            backdrop-filter: blur(6px);
+        }
+
+        .stream-area.is-excluded .screen-block-overlay {
+            display: flex;
+        }
+
+        .screen-block-title {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #fca5a5;
+        }
+
+        .screen-block-reason {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+
+        .screen-block-hint {
+            font-size: 11px;
+            opacity: 0.75;
+            margin-top: 4px;
         }
 
         .stream-area:fullscreen #screen,
@@ -250,6 +294,11 @@
             <div id="zoomWrapper">
                 <canvas id="screen"></canvas>
             </div>
+            <div class="screen-block-overlay" id="screenBlockOverlay">
+                <div class="screen-block-title">Screen Blocked</div>
+                <div class="screen-block-reason" id="screenBlockReason"></div>
+                <div class="screen-block-hint">Click "Start Control" to bypass for remote session.</div>
+            </div>
             <div class="fps-badge" id="fpsBadge">-- fps</div>
         </div>
     </div>
@@ -304,6 +353,83 @@
         var screenCount = 1;
         var remoteActive = false;
 
+        // Monitoring exclusions & remote-control bypass state
+        var monitoringExclusions = [];
+        var matchedExclusion = null;
+        var lastActivityData = null;
+        var EXCLUSIONS_REFRESH_MS = 30000;
+
+        function buildMonitoringExclusionsUrl() {
+            var pathname = window.location.pathname;
+            if (/\.aspx$/i.test(pathname)) {
+                return pathname.replace(/[^\/]+\.aspx$/i, 'ashx/GetMonitoringExclusionsHandler.ashx');
+            }
+            return pathname.replace(/[^\/]+$/i, 'ashx/GetMonitoringExclusionsHandler.ashx');
+        }
+
+        function normalizeExclusionList(payload) {
+            if (!Array.isArray(payload)) return [];
+            var terms = payload
+                .map(function (item) {
+                    if (typeof item === 'string') return item;
+                    if (item && typeof item === 'object') {
+                        return item.containWord || item.ContainWord || item.DBContainWord || '';
+                    }
+                    return '';
+                })
+                .map(function (v) { return String(v || '').trim().toLowerCase(); })
+                .filter(Boolean);
+            return Array.from(new Set(terms));
+        }
+
+        function findMatchedExclusion(activity) {
+            if (!monitoringExclusions.length || !activity) return null;
+            var haystack = [
+                activity.windowTitle,
+                activity.WindowTitle,
+                activity.appName,
+                activity.AppName
+            ]
+                .filter(Boolean)
+                .join(' ')
+                .toLowerCase();
+            if (!haystack) return null;
+            return monitoringExclusions.find(function (term) { return haystack.includes(term); }) || null;
+        }
+
+        function isScreenBlocked() {
+            return Boolean(matchedExclusion) && !remoteActive;
+        }
+
+        function applyExclusionUi() {
+            var blocked = isScreenBlocked();
+            streamArea.classList.toggle('is-excluded', blocked);
+            var reasonEl = document.getElementById('screenBlockReason');
+            if (reasonEl && matchedExclusion) {
+                reasonEl.textContent = 'Exclusion: ' + String(matchedExclusion).toUpperCase();
+            }
+            if (!blocked && pendingFrame) {
+                pumpDecode();
+            }
+        }
+
+        function fetchMonitoringExclusions() {
+            var endpoint = buildMonitoringExclusionsUrl();
+            fetch(endpoint, { cache: 'no-store' })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
+                })
+                .then(function (data) {
+                    monitoringExclusions = normalizeExclusionList(data);
+                    matchedExclusion = findMatchedExclusion(lastActivityData);
+                    applyExclusionUi();
+                })
+                .catch(function (err) {
+                    console.warn('Failed to load monitoring exclusions:', err);
+                });
+        }
+
         document.getElementById('clientTitle').textContent = currentClient ? currentClient : 'No Client Selected';
 
         var canvas = document.getElementById('screen');
@@ -323,6 +449,10 @@
         // Decode starts the moment a frame arrives (no waiting for the next animation frame),
         // only the newest frame is kept, and painting is synced to the display refresh.
         function pumpDecode() {
+            if (isScreenBlocked()) {
+                pendingFrame = null;
+                return;
+            }
             if (decoding || !pendingFrame) return;
 
             var buf = pendingFrame;
@@ -331,6 +461,10 @@
 
             createImageBitmap(new Blob([new Uint8Array(buf, 1)], { type: 'image/jpeg' }))
                 .then(function (bm) {
+                    if (isScreenBlocked()) {
+                        bm.close();
+                        return;
+                    }
                     if (readyBitmap) readyBitmap.close(); // a newer frame replaces one that was never shown
                     readyBitmap = bm;
                 })
@@ -347,6 +481,11 @@
 
             var bm = readyBitmap;
             readyBitmap = null;
+
+            if (isScreenBlocked()) {
+                bm.close();
+                return;
+            }
 
             if (canvas.width !== bm.width || canvas.height !== bm.height) {
                 frameNaturalW = bm.width;
@@ -402,6 +541,12 @@
                     var from = data.clientName || data.ClientName;
                     if (from && String(from).toUpperCase().replace(' ', '') !== currentClient) return;
 
+                    if (data.windowTitle !== undefined || data.WindowTitle !== undefined || data.appName !== undefined || data.AppName !== undefined) {
+                        lastActivityData = data;
+                        matchedExclusion = findMatchedExclusion(lastActivityData);
+                        applyExclusionUi();
+                    }
+
                     // Get screenCount (with a fallback to 1 if it doesn't exist)
                     if (data.screenCount !== undefined) {
                         var count = parseInt(data.screenCount, 10) || 1;
@@ -437,6 +582,7 @@
             remoteToggleBtn.textContent = remoteActive ? 'Stop Control' : 'Start Control';
             remoteToggleBtn.style.background = remoteActive ? 'var(--red)' : 'var(--accent)';
             canvas.classList.toggle('remote-mode', remoteActive);
+            applyExclusionUi();
             this.blur();
         });
 
@@ -506,7 +652,8 @@
             }
         }
 
-
+        fetchMonitoringExclusions();
+        setInterval(fetchMonitoringExclusions, EXCLUSIONS_REFRESH_MS);
         connectWS();
     </script>
 </body>

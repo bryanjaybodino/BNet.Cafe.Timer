@@ -17,6 +17,12 @@ let sseSource = null;
 let sseReconnectTimer = null;
 let refreshClientsTimer = null;
 
+// Monitoring exclusions state
+const excludedClientMap = new Map(); // key -> matched exclusion word (or null)
+let monitoringExclusions = []; // cached lowercase terms
+let exclusionsRefreshTimer = null;
+const EXCLUSIONS_REFRESH_MS = 30000;
+
 // WebSocket URL builder: localhost / IP address -> port 2050, domain -> same host as the page.
 // Uses wss:// automatically when the page is served over HTTPS.
 function buildWsUrl(path) {
@@ -374,6 +380,11 @@ function drawLoop(now) {
 }
 
 function decodeAndDraw(key, s) {
+    if (excludedClientMap.has(key)) {
+        s.pending = null;
+        return;
+    }
+
     const buf = s.pending;
     s.pending = null;
     s.busy = true;
@@ -385,6 +396,10 @@ function decodeAndDraw(key, s) {
     createImageBitmap(blob, { resizeWidth: targetW, resizeQuality: THUMB_RESIZE })
         .catch(() => createImageBitmap(blob))
         .then((bm) => {
+            if (excludedClientMap.has(key)) {
+                bm.close();
+                return;
+            }
             const ctx = clientCanvases.get(key); // look up again in case the list re-rendered
             if (ctx) {
                 const w = Math.min(bm.width, targetW);
@@ -444,6 +459,9 @@ function handleActivityUpdate(activity) {
     if (subEl) subEl.textContent = activity.windowTitle || activity.appName || 'Online';
     if (filterText) organizeDevices();
 
+    const matched = findMatchedExclusion(activity);
+    applyExclusionState(accountKey, matched);
+
     if (currentClient === accountKey) {
         selectDevice(currentClient);
     }
@@ -500,6 +518,10 @@ function renderDevices(clients) {
                 </div>
                 <div class="screen-preview-container">
                     <canvas id="canvas-${key}"></canvas>
+                    <div class="screen-block-overlay">
+                        <div class="screen-block-title">Screen Blocked</div>
+                        <div class="screen-block-reason"></div>
+                    </div>
                 </div>
                 <div class="device-body">
                     <div class="device-body-label">Activity</div>
@@ -520,6 +542,7 @@ function renderDevices(clients) {
         }
 
         el.className = `device-entry ${currentClient === key ? 'active' : ''}`;
+        applyExclusionState(key, excludedClientMap.get(key) || null);
     });
 
     // Remove cards for clients that are gone
@@ -584,6 +607,7 @@ function setSort(dir) {
     if (label) label.textContent = dir === 'desc' ? 'Z → A' : 'A → Z';
     organizeDevices();
 }
+
 function selectDevice(name) {
     currentClient = name ? name.toUpperCase() : '';
 
@@ -598,6 +622,7 @@ function selectDevice(name) {
     if (launchBtn) {
         launchBtn.href = `Remote.html?client=${encodeURIComponent(currentClient)}`;
     }
+    syncLaunchButtonState(currentClient);
 
     const combinedData = Object.assign(
         {},
@@ -617,6 +642,127 @@ function deselectDevice() {
 
 function escapeHtml(str) {
     return str ? String(str).replace(/[&<>]/g, (s) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[s])) : '';
+}
+
+function buildMonitoringExclusionsUrl() {
+    const pathname = window.location.pathname;
+    if (/\.aspx$/i.test(pathname)) {
+        return pathname.replace(/[^\/]+\.aspx$/i, 'ashx/GetMonitoringExclusionsHandler.ashx');
+    }
+    return pathname.replace(/[^\/]+$/i, 'ashx/GetMonitoringExclusionsHandler.ashx');
+}
+
+function normalizeExclusionList(payload) {
+    if (!Array.isArray(payload)) return [];
+    const terms = payload
+        .map((item) => {
+            if (typeof item === 'string') return item;
+            if (item && typeof item === 'object') {
+                return item.containWord ?? item.ContainWord ?? item.DBContainWord ?? '';
+            }
+            return '';
+        })
+        .map((v) => String(v || '').trim().toLowerCase())
+        .filter(Boolean);
+
+    return [...new Set(terms)];
+}
+
+async function fetchMonitoringExclusions() {
+    const endpoint = buildMonitoringExclusionsUrl();
+    try {
+        const res = await fetch(endpoint, { cache: 'no-store' });
+        if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+        }
+        const data = await res.json();
+        monitoringExclusions = normalizeExclusionList(data);
+        reevaluateAllExclusions();
+    } catch (err) {
+        console.warn('Failed to load monitoring exclusions:', err);
+    }
+}
+
+function getMonitoringExclusions() {
+    if (monitoringExclusions.length) return monitoringExclusions;
+    if (Array.isArray(window.MONITORING_EXCLUSIONS) && window.MONITORING_EXCLUSIONS.length) {
+        return normalizeExclusionList(window.MONITORING_EXCLUSIONS);
+    }
+    return [];
+}
+
+function findMatchedExclusion(activity) {
+    const terms = getMonitoringExclusions();
+    if (!terms.length || !activity) return null;
+
+    const haystack = [
+        activity.windowTitle,
+        activity.WindowTitle,
+        activity.appName,
+        activity.AppName
+    ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
+
+    if (!haystack) return null;
+    return terms.find((term) => haystack.includes(term)) || null;
+}
+
+function applyExclusionState(key, matchedTerm) {
+    const normKey = String(key || '').toUpperCase();
+    if (!normKey) return;
+
+    if (matchedTerm) {
+        excludedClientMap.set(normKey, matchedTerm);
+    } else {
+        excludedClientMap.delete(normKey);
+    }
+
+    const el = deviceEls.get(normKey);
+    if (el) {
+        const isBlocked = Boolean(matchedTerm);
+        el.classList.toggle('is-excluded', isBlocked);
+
+        const badge = el.querySelector('.status-badge');
+        if (badge) {
+            badge.innerHTML = isBlocked
+                ? '<span class="activity-dot"></span>Blocked'
+                : '<span class="activity-dot"></span>Active';
+        }
+
+        const reasonEl = el.querySelector('.screen-block-reason');
+        if (reasonEl && matchedTerm) {
+            reasonEl.textContent = `Exclusion: ${String(matchedTerm).toUpperCase()}`;
+        }
+    }
+
+    if (currentClient === normKey) {
+        syncLaunchButtonState(normKey);
+    }
+}
+
+function syncLaunchButtonState(key) {
+    const normKey = String(key || '').toUpperCase();
+    const launchBtn = getEl('remoteLaunchBtn');
+    if (!launchBtn) return;
+    const isBlocked = excludedClientMap.has(normKey);
+    launchBtn.classList.toggle('is-disabled', isBlocked);
+    launchBtn.setAttribute('aria-disabled', String(isBlocked));
+}
+
+function reevaluateAllExclusions() {
+    const keys = new Set([
+        ...clientActivityMap.keys(),
+        ...deviceEls.keys(),
+        ...excludedClientMap.keys()
+    ]);
+
+    keys.forEach((key) => {
+        const act = clientActivityMap.get(key);
+        const matched = findMatchedExclusion(act);
+        applyExclusionState(key, matched);
+    });
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -639,4 +785,7 @@ document.addEventListener('DOMContentLoaded', () => {
     connectWebSocket();
     connectSse();
     refreshClientListFromServer();
+    fetchMonitoringExclusions();
+    clearInterval(exclusionsRefreshTimer);
+    exclusionsRefreshTimer = setInterval(fetchMonitoringExclusions, EXCLUSIONS_REFRESH_MS);
 });
