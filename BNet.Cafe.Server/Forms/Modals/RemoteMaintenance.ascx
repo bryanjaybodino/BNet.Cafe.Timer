@@ -50,6 +50,11 @@
             msgEl.innerHTML = 'Are you sure you want to run <strong>patcher.bat</strong> on <strong>' + targetName + '</strong>?';
             confirmBtn.className = 'btn btn-primary';
             confirmBtn.innerText = 'Run Server Patch';
+        } else if (actionType === 'KIOSK_PATCH') {
+            titleEl.innerText = 'Confirm Kiosk Restart';
+            msgEl.innerHTML = 'Are you sure you want to run <strong>Kiosk\\kiosk-mode.bat</strong> on <strong>' + targetName + '</strong>?';
+            confirmBtn.className = 'btn btn-warning';
+            confirmBtn.innerText = 'Restart Kiosk';
         } else if (actionType.includes('MAINTENANCE')) {
             titleEl.innerText = 'Confirm Maintenance Mode';
             msgEl.innerHTML = 'Are you sure you want to put <strong>' + targetName + '</strong> into Maintenance mode?';

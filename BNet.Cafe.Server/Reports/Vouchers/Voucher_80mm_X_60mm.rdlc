@@ -130,7 +130,7 @@
                                           <Paragraph>
                                             <TextRuns>
                                               <TextRun>
-                                                <Value>=Fields!DataColumn3.Value</Value>
+                                                <Value>=Fields!DataColumn4.Value</Value>
                                                 <Style>
                                                   <FontSize>12pt</FontSize>
                                                 </Style>
@@ -200,7 +200,7 @@
                                           <Paragraph>
                                             <TextRuns>
                                               <TextRun>
-                                                <Value>=Fields!DataColumn4.Value</Value>
+                                                <Value>=Fields!DataColumn5.Value</Value>
                                                 <Style>
                                                   <FontSize>12pt</FontSize>
                                                 </Style>
@@ -270,7 +270,7 @@
                                           <Paragraph>
                                             <TextRuns>
                                               <TextRun>
-                                                <Value>=Fields!DataColumn5.Value</Value>
+                                                <Value>=Fields!DataColumn6.Value</Value>
                                                 <Style>
                                                   <FontSize>12pt</FontSize>
                                                 </Style>
@@ -338,24 +338,17 @@
                             </Border>
                           </Style>
                         </Line>
-                        <Textbox Name="Textbox7">
+                        <Textbox Name="DataColumn2">
                           <CanGrow>true</CanGrow>
                           <KeepTogether>true</KeepTogether>
                           <Paragraphs>
                             <Paragraph>
                               <TextRuns>
                                 <TextRun>
-                                  <Value>BNet Cafe</Value>
+                                  <Value>=Fields!DataColumn2.Value</Value>
                                   <Style>
                                     <FontSize>14pt</FontSize>
                                     <FontWeight>Bold</FontWeight>
-                                  </Style>
-                                </TextRun>
-                                <TextRun>
-                                  <Value>
-Voucher</Value>
-                                  <Style>
-                                    <FontSize>14pt</FontSize>
                                   </Style>
                                 </TextRun>
                               </TextRuns>
@@ -364,10 +357,10 @@ Voucher</Value>
                               </Style>
                             </Paragraph>
                           </Paragraphs>
-                          <rd:DefaultName>Textbox7</rd:DefaultName>
+                          <rd:DefaultName>DataColumn2</rd:DefaultName>
                           <Top>0.125in</Top>
                           <Left>1.15822in</Left>
-                          <Height>0.43333in</Height>
+                          <Height>0.47499in</Height>
                           <Width>1.91131in</Width>
                           <ZIndex>3</ZIndex>
                           <Style>
@@ -397,7 +390,7 @@ Voucher</Value>
                                           <Paragraph>
                                             <TextRuns>
                                               <TextRun>
-                                                <Value>=Fields!DataColumn2.Value</Value>
+                                                <Value>=Fields!DataColumn3.Value</Value>
                                                 <Style>
                                                   <FontSize>16pt</FontSize>
                                                   <FontWeight>Bold</FontWeight>

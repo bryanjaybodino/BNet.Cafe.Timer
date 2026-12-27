@@ -76,6 +76,17 @@
                     </div>
                 </div>
 
+                <!-- Kiosk Restart Command -->
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px; border-radius: 8px; background-color: var(--bg-light-tertiary); flex-wrap: wrap; gap: 16px;">
+                    <div>
+                        <h3 style="font-size: 16px; font-weight: 600; color: var(--text-light); margin-bottom: 4px;">Kiosk Restart Command</h3>
+                        <span style="font-size: 13px; color: var(--text-light-secondary);">Runs Kiosk\kiosk-mode.bat on the server machine via the WebSocket service.</span>
+                    </div>
+                    <div>
+                        <span class="btn btn-warning" onclick="openMaintenanceModal('KIOSK_PATCH', 'Kiosk')">Kiosk Restart</span>
+                    </div>
+                </div>
+
                 <!-- Global Maintenance Command -->
                 <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px; border-radius: 8px; background-color: var(--bg-light-tertiary); flex-wrap: wrap; gap: 16px;">
                     <div>

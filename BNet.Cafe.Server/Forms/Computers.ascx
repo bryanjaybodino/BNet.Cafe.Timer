@@ -79,6 +79,190 @@
                 <span class="bnet-badge-status green">Ready</span>
             </div>
         </div>
+
+        <style>
+            .bnet-income-strip {
+                display: grid;
+                grid-template-columns: 1.25fr repeat(4, minmax(0, 1fr));
+                gap: 10px;
+                margin-bottom: 12px;
+            }
+
+            .bnet-income-item {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 10px;
+                padding: 10px 14px;
+                border-radius: 10px;
+                background-color: var(--bg-light-secondary);
+                border: 1px solid var(--border-light);
+                color: var(--text-light);
+                box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+            }
+
+            .bnet-income-item.total {
+                background-color: rgba(16, 185, 129, 0.14);
+                border-color: rgba(16, 185, 129, 0.35);
+                color: #059669;
+            }
+
+            [data-theme="dark"] .bnet-income-item.total {
+                background-color: rgba(16, 185, 129, 0.18);
+                border-color: rgba(52, 211, 153, 0.38);
+                color: #34d399;
+            }
+
+            .bnet-income-meta {
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+                min-width: 0;
+            }
+
+            .bnet-income-label {
+                font-size: 0.72rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                color: var(--text-light-secondary);
+                white-space: nowrap;
+            }
+
+            .bnet-income-item.total .bnet-income-label {
+                color: #059669;
+            }
+
+            [data-theme="dark"] .bnet-income-item.total .bnet-income-label {
+                color: #34d399;
+            }
+
+            .bnet-income-val {
+                font-size: 1.05rem;
+                font-weight: 800;
+                line-height: 1.15;
+                color: var(--text-light);
+                font-variant-numeric: tabular-nums;
+                white-space: nowrap;
+            }
+
+            .bnet-income-item.total .bnet-income-val {
+                font-size: 1.2rem;
+                color: #047857;
+            }
+
+            [data-theme="dark"] .bnet-income-item.total .bnet-income-val {
+                color: #6ee7b7;
+            }
+
+            .bnet-income-icon {
+                font-size: 0.95rem;
+                color: var(--text-light-secondary);
+                flex-shrink: 0;
+            }
+
+            .bnet-income-badge {
+                font-size: 0.68rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+                padding: 3px 8px;
+                border-radius: 999px;
+                color: #059669;
+                background-color: rgba(16, 185, 129, 0.16);
+                border: 1px solid rgba(16, 185, 129, 0.35);
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+
+            [data-theme="dark"] .bnet-income-badge {
+                color: #34d399;
+                background-color: rgba(16, 185, 129, 0.22);
+                border-color: rgba(52, 211, 153, 0.4);
+            }
+
+            @media (max-width: 1100px) {
+                .bnet-income-strip {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                }
+
+                .bnet-income-item.total {
+                    grid-column: 1 / -1;
+                }
+            }
+
+            @media (max-width: 640px) {
+                .bnet-income-strip {
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 8px;
+                }
+
+                .bnet-income-item.total {
+                    grid-column: 1 / -1;
+                }
+
+                .bnet-income-item {
+                    padding: 9px 11px;
+                }
+
+                .bnet-income-val {
+                    font-size: 0.98rem;
+                }
+            }
+        </style>
+
+        <div class="bnet-income-strip" aria-label="Income Summary">
+            <div class="bnet-income-item total">
+                <div class="bnet-income-meta">
+                    <span class="bnet-income-label">Total Income</span>
+                    <span class="bnet-income-val">
+                        <asp:Label ID="Label_TotalIncome" runat="server" Text="₱0.00"></asp:Label>
+                    </span>
+                </div>
+                <span class="bnet-income-badge">Total</span>
+            </div>
+
+            <div class="bnet-income-item">
+                <div class="bnet-income-meta">
+                    <span class="bnet-income-label">Total Rental</span>
+                    <span class="bnet-income-val">
+                        <asp:Label ID="Label_TotalRental" runat="server" Text="₱0.00"></asp:Label>
+                    </span>
+                </div>
+                <i class="fa-solid fa-desktop bnet-income-icon"></i>
+            </div>
+
+            <div class="bnet-income-item">
+                <div class="bnet-income-meta">
+                    <span class="bnet-income-label">Top Up</span>
+                    <span class="bnet-income-val">
+                        <asp:Label ID="Label_TopUp" runat="server" Text="₱0.00"></asp:Label>
+                    </span>
+                </div>
+                <i class="fa-solid fa-wallet bnet-income-icon"></i>
+            </div>
+
+            <div class="bnet-income-item">
+                <div class="bnet-income-meta">
+                    <span class="bnet-income-label">Sales Revenue</span>
+                    <span class="bnet-income-val">
+                        <asp:Label ID="Label_SalesRevenue" runat="server" Text="₱0.00"></asp:Label>
+                    </span>
+                </div>
+                <i class="fa-solid fa-cart-shopping bnet-income-icon"></i>
+            </div>
+
+            <div class="bnet-income-item">
+                <div class="bnet-income-meta">
+                    <span class="bnet-income-label">Voucher Income</span>
+                    <span class="bnet-income-val">
+                        <asp:Label ID="Label_VoucherIncome" runat="server" Text="₱0.00"></asp:Label>
+                    </span>
+                </div>
+                <i class="fa-solid fa-ticket bnet-income-icon"></i>
+            </div>
+        </div>
+
         <div class="bnet-table-wrapper">
             <div class="bnet-table-toolbar">
                 <div class="toolbar-filters">
