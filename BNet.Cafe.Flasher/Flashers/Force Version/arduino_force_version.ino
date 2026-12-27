@@ -731,8 +731,17 @@ void loop() {
       Serial.print(F(" value="));
       Serial.println(value);
     }
-    if (value > 0 && !locked) {
-      Serial.println(value);   // e.g. "5\r\n"
+    // Coins inserted close together merge into one count (e.g. 1 + 1 = 2 pulses).
+    // 1 pulse = 1 peso, so split the total into normal coin values instead of dropping it.
+    if (!locked) {
+      const int coinValues[] = {20, 10, 5, 1};
+      int left = count;
+      for (uint8_t i = 0; i < 4; i++) {
+        while (left >= coinValues[i]) {
+          Serial.println(coinValues[i]);   // e.g. "5\r\n"
+          left -= coinValues[i];
+        }
+      }
     }
   }
 
