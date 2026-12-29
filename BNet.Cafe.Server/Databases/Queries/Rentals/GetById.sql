@@ -1,4 +1,0 @@
-﻿SELECT * FROM rentals 
-WHERE DBId = '{DBId}'
-ORDER BY DBId DESC 
-LIMIT 1
