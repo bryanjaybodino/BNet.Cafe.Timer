@@ -247,6 +247,7 @@ body {
     display: flex;
     align-items: center;
     gap: 16px;
+    min-width: 0;
 }
 
 .content-header {
@@ -468,15 +469,27 @@ input, select, textarea, button {
     padding: 8px;
     border-radius: 8px;
     transition: none;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
 }
 
     .user-menu:hover {
         background-color: var(--bg-light-tertiary);
     }
 
+    .user-menu > span:not(.user-avatar),
+    .user-menu .user-name {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
 .user-avatar {
     width: 36px;
     height: 36px;
+    flex-shrink: 0;
     border-radius: 50%;
     background: linear-gradient(135deg, var(--primary), var(--secondary));
     display: flex;
@@ -631,6 +644,22 @@ i {
         padding: 12px 16px;
         height: 60px;
     }
+
+    .topbar-left,
+    .topbar-right {
+        gap: 8px;
+    }
+
+    .user-menu {
+        padding: 4px 6px;
+        gap: 8px;
+    }
+
+        .user-menu > span:not(.user-avatar),
+        .user-menu .user-name {
+            max-width: 96px;
+            font-size: 13px;
+        }
 
     .content-header h1 {
         font-size: 22px;
@@ -1322,3 +1351,114 @@ details[open] > .menu-header .arrow {
         border-bottom: none;
         transform: translateX(-50%) rotate(45deg);
     }
+
+/* ==========================================
+   FLOATING CHAT TICKET WIDGET (COMPACT)
+   ========================================== */
+.floating-ticket-widget {
+    position: fixed;
+    right: -100px;
+    bottom: -100px;
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.floating-ticket-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--primary-dark);
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.1;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+}
+
+    .floating-ticket-btn i {
+        font-size: 12px;
+    }
+
+    .floating-ticket-btn:hover {
+        filter: brightness(1.06);
+    }
+
+.floating-ticket-popover {
+    display: none;
+    width: 236px;
+    background-color: var(--bg-light-secondary);
+    border: 1px solid var(--border-light);
+    border-radius: 10px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+    overflow: hidden;
+}
+
+    .floating-ticket-popover.show {
+        display: block;
+    }
+
+.floating-ticket-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-light);
+    border-bottom: 1px solid var(--border-light);
+    background-color: var(--bg-light-tertiary);
+}
+
+.floating-ticket-close {
+    background: none;
+    border: none;
+    color: var(--text-light-secondary);
+    cursor: pointer;
+    padding: 2px;
+    font-size: 12px;
+    line-height: 1;
+}
+
+    .floating-ticket-close:hover {
+        color: var(--text-light);
+    }
+
+.floating-ticket-body {
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+    .floating-ticket-body p {
+        margin: 0;
+        font-size: 12px;
+        line-height: 1.35;
+        color: var(--text-light-secondary);
+    }
+
+.floating-ticket-go {
+    width: 100%;
+    justify-content: center;
+    padding: 6px 10px;
+    font-size: 12px;
+}
+
+@media (max-width: 768px) {
+    .floating-ticket-widget {
+        right: 10px;
+        bottom: 10px;
+    }
+
+    .floating-ticket-popover {
+        width: calc(100vw - 20px);
+        max-width: 248px;
+    }
+}

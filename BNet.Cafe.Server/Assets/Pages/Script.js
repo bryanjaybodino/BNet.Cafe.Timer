@@ -49,9 +49,38 @@ window.addEventListener('resize', () => {
         container.classList.remove('sidebar-open');
     }
 });
+function truncateUserMenuText(maxChars = 16) {
+    document.querySelectorAll(
+        '.user-menu .user-name, .user-menu .user-info > :first-child, .user-menu [id$="label_FullName"]'
+    ).forEach(el => {
+        if (el.closest('.dropdown-menu, .user-dropdown, .bnet-dropdown-menu, [class*="logout"]')) return;
+
+        const full = (el.getAttribute('data-full-text') || el.textContent || '').trim();
+        if (!full) return;
+
+        el.setAttribute('data-full-text', full);
+        el.setAttribute('title', full);
+
+        el.textContent = full.length > maxChars
+            ? full.slice(0, maxChars).trimEnd() + '...'
+            : full;
+    });
+}
+// Trim .user-avatar text to 2 characters max (handles server-rendered initials like "MWM")
+function normalizeUserAvatars() {
+    document.querySelectorAll('.user-avatar').forEach(avatar => {
+        const text = (avatar.textContent || '').trim().toUpperCase();
+        if (text.length > 2) {
+            avatar.textContent = text.slice(0, 2);
+        }
+    });
+}
 
 // Auto-expand parent <details> menu-group if an active sub-item is present
 document.addEventListener('DOMContentLoaded', () => {
+    normalizeUserAvatars();
+    truncateUserMenuText(10);
+
     const activeLink = document.querySelector('.sidebar-menu a.active');
     if (activeLink) {
         const parentDetails = activeLink.closest('details.menu-group');
@@ -532,4 +561,170 @@ window.addEventListener('pageshow', (event) => {
             hideTip();
         }
     });
+})();
+
+
+
+// =============================================================================
+// Floating Ticket Widget (Draggable + Bottom-Right Default + Popover)
+// =============================================================================
+(function () {
+    function initFloatingTicketWidget() {
+        var widget = document.getElementById('floatingTicketWidget');
+        var btn = document.getElementById('floatingTicketBtn');
+        var popover = document.getElementById('floatingTicketPopover');
+        var closeBtn = document.getElementById('floatingTicketClose');
+        if (!widget || !btn || !popover) return;
+        if (widget.dataset.ticketInit === '1') return;
+        widget.dataset.ticketInit = '1';
+
+        var STORAGE_KEY = 'floatingTicketPos';
+        var DEFAULT_OFFSET = window.innerWidth <= 768 ? 10 : 8;
+        var drag = null;
+        var moved = false;
+
+        // Keep the popover out of the widget's layout so it can be placed separately
+        popover.style.setProperty('position', 'fixed', 'important');
+        btn.style.touchAction = 'none'; // lets a finger drag it without scrolling the page
+        btn.style.cursor = 'grab';
+        btn.title = 'Tickets (drag to move)';
+
+        function clamp(value, min, max) {
+            return Math.max(min, Math.min(value, max));
+        }
+
+        function applyBottomRightDefault() {
+            var offset = window.innerWidth <= 768 ? 10 : 8;
+            widget.style.setProperty('left', 'auto', 'important');
+            widget.style.setProperty('top', 'auto', 'important');
+            widget.style.setProperty('right', offset + 'px', 'important');
+            widget.style.setProperty('bottom', offset + 'px', 'important');
+            if (popover.classList.contains('show')) placePopover();
+        }
+
+        // Move the widget so the button's top-left corner lands at (x, y), inside the screen
+        function moveTo(x, y) {
+            var b = btn.getBoundingClientRect();
+            var w = widget.getBoundingClientRect();
+            var maxX = Math.max(8, document.documentElement.clientWidth - b.width - 8);
+            var maxY = Math.max(8, document.documentElement.clientHeight - b.height - 8);
+            x = clamp(x, 8, maxX);
+            y = clamp(y, 8, maxY);
+            widget.style.setProperty('left', (x - (b.left - w.left)) + 'px', 'important');
+            widget.style.setProperty('top', (y - (b.top - w.top)) + 'px', 'important');
+            widget.style.setProperty('right', 'auto', 'important');
+            widget.style.setProperty('bottom', 'auto', 'important');
+            if (popover.classList.contains('show')) placePopover();
+        }
+
+        // Open above the button, or below it when there is no room above
+        function placePopover() {
+            var b = btn.getBoundingClientRect();
+            var width = popover.offsetWidth;
+            var height = popover.offsetHeight;
+            var top = b.top - height - 10;
+            if (top < 8) top = b.bottom + 10;
+            var left = clamp(b.right - width, 8, document.documentElement.clientWidth - width - 8);
+            popover.style.setProperty('left', left + 'px', 'important');
+            popover.style.setProperty('top', top + 'px', 'important');
+            popover.style.setProperty('right', 'auto', 'important');
+            popover.style.setProperty('bottom', 'auto', 'important');
+        }
+
+        btn.addEventListener('pointerdown', function (e) {
+            if (e.button !== 0) return;
+            var b = btn.getBoundingClientRect();
+            drag = { startX: e.clientX, startY: e.clientY, offX: e.clientX - b.left, offY: e.clientY - b.top };
+            moved = false;
+            btn.setPointerCapture(e.pointerId);
+        });
+
+        btn.addEventListener('pointermove', function (e) {
+            if (!drag) return;
+            // Ignore tiny shakes so a normal click still opens the popover
+            if (!moved && Math.abs(e.clientX - drag.startX) < 6 && Math.abs(e.clientY - drag.startY) < 6) return;
+            moved = true;
+            btn.style.cursor = 'grabbing';
+            moveTo(e.clientX - drag.offX, e.clientY - drag.offY);
+        });
+
+        function endDrag() {
+            if (!drag) return;
+            drag = null;
+            btn.style.cursor = 'grab';
+            if (!moved) return;
+            var b = btn.getBoundingClientRect();
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ x: b.left, y: b.top })); } catch (err) { }
+        }
+        btn.addEventListener('pointerup', endDrag);
+        btn.addEventListener('pointercancel', endDrag);
+
+        function restorePosition() {
+            var saved = null;
+            try {
+                var pos = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                if (pos && typeof pos.x === 'number' && typeof pos.y === 'number') {
+                    saved = pos;
+                }
+            } catch (err) { }
+
+            if (saved) {
+                moveTo(saved.x, saved.y);
+            } else {
+                applyBottomRightDefault();
+            }
+        }
+
+        if (document.readyState === 'complete') {
+            restorePosition();
+        } else {
+            window.addEventListener('load', restorePosition);
+        }
+
+        window.addEventListener('resize', function () {
+            restorePosition();
+            if (popover.classList.contains('show')) placePopover();
+        });
+
+        function setOpen(isOpen) {
+            popover.classList.toggle('show', isOpen);
+            if (isOpen) placePopover();
+            btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        }
+
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            // Don't open the popover when the click is just the end of a drag
+            if (moved && e.detail !== 0) { moved = false; return; }
+            setOpen(!popover.classList.contains('show'));
+        });
+
+        if (closeBtn) {
+            closeBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                setOpen(false);
+            });
+        }
+
+        document.addEventListener('click', function (e) {
+            if (!widget.contains(e.target)) {
+                setOpen(false);
+            }
+        });
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') {
+                setOpen(false);
+            }
+        });
+
+        // Ensure default offset constant is referenced cleanly
+        void DEFAULT_OFFSET;
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initFloatingTicketWidget);
+    } else {
+        initFloatingTicketWidget();
+    }
 })();

@@ -25,7 +25,7 @@
     <link href="Assets/fontawesome/font-awesome.min.css" rel="stylesheet" />
     <% Response.Write(BNet.Cafe.Server.Services.FileCssHelper.StyleSheetVersion("Assets/bundle.min.css")); %>
 </head>
-<body oncontextmenu="return false;">
+<body>
     <div id="pageLoadingOverlay" class="loading-overlay">
         <div class="loading-spinner"></div>
     </div>
@@ -287,6 +287,10 @@
                             </div>
 
                             <div class="bnet-dropdown-menu">
+                                <a runat="server" id="ResetPassword" class="bnet-dropdown-item">
+                                    <i class="fas fa-key"></i>
+                                    <span>Change Password</span>
+                                </a>
                                 <a href="BNetPage.aspx?Logout=true" class="bnet-dropdown-item">
                                     <i class="fas fa-right-from-bracket"></i>
                                     <span>Logout</span>
@@ -306,6 +310,29 @@
                 </form>
             </div>
         </div>
+    </div>
+
+    <!-- Floating Chat Ticket Launcher -->
+    <div class="floating-ticket-widget" id="floatingTicketWidget">
+        <div class="floating-ticket-popover" id="floatingTicketPopover" role="dialog" aria-label="Ticket Support">
+            <div class="floating-ticket-header">
+                <span>Ticket Support</span>
+                <button type="button" class="floating-ticket-close" id="floatingTicketClose" aria-label="Close ticket launcher">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="floating-ticket-body">
+                <p>Need to report an issue or track a GitHub ticket?</p>
+                <a href="?Form=Tickets" class="btn btn-primary floating-ticket-go" onclick="navigateTo('?Form=Tickets'); return false;">
+                    <i class="fa-solid fa-ticket"></i>
+                    <span>Open Tickets</span>
+                </a>
+            </div>
+        </div>
+        <button type="button" class="floating-ticket-btn" id="floatingTicketBtn" title="Tickets" aria-label="Open Tickets">
+            <i class="fa-solid fa-comments"></i>
+            <span class="floating-ticket-label">Tickets</span>
+        </button>
     </div>
 </body>
 </html>

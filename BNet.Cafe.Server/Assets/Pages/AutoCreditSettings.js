@@ -62,7 +62,7 @@ function editAutoCreditRule(buttonElement) {
     const id = buttonElement.getAttribute('data-id');
     const creditName = buttonElement.getAttribute('data-creditname');
     const tier = buttonElement.getAttribute('data-tier');
-    const triggerDate = buttonElement.getAttribute('data-triggerdate');
+    const triggerDate = (buttonElement.getAttribute('data-triggerdate') || '').trim();
     const points = buttonElement.getAttribute('data-points');
 
     const hiddenId = document.querySelector('[id$="HiddenField_AutoCreditId"]');
@@ -75,7 +75,12 @@ function editAutoCreditRule(buttonElement) {
     if (hiddenId) hiddenId.value = id;
     if (txtCreditName) txtCreditName.value = creditName;
     if (ddlTier) ddlTier.value = tier;
-    if (txtTriggerDate) txtTriggerDate.value = triggerDate;
+    if (txtTriggerDate) {
+        txtTriggerDate.value = triggerDate;
+        if (txtTriggerDate.bnetDatePicker) {
+            txtTriggerDate.bnetDatePicker.setValue(triggerDate);
+        }
+    }
     if (txtPoints) txtPoints.value = parseFloat(points).toFixed(2);
 
     if (btnSubmit) {

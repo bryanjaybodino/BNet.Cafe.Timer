@@ -22,7 +22,7 @@
                                     Contain Word <span class="required-badge">*</span>
                                 </label>
                                 <asp:TextBox ID="TextBox_ContainWord" runat="server"
-                                    CssClass="form-control pricing-input" placeholder="e.g. chrome, notepad" MaxLength="255"></asp:TextBox>
+                                    CssClass="form-control pricing-input" placeholder="e.g. Facebook, BPI" MaxLength="255"></asp:TextBox>
                             </div>
 
                             <!-- Action Buttons -->
