@@ -383,8 +383,8 @@ a50562d5b3dacccd3e2e5df6a29d532b90f9ce24	Website/assets/wiring-arduino-leonardo.
 d7c3c7b9ef705a56b62e998686f58bbb49978bf4	Website/assets/wiring-raspberry-pi-pico.png
 4ff46a19aea882da5b6107cc5a2eb948e029b54d	Website/index.html
 039acba0f41cd26dc44c378d8b1de62112b5dd12	XamppGuide.aspx
-f008ed211c2daccee01d51d7ea58aec7dbc178e5	bin/BNet.Cafe.Server.dll
-28c5ef80212f9cd84cfe7905487241935cf4aa21	bin/BNet.Cafe.Server.pdb
+d1973765d5f9fa2e52efdc3e53defcc68f937628	bin/BNet.Cafe.Server.dll
+d42ab061a5cb50e9a4ae14e0dfa3de07f5270ec1	bin/BNet.Cafe.Server.pdb
 63df4bec75f308dcb2583506f2a0a5ae93ccaf79	bin/BNet.Cafe.Websocket.exe
 bf6b486e28a75019c389f4be7ffd98d311640896	bin/BNet.Cafe.Websocket.exe.config
 c8e020727ffb38751c356ba3877b7b28f398844e	bin/BNet.Cafe.Websocket.pdb
