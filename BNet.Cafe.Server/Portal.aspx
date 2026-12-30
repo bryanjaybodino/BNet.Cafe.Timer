@@ -158,7 +158,7 @@
                                             </asp:TemplateField>
                                             <asp:TemplateField HeaderText="Time">
                                                 <ItemTemplate>
-                                                    <asp:Label ID="Label_DBTimeCreated" runat="server" Text='<%# Eval("DBTimeCreated") %>'></asp:Label>
+                                                    <asp:Label ID="Label_DBTimeCreated" runat="server" Text='<%# FormatDBTime(Eval("DBTimeCreated")) %>'></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
                                             <asp:TemplateField HeaderText="Minutes">
@@ -208,7 +208,7 @@
                                             </asp:TemplateField>
                                             <asp:TemplateField HeaderText="Time">
                                                 <ItemTemplate>
-                                                    <asp:Label ID="Label_PointsTime" runat="server" Text='<%# Eval("DBTimeCreated") %>'></asp:Label>
+                                                    <asp:Label ID="Label_PointsTime" runat="server" Text='<%# FormatDBTime(Eval("DBTimeCreated")) %>'></asp:Label>
                                                 </ItemTemplate>
                                             </asp:TemplateField>
                                             <asp:TemplateField HeaderText="Points">

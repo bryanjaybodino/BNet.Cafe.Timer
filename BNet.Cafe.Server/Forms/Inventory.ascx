@@ -77,7 +77,7 @@
 
                         <asp:TemplateField HeaderText="Date & Time" ItemStyle-Width="200px">
                             <ItemTemplate>
-                                <asp:Label ID="Label_DBDateCreated_DBTimeCreated" runat="server" Text='<%# string.Format("{0} - {1}", Eval("DBDateCreated"), Eval("DBTimeCreated")) %>'></asp:Label>
+                                <asp:Label ID="Label_DBDateCreated_DBTimeCreated" runat="server" Text='<%# string.Format("{0} - {1}", Eval("DBDateCreated"), FormatDBTime(Eval("DBTimeCreated"))) %>'></asp:Label>
                             </ItemTemplate>
                         </asp:TemplateField>
                     </Columns>

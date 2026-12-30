@@ -32,6 +32,11 @@
             notes: "How to use client admin control"
         },
         {
+            title: "TAGALOG - BNet Cafe App Portable Maker Tutorial",
+            url: "https://www.youtube.com/watch?v=A6ddrSZ77rc",
+            notes: "Demo how to create portable applicaiton - sample Roblox"
+        },
+        {
             title: "KIOSK Centralized Coinslot - WITH MONITOR",
             url: "https://www.facebook.com/reel/1356232633059146",
             notes: "How to use kiosk using with monitor"

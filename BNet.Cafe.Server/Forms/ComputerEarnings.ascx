@@ -154,7 +154,7 @@
 
                         <asp:TemplateField HeaderText="Date & Time Created" ItemStyle-Width="220px">
                             <ItemTemplate>
-                                <asp:Label ID="Label_DBDateCreated_DBTimeCreated" runat="server" Text='<%# string.Format("{0} - {1}", Eval("DBDateCreated"), Eval("DBTimeCreated")) %>'></asp:Label>
+                                <asp:Label ID="Label_DBDateCreated_DBTimeCreated" runat="server" Text='<%# string.Format("{0} - {1}", Eval("DBDateCreated"), FormatDBTime(Eval("DBTimeCreated"))) %>'></asp:Label>
                             </ItemTemplate>
                         </asp:TemplateField>
 
@@ -168,7 +168,7 @@
 
                         <asp:TemplateField HeaderText="Date & Time Deleted" ItemStyle-Width="220px">
                             <ItemTemplate>
-                                <asp:Label ID="Label_DBDateDeleted_DBTimeDeleted" runat="server" Text='<%# string.IsNullOrEmpty(Eval("DBDateDeleted") as string) ? "--" : string.Format("{0} - {1}", Eval("DBDateDeleted"), Eval("DBTimeDeleted")) %>'></asp:Label>
+                                <asp:Label ID="Label_DBDateDeleted_DBTimeDeleted" runat="server" Text='<%# string.IsNullOrEmpty(Eval("DBDateDeleted") as string) ? "--" : string.Format("{0} - {1}", Eval("DBDateDeleted"), FormatDBTime(Eval("DBTimeDeleted"))) %>'></asp:Label>
                             </ItemTemplate>
                         </asp:TemplateField>
                     </Columns>

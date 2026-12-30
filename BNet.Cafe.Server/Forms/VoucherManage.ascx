@@ -170,7 +170,7 @@
 
                         <asp:TemplateField HeaderText="Date &amp; Time Created" ItemStyle-Width="200px">
                             <ItemTemplate>
-                                <%# string.Format("{0} - {1}", Eval("DBDateCreated"), Eval("DBTimeCreated")) %>
+                                <%# string.Format("{0} - {1}", Eval("DBDateCreated"), FormatDBTime(Eval("DBTimeCreated"))) %>
                             </ItemTemplate>
                         </asp:TemplateField>
                     </Columns>
