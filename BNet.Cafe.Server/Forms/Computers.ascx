@@ -8,6 +8,7 @@
 <%@ Register Src="~/Forms/Modals/RemoteCleanUp.ascx" TagPrefix="uc1" TagName="RemoteCleanUp" %>
 <%@ Register Src="~/Forms/Modals/RemoteWakeUp.ascx" TagPrefix="uc1" TagName="RemoteWakeUp" %>
 <%@ Register Src="~/Forms/Modals/RemoteAnnouncements.ascx" TagPrefix="uc1" TagName="RemoteAnnouncements" %>
+<%@ Register Src="~/Forms/Modals/RemoteClientPatcher.ascx" TagPrefix="uc1" TagName="RemoteClientPatcher" %>
 
 
 <asp:UpdatePanel ID="UpdatePanel1" runat="server">
@@ -195,6 +196,13 @@
                                                 <i class="fa-solid fa-power-off" style="color: var(--primary);"></i>Wake up PC (WoL)
                                             </a>
                                         </asp:Panel>
+                                        <asp:Panel ID="Panel_PatchClient" Visible='<%# Eval("IsPatchClientVisible") %>' runat="server">
+                                            <a class="bnet-dropdown-item"
+                                                style="color: var(--sb-accent); font-weight: 600;"
+                                                onclick="openPatchClientModal('<%# Eval("DBId") %>', '<%# Eval("DBComputerName") %>')">
+                                                <i class="fa-solid fa-download" style="color: var(--sb-accent);"></i>Patch Client
+                                            </a>
+                                        </asp:Panel>
                                         <asp:Panel ID="Panel_ManageRental" Visible='<%# Eval("IsManageRentalVisible") %>' runat="server">
                                             <a onclick="navigateTo('BNetPage.aspx?Form=RentalManage&id=<%# Eval("DBId") %>')" class="bnet-dropdown-item">
                                                 <i class="fa-regular fa-clock"></i>Manage Rental Session
@@ -330,5 +338,6 @@
         <uc1:RemoteCleanUp runat="server" ID="RemoteCleanUp" />
         <uc1:RemoteWakeUp runat="server" ID="RemoteWakeUp" />
         <uc1:RemoteAnnouncements runat="server" ID="RemoteAnnouncements" />
+        <uc1:RemoteClientPatcher runat="server" ID="RemoteClientPatcher" />
     </ContentTemplate>
 </asp:UpdatePanel>
