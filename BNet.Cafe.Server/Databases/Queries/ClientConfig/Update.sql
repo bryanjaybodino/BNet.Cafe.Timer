@@ -31,5 +31,6 @@ SET
     DBKioskIdleTimer = '{DBKioskIdleTimer}',
     DBKioskType = '{DBKioskType}',
     DBKioskBillChanger = '{DBKioskBillChanger}',
+    DBOpenTimeStartingAmount = '{DBOpenTimeStartingAmount}',
     DBId = '{DBId}'
 WHERE DBId = '{DBId}';

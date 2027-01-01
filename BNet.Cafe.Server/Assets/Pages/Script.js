@@ -376,7 +376,6 @@ function RangeMinTodayValidation(text1) {
 // =============================================================================
 //oninput="return NumberOnly(this);"
 function NumberOnly(e) {
-    if (!e || e.type === "number") return;
 
     e.value = String(e.value || "")
         .replace(/\D/g, "")

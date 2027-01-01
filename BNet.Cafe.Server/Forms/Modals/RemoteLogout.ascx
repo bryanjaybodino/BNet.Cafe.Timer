@@ -185,6 +185,9 @@
                     var computedAmount = (data && typeof data.totalAmount !== 'undefined') ? Number(data.totalAmount) : 0;
                     if (isNaN(computedAmount)) computedAmount = 0;
 
+                    var startingOpentimeAmount = getLogoutBillingText(container).replace('₱', '').trim();        
+                    computedAmount = (startingOpentimeAmount >= computedAmount) ? startingOpentimeAmount : computedAmount;
+
                     if (amountField) amountField.value = computedAmount.toFixed(2);
                     if (minutesField && data && typeof data.totalMinutes !== 'undefined') {
                         minutesField.value = data.totalMinutes;

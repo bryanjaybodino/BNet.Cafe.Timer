@@ -52,6 +52,9 @@
                 <button type="button" class="config-tab-btn" onclick="switchConfigTab(event, 'tab-bypass')">
                     <i class="fa-solid fa-user-shield"></i>Login Bypass
                 </button>
+                <button type="button" class="config-tab-btn" onclick="switchConfigTab(event, 'tab-others')">
+                    <i class="fa-solid fa-gear"></i>Others
+                </button>
             </div>
 
             <div class="card">
@@ -65,32 +68,6 @@
                             <i class="fa-solid fa-stopwatch" style="color: var(--primary);"></i>BNet Timer Config
                         </h3>
                         <p style="font-size: 12px; color: var(--text-light-secondary);">Configure core system accounts, time zones, and timer features.</p>
-                    </div>
-
-                    <div class="form-group" style="margin-bottom: 20px;">
-                        <label for="<%= CheckBox_AccountCreationAllowed.ClientID %>" class="toggle-label">
-                            <div class="toggle-text">
-                                <span class="toggle-title">Account Creation Allowed</span>
-                                <span class="toggle-desc">Enable or disable client-side user account registration.</span>
-                            </div>
-                            <label class="switch">
-                                <asp:CheckBox ID="CheckBox_AccountCreationAllowed" runat="server" />
-                                <span class="slider round"></span>
-                            </label>
-                        </label>
-                    </div>
-
-                    <div class="form-group" style="margin-bottom: 20px;">
-                        <label for="<%= CheckBox_AdminAutoLogout.ClientID %>" class="toggle-label">
-                            <div class="toggle-text">
-                                <span class="toggle-title">Admin Auto Logout</span>
-                                <span class="toggle-desc">Automatically log out admin sessions when idle or inactive.</span>
-                            </div>
-                            <label class="switch">
-                                <asp:CheckBox ID="CheckBox_AdminAutoLogout" runat="server" />
-                                <span class="slider round"></span>
-                            </label>
-                        </label>
                     </div>
 
                     <div class="form-group" style="margin-bottom: 20px;">
@@ -123,29 +100,8 @@
                     </div>
 
                     <div class="form-group" style="margin-bottom: 20px;">
-                        <label for="<%= CheckBox_DesktopSlideShow.ClientID %>" class="toggle-label">
-                            <div class="toggle-text">
-                                <span class="toggle-title">Desktop Slide Show</span>
-                                <span class="toggle-desc">Enable background desktop image slideshow when idle.</span>
-                            </div>
-                            <label class="switch">
-                                <asp:CheckBox ID="CheckBox_DesktopSlideShow" runat="server" />
-                                <span class="slider round"></span>
-                            </label>
-                        </label>
-                    </div>
-
-                    <div class="form-group" style="margin-bottom: 20px;">
-                        <label for="<%= CheckBox_ResetShutdownCountdown.ClientID %>" class="toggle-label">
-                            <div class="toggle-text">
-                                <span class="toggle-title">Reset Shutdown Countdown</span>
-                                <span class="toggle-desc">Automatically reset timer on user interaction.</span>
-                            </div>
-                            <label class="switch">
-                                <asp:CheckBox ID="CheckBox_ResetShutdownCountdown" runat="server" />
-                                <span class="slider round"></span>
-                            </label>
-                        </label>
+                        <label for="<%= TextBox_OpenTimeStartingAmount.ClientID %>">Open Time Starting Amount</label>
+                        <asp:TextBox ID="TextBox_OpenTimeStartingAmount" oninput="NumberOnly(this);" TextMode="Number" runat="server" CssClass="form-control" placeholder="0.00" MaxLength="20"></asp:TextBox>
                     </div>
                 </div>
 
@@ -385,6 +341,70 @@
                     <div class="form-group" style="margin-bottom: 20px;">
                         <label for="<%= TextBox_LoginBypassPassword.ClientID %>">Login Bypass Password</label>
                         <asp:TextBox ID="TextBox_LoginBypassPassword" runat="server" CssClass="form-control" placeholder="@12345" MaxLength="100"></asp:TextBox>
+                    </div>
+                </div>
+
+                <!-- ==========================================
+                   TAB 7: OTHERS SECTION
+                   ========================================== -->
+                <div id="tab-others" class="config-tab-pane">
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="font-size: 16px; font-weight: 600; color: var(--text-light); display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-gear" style="color: var(--primary);"></i>Others
+                        </h3>
+                        <p style="font-size: 12px; color: var(--text-light-secondary);">Additional account, admin session, and desktop display options.</p>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="<%= CheckBox_DesktopSlideShow.ClientID %>" class="toggle-label">
+                            <div class="toggle-text">
+                                <span class="toggle-title">Desktop Slide Show</span>
+                                <span class="toggle-desc">Enable background desktop image slideshow when idle.</span>
+                            </div>
+                            <label class="switch">
+                                <asp:CheckBox ID="CheckBox_DesktopSlideShow" runat="server" />
+                                <span class="slider round"></span>
+                            </label>
+                        </label>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="<%= CheckBox_AccountCreationAllowed.ClientID %>" class="toggle-label">
+                            <div class="toggle-text">
+                                <span class="toggle-title">Account Creation Allowed</span>
+                                <span class="toggle-desc">Enable or disable client-side user account registration.</span>
+                            </div>
+                            <label class="switch">
+                                <asp:CheckBox ID="CheckBox_AccountCreationAllowed" runat="server" />
+                                <span class="slider round"></span>
+                            </label>
+                        </label>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="<%= CheckBox_AdminAutoLogout.ClientID %>" class="toggle-label">
+                            <div class="toggle-text">
+                                <span class="toggle-title">Admin Auto Logout</span>
+                                <span class="toggle-desc">Automatically log out admin sessions when idle or inactive.</span>
+                            </div>
+                            <label class="switch">
+                                <asp:CheckBox ID="CheckBox_AdminAutoLogout" runat="server" />
+                                <span class="slider round"></span>
+                            </label>
+                        </label>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="<%= CheckBox_ResetShutdownCountdown.ClientID %>" class="toggle-label">
+                            <div class="toggle-text">
+                                <span class="toggle-title">Reset Shutdown Countdown</span>
+                                <span class="toggle-desc">Automatically reset timer on user interaction.</span>
+                            </div>
+                            <label class="switch">
+                                <asp:CheckBox ID="CheckBox_ResetShutdownCountdown" runat="server" />
+                                <span class="slider round"></span>
+                            </label>
+                        </label>
                     </div>
                 </div>
                 <!-- ========================================== -->

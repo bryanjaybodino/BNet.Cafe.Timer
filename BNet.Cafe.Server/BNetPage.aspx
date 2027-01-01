@@ -36,7 +36,7 @@
         <div class="sidebar" id="sidebar">
             <div class="logo">
                 <i class="fas fa-cube"></i>
-                <span>BNet Cafe</span>
+                <span runat="server" id="ComshopName">BNet Cafe</span>
                 <asp:Label ID="lblServerIp" runat="server" Text="" />
             </div>
 

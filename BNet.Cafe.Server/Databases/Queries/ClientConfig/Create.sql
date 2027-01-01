@@ -30,6 +30,7 @@
     DBKioskIdleTimer,
     DBKioskType,
     DBKioskBillChanger,
+    DBOpenTimeStartingAmount,
     DBDateCreated,
     DBTimeCreated,
     DBIsDeleted
@@ -66,6 +67,7 @@ VALUES (
     '{DBKioskIdleTimer}',
     '{DBKioskType}',
     '{DBKioskBillChanger}',
+    '{DBOpenTimeStartingAmount}',
     '{DBDateCreated}',
     '{DBTimeCreated}',
     '{DBIsDeleted}'
