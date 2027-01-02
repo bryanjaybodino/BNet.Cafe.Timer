@@ -368,6 +368,7 @@
                               <Color>White</Color>
                               <Style>None</Style>
                             </Border>
+                            <VerticalAlign>Middle</VerticalAlign>
                           </Style>
                         </Textbox>
                         <Tablix Name="Tablix4">

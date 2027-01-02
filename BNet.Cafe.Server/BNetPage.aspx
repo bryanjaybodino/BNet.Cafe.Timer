@@ -233,6 +233,23 @@
                     </asp:HyperLink>
                 </div>
             </div>
+
+            <!-- FIXED SIDEBAR FOOTER: COMMUNITY LINKS -->
+            <div class="sidebar-footer" aria-label="Community">
+                <div class="sidebar-footer-label">Community</div>
+                <div class="sidebar-community-links">
+                    <a href="https://www.messenger.com/j/v9jdf9JWxjK-ejxN" target="_blank" rel="noopener noreferrer" class="community-link community-link-chat" title="Join Messenger Group Chat">
+                        <i class="fab fa-facebook-messenger"></i>
+                        <span>Group Chat</span>
+                        <i class="fas fa-arrow-up-right-from-square external-icon" aria-hidden="true"></i>
+                    </a>
+                    <a href="https://www.facebook.com/groups/1439896814140440" target="_blank" rel="noopener noreferrer" class="community-link community-link-group" title="Join Facebook Group">
+                        <i class="fab fa-facebook"></i>
+                        <span>FB Group</span>
+                        <i class="fas fa-arrow-up-right-from-square external-icon" aria-hidden="true"></i>
+                    </a>
+                </div>
+            </div>
         </div>
 
         <!-- Main Wrapper -->

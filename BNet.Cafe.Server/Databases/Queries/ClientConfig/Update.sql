@@ -32,5 +32,6 @@ SET
     DBKioskType = '{DBKioskType}',
     DBKioskBillChanger = '{DBKioskBillChanger}',
     DBOpenTimeStartingAmount = '{DBOpenTimeStartingAmount}',
+    DBEnableVoucher = '{DBEnableVoucher}',
     DBId = '{DBId}'
 WHERE DBId = '{DBId}';

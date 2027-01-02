@@ -70,8 +70,94 @@
                     </asp:LinkButton>
                 </div>
             </div>
-        </asp:Panel>
 
+            <!-- Latest 10 Vouchers Table -->
+            <div class="bnet-table-wrapper" style="margin-top: 24px;">
+                <div class="content-header" style="margin-bottom: 14px;">
+                    <h2 style="font-size: 17px; margin: 0; display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-clock-rotate-left" style="color: var(--primary);"></i>
+                        <span>Latest 10 Vouchers</span>
+                    </h2>
+                    <p style="margin: 2px 0 0 0; font-size: 13px;">Recent vouchers ready to copy or print.</p>
+                </div>
+
+                <div class="bnet-table-container">
+                    <asp:GridView ID="GridView_LatestVouchers" runat="server" ShowHeaderWhenEmpty="true"
+                        AutoGenerateColumns="False" CssClass="bnet-table" GridLines="None"
+                        OnRowCommand="GridView_LatestVouchers_RowCommand">
+                        <Columns>
+                            <asp:TemplateField HeaderText="Action" ItemStyle-Width="210px">
+                                <ItemTemplate>
+                                    <div class="voucher-row-actions" style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; white-space: nowrap;">
+                                        <asp:LinkButton ID="LinkButton_PrintRow" runat="server"
+                                            CommandName="PrintVoucher"
+                                            CommandArgument='<%# Eval("DBId") %>'
+                                            CssClass="btn btn-secondary"
+                                            Style="display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; font-size: 12px; white-space: nowrap;">
+                                        <i class="fa-solid fa-print"></i> Print
+                                    </asp:LinkButton>
+                                        <span class="copy-anchor">
+                                            <button type="button" class="btn btn-secondary voucher-copy-btn"
+                                                onclick='<%# "copyVoucherCode(\"" + Eval("DBCode") + "\", this)" %>'>
+                                                <i class="fa-solid fa-copy"></i>Copy
+                                       
+                                            </button>
+                                        </span>
+                                    </div>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+
+                            <asp:TemplateField HeaderText="Voucher Code" ItemStyle-Width="250px">
+                                <ItemTemplate>
+                                    <span class="bnet-badge-status blue voucher-code-badge">
+                                        <%# Eval("DBCode") %>
+                                </span>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+
+                            <asp:TemplateField HeaderText="ID" ItemStyle-Width="80px">
+                                <ItemTemplate>
+                                    <asp:Label ID="Label_RowId" runat="server" Text='<%# Eval("DBId") %>'></asp:Label>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+
+                            <asp:TemplateField HeaderText="Duration" ItemStyle-Width="140px">
+                                <ItemTemplate>
+                                    <asp:Label ID="Label_RowDuration" runat="server" Text='<%# Eval("DBFormattedDuration") %>'></asp:Label>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+
+                            <asp:TemplateField HeaderText="Amount" ItemStyle-Width="130px">
+                                <ItemTemplate>
+                                    <span class="bnet-badge-status yellow">₱<%# Eval("DBAmount") %>
+                                </span>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+
+                            <asp:TemplateField HeaderText="Status" ItemStyle-Width="140px">
+                                <ItemTemplate>
+                                    <span class='<%# Eval("DBIsCollected").ToString() == "TRUE" ? "bnet-badge-status green" : "bnet-badge-status gray" %>'>
+                                        <%# Eval("DBIsCollected").ToString() == "TRUE" ? "COLLECTED" : "FOR COLLECTION" %>
+                                </span>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+
+                            <asp:TemplateField HeaderText="Created By" ItemStyle-Width="150px">
+                                <ItemTemplate>
+                                    <asp:Label ID="Label_RowCreator" runat="server" Text='<%# Eval("DBCreatedByName") %>'></asp:Label>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+
+                            <asp:TemplateField HeaderText="Date &amp; Time Created" ItemStyle-Width="200px">
+                                <ItemTemplate>
+                                    <%# string.Format("{0} - {1}", Eval("DBDateCreated"), FormatDBTime(Eval("DBTimeCreated"))) %>
+                                </ItemTemplate>
+                            </asp:TemplateField>
+                        </Columns>
+                    </asp:GridView>
+                </div>
+            </div>
+        </asp:Panel>
         <asp:Panel ID="Panel_PriceSettingAlert" Visible="false" runat="server" Style="background: linear-gradient(135deg, var(--bg-light) 0%, var(--bg-light-tertiary) 100%); border: 1px solid var(--border-light); border-radius: 12px; padding: 24px; margin-top: 20px; text-align: center; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);">
             <div style="display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 20px;">
                 <div style="width: 48px; height: 48px; background-color: var(--bg-light-secondary); color: var(--accent-pingpong); border: 1px solid var(--border-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04);">
@@ -91,91 +177,5 @@
                 </asp:HyperLink>
             </div>
         </asp:Panel>
-
-        <!-- Latest 10 Vouchers Table -->
-        <div class="bnet-table-wrapper" style="margin-top: 24px;">
-            <div class="content-header" style="margin-bottom: 14px;">
-                <h2 style="font-size: 17px; margin: 0; display: flex; align-items: center; gap: 8px;">
-                    <i class="fa-solid fa-clock-rotate-left" style="color: var(--primary);"></i>
-                    <span>Latest 10 Vouchers</span>
-                </h2>
-                <p style="margin: 2px 0 0 0; font-size: 13px;">Recent vouchers ready to copy or print.</p>
-            </div>
-
-            <div class="bnet-table-container">
-                <asp:GridView ID="GridView_LatestVouchers" runat="server" ShowHeaderWhenEmpty="true"
-                    AutoGenerateColumns="False" CssClass="bnet-table" GridLines="None"
-                    OnRowCommand="GridView_LatestVouchers_RowCommand">
-                    <Columns>
-                        <asp:TemplateField HeaderText="Action" ItemStyle-Width="210px">
-                            <ItemTemplate>
-                                <div class="voucher-row-actions" style="display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; white-space: nowrap;">
-                                    <asp:LinkButton ID="LinkButton_PrintRow" runat="server"
-                                        CommandName="PrintVoucher"
-                                        CommandArgument='<%# Eval("DBId") %>'
-                                        CssClass="btn btn-secondary"
-                                        Style="display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; font-size: 12px; white-space: nowrap;">
-                                        <i class="fa-solid fa-print"></i> Print
-                                    </asp:LinkButton>
-                                    <span class="copy-anchor">
-                                        <button type="button" class="btn btn-secondary voucher-copy-btn"
-                                            onclick='<%# "copyVoucherCode(\"" + Eval("DBCode") + "\", this)" %>'>
-                                            <i class="fa-solid fa-copy"></i> Copy
-                                        </button>
-                                    </span>
-                                </div>
-                            </ItemTemplate>
-                        </asp:TemplateField>
-
-                        <asp:TemplateField HeaderText="Voucher Code" ItemStyle-Width="250px">
-                            <ItemTemplate>
-                                <span class="bnet-badge-status blue voucher-code-badge">
-                                    <%# Eval("DBCode") %>
-                                </span>
-                            </ItemTemplate>
-                        </asp:TemplateField>
-
-                        <asp:TemplateField HeaderText="ID" ItemStyle-Width="80px">
-                            <ItemTemplate>
-                                <asp:Label ID="Label_RowId" runat="server" Text='<%# Eval("DBId") %>'></asp:Label>
-                            </ItemTemplate>
-                        </asp:TemplateField>
-
-                        <asp:TemplateField HeaderText="Duration" ItemStyle-Width="140px">
-                            <ItemTemplate>
-                                <asp:Label ID="Label_RowDuration" runat="server" Text='<%# Eval("DBFormattedDuration") %>'></asp:Label>
-                            </ItemTemplate>
-                        </asp:TemplateField>
-
-                        <asp:TemplateField HeaderText="Amount" ItemStyle-Width="130px">
-                            <ItemTemplate>
-                                <span class="bnet-badge-status yellow">₱<%# Eval("DBAmount") %>
-                                </span>
-                            </ItemTemplate>
-                        </asp:TemplateField>
-
-                        <asp:TemplateField HeaderText="Status" ItemStyle-Width="140px">
-                            <ItemTemplate>
-                                <span class='<%# Eval("DBIsCollected").ToString() == "TRUE" ? "bnet-badge-status green" : "bnet-badge-status gray" %>'>
-                                    <%# Eval("DBIsCollected").ToString() == "TRUE" ? "COLLECTED" : "FOR COLLECTION" %>
-                                </span>
-                            </ItemTemplate>
-                        </asp:TemplateField>
-
-                        <asp:TemplateField HeaderText="Created By" ItemStyle-Width="150px">
-                            <ItemTemplate>
-                                <asp:Label ID="Label_RowCreator" runat="server" Text='<%# Eval("DBCreatedByName") %>'></asp:Label>
-                            </ItemTemplate>
-                        </asp:TemplateField>
-
-                        <asp:TemplateField HeaderText="Date &amp; Time Created" ItemStyle-Width="200px">
-                            <ItemTemplate>
-                                <%# string.Format("{0} - {1}", Eval("DBDateCreated"), FormatDBTime(Eval("DBTimeCreated"))) %>
-                            </ItemTemplate>
-                        </asp:TemplateField>
-                    </Columns>
-                </asp:GridView>
-            </div>
-        </div>
     </ContentTemplate>
 </asp:UpdatePanel>

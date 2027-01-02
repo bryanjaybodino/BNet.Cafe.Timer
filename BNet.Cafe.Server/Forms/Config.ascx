@@ -406,6 +406,19 @@
                             </label>
                         </label>
                     </div>
+
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="<%= CheckBox_EnableVoucher.ClientID %>" class="toggle-label">
+                            <div class="toggle-text">
+                                <span class="toggle-title">Enable Voucher</span>
+                                <span class="toggle-desc">Enable or disable voucher redemption on client terminals.</span>
+                            </div>
+                            <label class="switch">
+                                <asp:CheckBox ID="CheckBox_EnableVoucher" runat="server" />
+                                <span class="slider round"></span>
+                            </label>
+                        </label>
+                    </div>
                 </div>
                 <!-- ========================================== -->
 

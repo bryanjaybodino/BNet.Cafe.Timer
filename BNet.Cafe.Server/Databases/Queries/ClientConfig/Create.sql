@@ -31,6 +31,7 @@
     DBKioskType,
     DBKioskBillChanger,
     DBOpenTimeStartingAmount,
+    DBEnableVoucher,
     DBDateCreated,
     DBTimeCreated,
     DBIsDeleted
@@ -68,6 +69,7 @@ VALUES (
     '{DBKioskType}',
     '{DBKioskBillChanger}',
     '{DBOpenTimeStartingAmount}',
+    '{DBEnableVoucher}',
     '{DBDateCreated}',
     '{DBTimeCreated}',
     '{DBIsDeleted}'
