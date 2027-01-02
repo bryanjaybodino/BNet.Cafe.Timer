@@ -216,7 +216,7 @@ function switchConfigTab(evt, tabId) {
 if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManager) {
     Sys.WebForms.PageRequestManager.getInstance().add_pageLoaded(function () {
         restoreActionButtons();
-
+        initConfigTabsDragScroll();
         var hf = document.querySelector('[id$="hfActiveTab"]');
         if (hf && hf.value) {
             var activeTabId = hf.value;
@@ -236,5 +236,72 @@ if (typeof Sys !== 'undefined' && Sys.WebForms && Sys.WebForms.PageRequestManage
                 });
             }
         }
+    });
+}
+
+
+
+function initConfigTabsDragScroll(root = document) {
+    root.querySelectorAll('.config-tabs').forEach((tabs) => {
+        if (tabs.dataset.dragBound === '1') return;
+        tabs.dataset.dragBound = '1';
+
+        let isPointerDown = false;
+        let isDragging = false;
+        let startX = 0;
+        let startScrollLeft = 0;
+        let suppressClick = false;
+
+        tabs.addEventListener('pointerdown', (e) => {
+            if (e.pointerType !== 'mouse' || e.button !== 0) return;
+            isPointerDown = true;
+            isDragging = false;
+            suppressClick = false;
+            startX = e.clientX;
+            startScrollLeft = tabs.scrollLeft;
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!isPointerDown) return;
+            const deltaX = e.clientX - startX;
+
+            if (!isDragging && Math.abs(deltaX) > 6) {
+                isDragging = true;
+                suppressClick = true;
+                tabs.classList.add('is-dragging');
+            }
+
+            if (isDragging) {
+                tabs.scrollLeft = startScrollLeft - deltaX;
+            }
+        });
+
+        const endDrag = () => {
+            if (!isPointerDown) return;
+            isPointerDown = false;
+            tabs.classList.remove('is-dragging');
+            if (suppressClick) {
+                setTimeout(() => { suppressClick = false; }, 0);
+            }
+        };
+
+        window.addEventListener('pointerup', endDrag);
+        window.addEventListener('pointercancel', endDrag);
+
+        tabs.addEventListener('click', (e) => {
+            if (suppressClick) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        }, true);
+
+        // Optional: mouse wheel up/down pans tabs left/right when overflowing
+        tabs.addEventListener('wheel', (e) => {
+            if (tabs.scrollWidth <= tabs.clientWidth) return;
+            if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+                tabs.scrollLeft += e.deltaY;
+                e.preventDefault();
+            }
+        }, { passive: false });
     });
 }

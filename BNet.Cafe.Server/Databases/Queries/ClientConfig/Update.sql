@@ -12,6 +12,8 @@ SET
     DBLoginBypassUsername = '{DBLoginBypassUsername}',
     DBLoginBypassPassword = '{DBLoginBypassPassword}',
     DBComshopName = '{DBComshopName}',
+    DBMessengerLink = '{DBMessengerLink}',
+    DBFacebookLink = '{DBFacebookLink}',
     DBEnableScheduler = '{DBEnableScheduler}',
     DBOpeningTime = '{DBOpeningTime}',
     DBClosingTime = '{DBClosingTime}',

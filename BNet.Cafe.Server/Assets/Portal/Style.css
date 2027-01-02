@@ -154,6 +154,162 @@ body {
         box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
     }
 
+/* Primary Customer Contact & Community Banner */
+.portal-contact-banner {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    border-radius: var(--radius-lg);
+    background: radial-gradient(circle at 0% 0%, rgba(0, 132, 255, 0.22), transparent 48%), radial-gradient(circle at 100% 100%, rgba(99, 102, 241, 0.2), transparent 52%), var(--portal-card-bg);
+    border: 1px solid rgba(99, 102, 241, 0.35);
+    box-shadow: 0 14px 32px -12px rgba(15, 23, 42, 0.28);
+}
+
+[data-theme="light"] .portal-contact-banner {
+    background: radial-gradient(circle at 0% 0%, rgba(0, 132, 255, 0.14), transparent 48%), radial-gradient(circle at 100% 100%, rgba(79, 70, 229, 0.12), transparent 52%), var(--portal-card-bg);
+    border-color: rgba(79, 70, 229, 0.28);
+    box-shadow: 0 12px 28px -12px rgba(79, 70, 229, 0.18);
+}
+
+.portal-contact-banner-content {
+    min-width: 0;
+    flex: 1 1 300px;
+}
+
+.portal-contact-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: #38bdf8;
+    margin-bottom: 6px;
+}
+
+[data-theme="light"] .portal-contact-eyebrow {
+    color: #0284c7;
+}
+
+.portal-contact-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
+}
+
+.portal-contact-title {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--portal-text-main);
+}
+
+.portal-contact-subtitle {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--portal-text-muted);
+}
+
+.portal-contact-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(190px, 1fr));
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+    /* Place Messenger in the right grid column when Facebook is omitted/hidden */
+    .portal-contact-actions:has(> :only-child) > :only-child,
+    .portal-contact-btn-messenger:only-child {
+        grid-column: 2;
+    }
+
+.portal-contact-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    color: #ffffff;
+    transition: var(--transition);
+    border: 1px solid transparent;
+}
+
+    .portal-contact-btn:hover {
+        transform: translateY(-2px);
+    }
+
+.portal-contact-btn-messenger {
+    background: linear-gradient(135deg, #0084ff 0%, #0066cc 100%);
+    box-shadow: 0 8px 20px -6px rgba(0, 132, 255, 0.55);
+}
+
+    .portal-contact-btn-messenger:hover {
+        border-color: rgba(255, 255, 255, 0.35);
+        box-shadow: 0 12px 24px -6px rgba(0, 132, 255, 0.7);
+    }
+
+.portal-contact-btn-facebook {
+    background: linear-gradient(135deg, #1877f2 0%, #1d4ed8 100%);
+    box-shadow: 0 8px 20px -6px rgba(24, 119, 242, 0.5);
+}
+
+    .portal-contact-btn-facebook:hover {
+        border-color: rgba(255, 255, 255, 0.35);
+        box-shadow: 0 12px 24px -6px rgba(24, 119, 242, 0.65);
+    }
+
+.portal-contact-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.18);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+
+.portal-contact-text {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    min-width: 0;
+}
+
+    .portal-contact-text strong {
+        font-size: 13.5px;
+        font-weight: 700;
+        line-height: 1.2;
+        white-space: nowrap;
+    }
+
+    .portal-contact-text small {
+        font-size: 11px;
+        opacity: 0.88;
+        line-height: 1.25;
+        margin-top: 2px;
+        white-space: nowrap;
+    }
+
+.portal-contact-external {
+    margin-left: auto;
+    font-size: 12px;
+    opacity: 0.85;
+    flex-shrink: 0;
+}
+
 /* 3-Column Balance Cards Grid */
 .balance-cards-grid {
     display: grid;
@@ -371,6 +527,23 @@ body {
 }
 
 /* Responsive Breakpoints & Mobile Optimization */
+@media (max-width: 820px) {
+    .portal-contact-banner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .portal-contact-banner-content {
+        flex: 0 0 auto;
+    }
+
+    .portal-contact-actions {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+    }
+}
+
 @media (max-width: 768px) {
     .balance-cards-grid {
         grid-template-columns: 1fr;
@@ -384,6 +557,58 @@ body {
 @media (max-width: 600px) {
     .portal-layout {
         padding: 12px;
+    }
+
+    .portal-contact-banner {
+        padding: 14px;
+        gap: 10px;
+        margin-bottom: 16px;
+    }
+
+    .portal-contact-eyebrow {
+        margin-bottom: 4px;
+    }
+
+    .portal-contact-title {
+        font-size: 15.5px;
+        margin-bottom: 3px;
+    }
+
+    .portal-contact-subtitle {
+        font-size: 12px;
+        line-height: 1.38;
+    }
+
+    .portal-contact-actions {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+        .portal-contact-actions:has(> :only-child) > :only-child,
+        .portal-contact-btn-messenger:only-child {
+            grid-column: auto;
+        }
+
+    .portal-contact-btn {
+        padding: 10px 12px;
+        gap: 10px;
+    }
+
+    .portal-contact-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+        border-radius: 9px;
+    }
+
+    .portal-contact-text strong {
+        font-size: 13px;
+        white-space: normal;
+    }
+
+    .portal-contact-text small {
+        font-size: 10.5px;
+        white-space: normal;
     }
 
     .user-hero-card {

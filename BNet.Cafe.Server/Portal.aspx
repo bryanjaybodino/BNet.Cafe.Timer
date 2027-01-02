@@ -58,6 +58,42 @@
                     </div>
                 </div>
 
+                <!-- Primary Customer Contact & Community Banner -->
+                <section runat="server" id="Panel_SocialLinks" visible="false" class="portal-contact-banner" aria-label="Customer Support, Announcements and Community">
+                    <div class="portal-contact-banner-content">
+                        <div class="portal-contact-eyebrow">
+                            <span class="portal-contact-dot"></span>
+                            Main Contact &amp; Announcements
+                        </div>
+                        <h2 class="portal-contact-title">Support, announcements, top-ups, transfers &amp; vouchers</h2>
+                        <p class="portal-contact-subtitle">
+                            Message our group chat for help or join the Facebook group for official announcements, promos, and updates.
+                        </p>
+                    </div>
+                    <div class="portal-contact-actions">
+                        <a runat="server" id="lnkMessenger" href="#" visible="false" target="_blank" rel="noopener noreferrer" class="portal-contact-btn portal-contact-btn-messenger" title="Open Messenger Group Chat">
+                            <span class="portal-contact-icon">
+                                <i class="fab fa-facebook-messenger"></i>
+                            </span>
+                            <span class="portal-contact-text">
+                                <strong>Messenger Group Chat</strong>
+                                <small>Direct customer chat</small>
+                            </span>
+                            <i class="fa fa-arrow-up-right-from-square portal-contact-external" aria-hidden="true"></i>
+                        </a>
+                        <a runat="server" id="lnkFacebook" href="#" visible="false" target="_blank" rel="noopener noreferrer" class="portal-contact-btn portal-contact-btn-facebook" title="Open Facebook Group">
+                            <span class="portal-contact-icon">
+                                <i class="fab fa-facebook"></i>
+                            </span>
+                            <span class="portal-contact-text">
+                                <strong>Facebook Group</strong>
+                                <small>Announcements &amp; promos</small>
+                            </span>
+                            <i class="fa fa-arrow-up-right-from-square portal-contact-external" aria-hidden="true"></i>
+                        </a>
+                    </div>
+                </section>
+
                 <!-- Grid Container for Dual Balance Cards -->
                 <div class="balance-cards-grid">
                     <!-- Card 1: Active Session Balance -->

@@ -52,6 +52,9 @@
                 <button type="button" class="config-tab-btn" onclick="switchConfigTab(event, 'tab-bypass')">
                     <i class="fa-solid fa-user-shield"></i>Login Bypass
                 </button>
+                <button type="button" class="config-tab-btn" onclick="switchConfigTab(event, 'tab-community')">
+                    <i class="fa-solid fa-users"></i>Community
+                </button>
                 <button type="button" class="config-tab-btn" onclick="switchConfigTab(event, 'tab-others')">
                     <i class="fa-solid fa-gear"></i>Others
                 </button>
@@ -345,7 +348,29 @@
                 </div>
 
                 <!-- ==========================================
-                   TAB 7: OTHERS SECTION
+                   TAB 7B: COMMUNITY OF THE COMSHOP SECTION
+                   ========================================== -->
+                <div id="tab-community" class="config-tab-pane">
+                    <div style="margin-bottom: 20px;">
+                        <h3 style="font-size: 16px; font-weight: 600; color: var(--text-light); display: flex; align-items: center; gap: 8px;">
+                            <i class="fa-solid fa-users" style="color: var(--primary);"></i>Community of the Comshop
+                        </h3>
+                        <p style="font-size: 12px; color: var(--text-light-secondary);">Configure community links for your comshop.</p>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="<%= TextBox_MessengerLink.ClientID %>">Messenger Link</label>
+                        <asp:TextBox ID="TextBox_MessengerLink" runat="server" CssClass="form-control" placeholder="https://m.me/yourcomshop" MaxLength="500"></asp:TextBox>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="<%= TextBox_FacebookLink.ClientID %>">Facebook Link</label>
+                        <asp:TextBox ID="TextBox_FacebookLink" runat="server" CssClass="form-control" placeholder="https://facebook.com/yourcomshop" MaxLength="500"></asp:TextBox>
+                    </div>
+                </div>
+
+                <!-- ==========================================
+                   TAB 8: OTHERS SECTION
                    ========================================== -->
                 <div id="tab-others" class="config-tab-pane">
                     <div style="margin-bottom: 20px;">

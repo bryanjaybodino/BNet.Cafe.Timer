@@ -200,8 +200,23 @@
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
-    scrollbar-width: thin;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    cursor: grab;
 }
+
+    .config-tabs::-webkit-scrollbar {
+        display: none;
+    }
+
+    .config-tabs.is-dragging {
+        cursor: grabbing;
+        user-select: none;
+    }
+
+        .config-tabs.is-dragging .config-tab-btn {
+            pointer-events: none;
+        }
 
 .config-tab-btn {
     flex: 0 0 auto;
@@ -219,6 +234,7 @@
     align-items: center;
     gap: 8px;
     white-space: nowrap;
+    border-radius: 8px 8px 0 0;
 }
 
     .config-tab-btn:hover {
@@ -226,7 +242,8 @@
     }
 
     .config-tab-btn.active {
-        color: var(--primary);
+        background-color: var(--primary);
+        color: #ffffff;
         border-bottom-color: var(--primary);
     }
 
@@ -262,7 +279,7 @@
         box-shadow: 0 2px 4px rgba(255, 0, 0, 0.1);
     }
 
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
     .comshop-banner {
         flex-direction: column;
         align-items: stretch;
