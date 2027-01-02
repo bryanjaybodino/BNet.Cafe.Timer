@@ -1,6 +1,6 @@
-887c09ea414d643d44b3987f99994364d3abd393	BNet.Cafe.Client.exe
+dc99a59e72dbad79a1ab579a308e57b566abcdb2	BNet.Cafe.Client.exe
 2cc99e18d32cd5ec3ffbc8fbd6013730b283dbcd	BNet.Cafe.Client.exe.config
-4acaefa11c7b39efdce959e934d11fd28280cea5	BNet.Cafe.Client.pdb
+57fd1abc87925b4e7940b88c335240805e31e0b3	BNet.Cafe.Client.pdb
 77a5d89e605cf08d4826b1ba7580a582736acd7f	Newtonsoft.Json.dll
 c98719f04eaf0d70a7449dc8800d1c9a70b1a2a4	patcher.bat
 6f373ece3f220b524ec246877a9ca0d5ed74324c	patcher.ps1
